@@ -136,7 +136,6 @@
             border: 1px solid rgba(238, 241, 246, 0.14);
             box-shadow: none;
         }
-        button.glass-panel, #toast-text.glass-panel { background: rgba(9, 11, 18, 0.95); }
         .glow-cta { animation: none; box-shadow: none; }
         /* HUD de juego: paneles planos, sin la línea espectral de .glass-panel */
         .hud-panel { background: rgba(5, 6, 12, 0.92); border: 1px solid #1c2233; }
@@ -153,7 +152,8 @@
         .cover-row { min-height: 54px; border-bottom: 1px solid #1c2233; }
         .cover-row:hover .cover-row-title, .cover-row:active .cover-row-title { color: #ffffff; }
         .cover-row-title { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; }
-        #stage-card-title { text-shadow: 0 0 28px rgba(92, 200, 255, .5), 0 0 70px rgba(255, 90, 60, .35) !important; }
+        /* Sombra oscura en lugar del resplandor azul y rojo: mantiene el título legible sobre la escena 3D */
+        #stage-card-title, #stage-card-kicker { text-shadow: 0 1px 2px rgba(5, 6, 12, .9), 0 0 28px rgba(5, 6, 12, .95), 0 0 60px rgba(5, 6, 12, .8); }
         input[type="range"]::-webkit-slider-thumb { background: #eef1f6; border: 2px solid #05060c; border-radius: 3px; width: 16px; height: 22px; }
         input[type="range"] { height: 3px; border-radius: 0; }
         /* Opciones planas, del mismo lenguaje que los botones de minijuego */
@@ -201,17 +201,19 @@
     <div id="canvas-container"></div>
 
     <!-- Mensaje flotante de retroalimentación (Reemplaza alert) -->
-    <div id="toast-feedback" role="status" aria-live="polite" class="fixed top-36 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-all duration-300 max-w-[92vw]">
-        <div id="toast-text" class="px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-bold text-sky-300 border border-sky-400/40 text-center">
+    <div id="toast-feedback" role="status" aria-live="polite" class="fixed top-36 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-all duration-300 w-max max-w-[92vw]">
+        <div id="toast-text" class="hud-panel px-4 py-2.5 rounded-[14px] text-[13px] sm:text-sm font-semibold leading-snug text-center text-sky-300">
             +1 Conexión Sináptica
         </div>
     </div>
 
     <!-- Tarjeta de cambio de etapa -->
     <div id="stage-card" aria-hidden="true" class="fixed inset-x-0 top-[34%] z-30 flex justify-center pointer-events-none opacity-0 scale-95 transition-all duration-500">
-        <div class="text-center px-6">
-            <div id="stage-card-kicker" class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-sky-300/90"></div>
-            <div id="stage-card-title" class="text-3xl sm:text-5xl font-extrabold text-white mt-1" style="text-shadow: 0 0 24px rgba(56,189,248,.65), 0 0 60px rgba(192,132,252,.45);"></div>
+        <!-- Rótulo en mono ámbar, filete corto y título sin resplandor de neón: solo una sombra oscura para leerse sobre la escena -->
+        <div class="text-center px-6 max-w-full">
+            <div id="stage-card-kicker" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#ffd166]"></div>
+            <div class="mx-auto mt-2.5 h-px w-10 bg-[#ffd166]" aria-hidden="true"></div>
+            <div id="stage-card-title" class="text-[clamp(28px,9vw,52px)] font-extrabold text-[#eef1f6] leading-none mt-3"></div>
         </div>
     </div>
 
@@ -1388,7 +1390,11 @@
             const txt = document.getElementById('toast-text');
             if (!box || !txt) return;
             txt.textContent = msg;
-            txt.className = `px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-bold border border-sky-400/40 whitespace-nowrap ${colorClass}`;
+            // Panel plano del HUD; el texto puede partirse en dos líneas en lugar de salirse de la pantalla
+            txt.className = `hud-panel px-4 py-2.5 rounded-[14px] text-[13px] sm:text-sm font-semibold leading-snug text-center ${colorClass}`;
+            // Se coloca justo debajo del HUD superior (que crece con el Modo Taquión) para no taparlo
+            const hud = document.getElementById('hud-top');
+            box.style.top = (hud && !hud.classList.contains('hidden')) ? `${Math.round(hud.getBoundingClientRect().bottom) + 8}px` : '';
             box.style.opacity = '1';
             box.style.transform = 'translate(-50%, 0px)';
             if (toastTimer) clearTimeout(toastTimer);

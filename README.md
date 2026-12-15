@@ -1,0 +1,32 @@
+# Línea de Universo 4D
+
+Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar de los átomos. Recorres tu vida de 0 a 90 años en un diagrama de espacio-tiempo y descubres cuánto tiempo propio acumulas frente a un reloj lejano (la paradoja de los gemelos).
+
+- **Jugar:** https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk
+- **Guía para docentes:** https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk#docentes
+
+## Qué incluye
+
+- Prólogo (nucleosíntesis estelar) y 6 etapas de vida, con una bifurcación a los 29 años.
+- Dilatación del tiempo calculada con fórmulas reales: `dτ/dt = √(1 − v²/c²) · √(1 − r_s/r)`.
+- Modo laboratorio: eliges velocidad y distancia a un agujero negro, predices tu edad y la compruebas.
+- Guía científica que separa hechos, interpretaciones y metáforas.
+- Guía didáctica con secuencia de clase de 50 minutos y vinculación con programas de la SEP.
+
+## Cómo usarlo
+
+Es un solo archivo: abre `index.html` en un navegador moderno. Necesita conexión para cargar Three.js r128, Tailwind y las fuentes desde sus CDN.
+
+## Limitaciones conocidas
+
+- Las velocidades y el agujero negro están exagerados para que el efecto sea visible.
+- El modelo es simplificado (agujero negro sin rotación; el índice de entropía es ilustrativo).
+- El contenido aún no ha sido revisado por un especialista en física. Las correcciones son bienvenidas.
+
+## Contribuir
+
+Abre un *issue* o un *pull request*. Son especialmente útiles: revisión científica, traducciones, accesibilidad y pruebas en dispositivos de gama baja.
+
+## Licencia
+
+MIT. Consulta `LICENSE`.

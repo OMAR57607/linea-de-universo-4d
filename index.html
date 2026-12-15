@@ -138,6 +138,13 @@
         }
         button.glass-panel, #toast-text.glass-panel { background: rgba(9, 11, 18, 0.95); }
         .glow-cta { animation: none; box-shadow: none; }
+        /* HUD de juego: paneles planos, sin la línea espectral de .glass-panel */
+        .hud-panel { background: rgba(5, 6, 12, 0.92); border: 1px solid #1c2233; }
+        .hud-age { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; }
+        /* En móvil el nombre de la etapa va en IBM Plex Sans: Syne es demasiado ancha para caber junto a los botones */
+        @media (min-width: 640px) { .hud-stage { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; } }
+        .hud-seg { flex: 1; height: 4px; border-radius: 2px; background: #1c2233; transition: background-color .3s; }
+        .hud-seg.is-on { background: #ffd166; }
         /* Portada: panel plano con filete fino y filas de nivel separadas por líneas */
         .cover-panel { background: #05060c; border: 1px solid #1c2233; border-radius: 20px; }
         .cover-row { min-height: 54px; border-bottom: 1px solid #1c2233; }
@@ -348,51 +355,62 @@
     <!-- HUD SUPERIOR DURANTE EL JUEGO -->
     <!-- min-w-0 en la tarjeta principal: antes no podía encogerse y empujaba fuera de pantalla los botones "?" y sonido -->
     <header id="hud-top" class="hidden fixed top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-20 flex flex-col gap-1.5 max-w-2xl mx-auto">
-        <div class="flex items-center justify-between gap-1.5 sm:gap-2">
-            <div id="hud-main-card" class="glass-panel rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                <div id="hud-age-box" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500/30 to-purple-500/30 border border-sky-400/40 flex flex-col items-center justify-center shrink-0">
-                    <span id="hud-age" class="text-sm font-extrabold text-white leading-none">0</span>
-                    <span class="text-[9px] uppercase tracking-wider text-sky-300">años</span>
+        <!-- HUD rediseñado: la edad es la cifra dominante, el avance va por segmentos y los dos relojes se leen lado a lado -->
+        <div class="flex items-stretch justify-between gap-1.5 sm:gap-2">
+            <div id="hud-main-card" class="hud-panel rounded-2xl px-3 sm:px-4 py-2 flex items-center gap-3 flex-1 min-w-0">
+                <div id="hud-age-box" class="flex flex-col sm:flex-row items-start sm:items-baseline gap-0.5 sm:gap-1.5 shrink-0">
+                    <span id="hud-age" class="hud-age text-[30px] sm:text-[40px] font-extrabold text-[#ffd166] leading-none">0</span>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400">años</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <span id="hud-stage-name" class="text-xs sm:text-sm font-bold text-white truncate">1. Infancia (0 - 12 años)</span>
-                        <span id="hud-progress-text" class="text-[11px] font-semibold text-sky-300 shrink-0">0 / 5</span>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="hud-stage-name" class="hud-stage text-[12px] sm:text-[15px] font-semibold sm:font-bold text-[#eef1f6] leading-tight line-clamp-2 sm:line-clamp-1">1. Infancia (0 - 12 años)</span>
+                        <span id="hud-progress-text" class="sr-only sm:not-sr-only font-mono text-[11px] text-slate-400 shrink-0">0 / 5</span>
                     </div>
-                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1.5">
-                        <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-purple-400 to-amber-400 transition-all duration-300" style="width: 0%"></div>
-                    </div>
+                    <!-- Un segmento por evento de la etapa; updateStageHUD() los genera -->
+                    <div id="hud-progress-bar" class="flex gap-1 mt-2" role="presentation"></div>
                 </div>
             </div>
 
             <!-- Botón Conos de Luz de Minkowski -->
-            <button id="btn-lightcone" class="glass-panel px-2 sm:px-2.5 h-10 sm:h-11 rounded-2xl flex flex-col items-center justify-center text-[10px] font-semibold text-purple-300 hover:text-white active:scale-95 transition shrink-0" title="Mostrar u ocultar conos de luz de Minkowski">
-                <span>Cono Luz</span>
-                <span id="lightcone-state" class="text-[9px] text-sky-400">ON</span>
+            <button id="btn-lightcone" class="hud-panel px-2 sm:px-2.5 min-h-[44px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#eef1f6] hover:text-white active:scale-95 transition shrink-0" title="Mostrar u ocultar conos de luz de Minkowski">
+                <span>Cono luz</span>
+                <span id="lightcone-state" class="font-mono text-[9px] text-[#8fd8ff]">ON</span>
             </button>
 
             <!-- Botón de guía científica -->
-            <button id="btn-guide-hud" class="glass-panel w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-sky-300 hover:text-white font-extrabold text-base active:scale-95 transition shrink-0" aria-label="Abrir guía científica">?</button>
+            <button id="btn-guide-hud" class="hud-panel w-11 min-h-[44px] rounded-2xl flex items-center justify-center font-mono text-[#eef1f6] hover:text-white text-base active:scale-95 transition shrink-0" aria-label="Abrir guía científica">?</button>
 
             <!-- Botón de audio sintetizado -->
-            <button id="btn-sound" class="glass-panel w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-sky-300 hover:text-white active:scale-95 transition shrink-0" aria-label="Alternar sonido">
-                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button id="btn-sound" class="hud-panel w-11 min-h-[44px] rounded-2xl flex items-center justify-center text-[#eef1f6] hover:text-white active:scale-95 transition shrink-0" aria-label="Alternar sonido">
+                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
                 </svg>
-                <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
                 </svg>
             </button>
         </div>
 
         <!-- Telemetría Física en Tiempo Real -->
-        <!-- ct en años luz, v/c de la trayectoria, ritmo del reloj propio, tiempo propio acumulado e índice de entropía (ilustrativo) -->
-        <div class="glass-panel rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] sm:text-[11px] font-mono text-slate-300">
-            <div title="Coordenada temporal del laboratorio: ct, en años luz"><span class="text-sky-400">ct:</span> <span id="tele-w">0.0 a.l.</span></div>
-            <div title="Velocidad en el espacio como fracción de la luz"><span class="text-sky-400">v/c:</span> <span id="tele-v">0.00</span></div>
-            <div title="Ritmo de tu reloj frente a un reloj lejano y en reposo"><span class="text-purple-400">dτ/dt:</span> <span id="tele-dilation">1.000</span></div>
-            <div title="Tiempo propio acumulado (tu edad biológica)"><span class="text-purple-400">τ:</span> <span id="tele-tau">0.0 a</span></div>
-            <div title="Índice ilustrativo de entropía exportada al entorno (no es una medida real)"><span class="text-amber-400">S:</span> <span id="tele-entropy" class="text-emerald-300">1.00×</span></div>
+        <!-- Tu reloj (τ) frente al reloj lejano (t), el ritmo entre ambos, v/c de la trayectoria e índice de entropía (ilustrativo) -->
+        <div class="hud-panel rounded-2xl px-3 sm:px-4 py-2 flex items-center gap-3 font-mono">
+            <div class="flex-1 min-w-0" title="Tiempo propio acumulado (tu edad biológica)">
+                <div class="text-[9.5px] uppercase tracking-[0.08em] text-slate-400">Tu reloj <span class="normal-case">τ</span></div>
+                <div id="tele-tau" class="text-[15px] sm:text-[17px] font-semibold text-[#ffd166] leading-tight">0.0 a</div>
+            </div>
+            <div class="flex-1 min-w-0" title="Tiempo del reloj lejano y en reposo (coordenada temporal del laboratorio)">
+                <div class="text-[9.5px] uppercase tracking-[0.08em] text-slate-400">Lejano <span class="normal-case">t</span></div>
+                <div id="tele-w" class="text-[15px] sm:text-[17px] font-semibold text-[#8fd8ff] leading-tight">0.0 a</div>
+            </div>
+            <div class="flex-1 min-w-0" title="Ritmo de tu reloj frente a un reloj lejano y en reposo">
+                <div class="text-[9.5px] tracking-[0.08em] text-slate-400">dτ/dt</div>
+                <div class="text-[15px] sm:text-[17px] font-semibold text-[#eef1f6] leading-tight"><span id="tele-dilation">1.000</span></div>
+            </div>
+            <div class="shrink-0 text-[10px] leading-snug text-slate-300 border-l border-[#1c2233] pl-3">
+                <div title="Velocidad en el espacio como fracción de la luz"><span class="text-slate-400">v/c</span> <span id="tele-v">0.00</span></div>
+                <div title="Índice ilustrativo de entropía exportada al entorno (no es una medida real)"><span class="text-slate-400">S</span> <span id="tele-entropy" class="text-emerald-300">1.00×</span></div>
+            </div>
         </div>
 
         <!-- Panel Secreto: Fuerza de Velocidad Negativa (Flash Reverso) -->
@@ -442,31 +460,31 @@
     <!-- PANEL INFERIOR DE RETO Y CÁPSULA CIENTÍFICA -->
     <!-- Panel compacto en móvil: el dato científico se pliega para no tapar la escena -->
     <footer id="hud-bottom" class="hidden fixed bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-20 max-w-xl mx-auto">
-        <div class="glass-panel rounded-2xl p-2.5 sm:p-4 text-center">
-            <div class="flex items-center justify-center flex-wrap gap-1.5 sm:gap-2 mb-1">
-                <span id="challenge-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+        <div class="hud-panel rounded-2xl p-3 sm:p-4 text-left">
+            <div class="flex items-center flex-wrap gap-x-2.5 gap-y-1 mb-1.5 font-mono text-[10px]">
+                <span id="challenge-badge" class="inline-block px-2 py-0.5 rounded-full border border-[#2b6f93] uppercase tracking-[0.08em] text-[#8fd8ff]">
                     Tu cerebro se conecta
                 </span>
-                <span id="science-formula" class="inline-block px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-[10px] font-mono text-purple-200">
+                <span id="science-formula" class="inline-block text-slate-300">
                     ΔI / Δt &gt; 0
                 </span>
             </div>
-            <p id="challenge-instruction" class="text-[12px] sm:text-sm text-slate-100 font-medium leading-snug">
+            <p id="challenge-instruction" class="text-[13px] sm:text-sm text-[#eef1f6] font-medium leading-snug">
                 Minijuego: conecta neuronas para que la señal llegue de A a B.
             </p>
-            <button id="btn-sci-toggle" aria-expanded="false" aria-controls="science-fact" class="sm:hidden mt-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-sky-400/30 text-[11px] font-semibold text-sky-300 active:scale-95 transition">
+            <button id="btn-sci-toggle" aria-expanded="false" aria-controls="science-fact" class="sm:hidden mt-1 min-h-[36px] text-[12px] font-semibold text-[#8fd8ff] active:scale-95 transition">
                 Ver dato científico ▾
             </button>
-            <p id="science-fact" class="selectable hidden sm:block text-[11px] text-sky-200/85 bg-slate-900/75 border border-slate-800 rounded-xl px-2.5 py-1.5 mt-2 leading-snug">
+            <p id="science-fact" class="selectable hidden sm:block text-[12px] text-slate-300 border-t border-[#1c2233] pt-2 mt-2 leading-snug">
                 Tu cerebro: de bebé formas más de un millón de conexiones nuevas cada segundo. Las que usas se hacen fuertes; las que no usas se borran.
             </p>
             <div id="action-btn-wrap" class="mt-2.5 hidden">
-                <button id="btn-stage-action" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-purple-500 hover:from-sky-400 hover:to-purple-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg active:scale-95 transition">
+                <button id="btn-stage-action" class="w-full min-h-[48px] px-4 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-sm sm:text-base active:scale-[0.98] transition">
                     ¡Ahora!
                 </button>
             </div>
-            <button id="btn-skip-prologue" class="hidden mt-1.5 h-9 px-3 text-[11px] font-semibold text-slate-400 hover:text-white underline underline-offset-2">Saltar al nacimiento →</button>
-            <p id="footer-hint" class="text-[10px] text-slate-400 mt-1.5">
+            <button id="btn-skip-prologue" class="hidden mt-1.5 h-9 text-[12px] font-semibold text-slate-400 hover:text-white underline underline-offset-2">Saltar al nacimiento →</button>
+            <p id="footer-hint" class="font-mono text-[10px] text-slate-400 mt-1.5">
                 Arrastra para rotar 360° • Pellizca o usa rueda para zoom<span class="hidden sm:inline"> • Espacio = botón de acción</span>
             </p>
         </div>
@@ -2218,7 +2236,8 @@
             const teleTau = document.getElementById('tele-tau');
             const teleDilation = document.getElementById('tele-dilation');
             const teleEntropy = document.getElementById('tele-entropy');
-            if (teleW) teleW.textContent = `${(clamped * WORLD.AGE_MAX).toFixed(1)} a.l.`;
+            // ct en años luz equivale numéricamente a t en años: se muestra como el reloj lejano
+            if (teleW) teleW.textContent = `${(clamped * WORLD.AGE_MAX).toFixed(1)} a`;
             if (teleV) teleV.textContent = reverseFlashUnlocked ? '> 1 ?' : currentVoverC.toFixed(2);
             if (teleTau) teleTau.textContent = `${properTau.toFixed(1)} a`;
             if (teleDilation) {
@@ -2506,7 +2525,12 @@
             const stage = STAGES[currentStageIdx];
             const pct = Math.round((stageProgress / stage.targetCount) * 100);
             document.getElementById('hud-progress-text').textContent = `${stageProgress} / ${stage.targetCount}`;
-            document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+            // Avance por segmentos: uno por evento de la etapa (barra continua si fueran demasiados)
+            const bar = document.getElementById('hud-progress-bar');
+            const n = stage.targetCount;
+            bar.innerHTML = n <= 12
+                ? Array.from({ length: n }, (_, i) => `<span class="hud-seg${i < stageProgress ? ' is-on' : ''}"></span>`).join('')
+                : `<span class="hud-seg"><span class="hud-seg is-on" style="display:block;width:${pct}%"></span></span>`;
         }
 
         function advanceStageProgress(feedbackMsg, colorClass = 'text-sky-300') {

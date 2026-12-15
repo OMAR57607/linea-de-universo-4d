@@ -145,6 +145,22 @@
         .quiz-opt:not(:disabled):active { background: rgba(92,200,255,.18); }
         .quiz-opt.ok { border-color: #34d399; background: rgba(52,211,153,.16); }
         .quiz-opt.bad { border-color: #ff5a3c; background: rgba(255,90,60,.14); }
+
+        /* ===== Minijuegos 2D ===== */
+        #mini { position: fixed; inset: 0; z-index: 35; background: #05060c; display: flex; flex-direction: column; color: #eef1f6; }
+        #mini.hidden { display: none; }
+        #mini .mini-head { padding: 12px 16px 8px; border-bottom: 1px solid rgba(238,241,246,.12); background: linear-gradient(90deg, #ff5a3c, #ffd166 50%, #5cc8ff) top / 100% 2px no-repeat; }
+        #mini-kicker { font: 600 11px 'IBM Plex Mono', monospace; color: #8fd8ff; }
+        #mini-title { font: 800 20px 'Syne', 'IBM Plex Sans', sans-serif; margin: 2px 0 4px; }
+        #mini-goal { font-size: 13px; color: #cbd5e1; min-height: 2.6em; line-height: 1.3; margin: 0; }
+        #mini .mini-stage { flex: 1; min-height: 0; position: relative; }
+        #mini-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+        #mini .mini-foot { padding: 10px 16px 12px; border-top: 1px solid rgba(238,241,246,.12); }
+        #mini-msg { font-size: 13px; line-height: 1.4; min-height: 1.4em; margin: 0; user-select: text; }
+        #mini-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .mini-btn { flex: 1 1 30%; min-height: 44px; padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(238,241,246,.25); background: transparent; color: #eef1f6; font-weight: 600; font-size: 13px; }
+        .mini-btn.primary { background: #eef1f6; color: #05060c; border-color: #eef1f6; font-weight: 800; }
+        #mini-skip { background: none; border: 0; color: #94a3b8; font-size: 11px; text-decoration: underline; padding: 8px 0 0; }
     </style>
     <!-- Vista previa al compartir (la imagen vive en GitHub Pages) -->
     <meta property="og:url" content="https://omar57607.github.io/linea-de-universo-4d/">
@@ -600,6 +616,21 @@
         </div>
     </section>
 
+    <!-- MINIJUEGOS 2D -->
+    <section id="mini" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mini-title">
+        <div class="mini-head">
+            <div id="mini-kicker"></div>
+            <h2 id="mini-title"></h2>
+            <p id="mini-goal" role="status" aria-live="polite"></p>
+        </div>
+        <div class="mini-stage"><canvas id="mini-canvas"></canvas></div>
+        <div class="mini-foot">
+            <p id="mini-msg" role="status" aria-live="polite"></p>
+            <div id="mini-btns"></div>
+            <button id="mini-skip">Saltar este minijuego</button>
+        </div>
+    </section>
+
     <!-- NIVEL COMPLETADO -->
     <section id="modal-level" role="dialog" aria-modal="true" aria-labelledby="level-title" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 bg-slate-950/70">
         <div class="glass-panel rounded-3xl w-full max-w-md max-h-[94vh] overflow-y-auto p-5 text-center">
@@ -760,7 +791,9 @@
                  learned: ['El universo se expande desde hace unos 13 800 millones de años.', 'Las estrellas fabrican casi todos los átomos; el hidrógeno viene del Big Bang.', 'Hay ideas comprobadas y otras que todavía son hipótesis.'] },
             2: { title: 'La Tierra y la vida', desc: 'Del nacimiento del Sol hasta nuestra especie', min: 3,
                  learned: ['El Sol y la Tierra se formaron hace unos 4 600 millones de años.', 'La vida fue microscópica durante casi 3 000 millones de años.', 'Nuestra especie llegó hace apenas 300 000 años.'] },
-            3: { title: 'Tu vida', desc: 'De 0 a 90 años: descubre cuánto envejeces según cómo te mueves', min: 8, learned: [] }
+            3: { title: 'Tu vida', desc: 'De 0 a 90 años: descubre cuánto envejeces según cómo te mueves', min: 8, learned: [] },
+            4: { title: 'Ideas en la frontera', desc: 'La nave de Teseo, las cuerdas y el multiverso: ideas sin comprobar', min: 4,
+                 learned: ['Hay preguntas de filosofía que la ciencia no puede medir.', 'La teoría de cuerdas es una hipótesis: todavía no tiene pruebas.', 'Los «muchos mundos» son una forma de interpretar la física cuántica, no un hecho.'] }
         };
         let currentLevel = 0;   // 0 = todo de corrido
         let levelsDone = {};
@@ -811,12 +844,14 @@
                 short: "Origen estelar",
                 badge: "Nucleosíntesis estelar",
                 formula: "4 ¹H → ⁴He + energía",
-                instruction: "Antes de nacer: toca las 5 estrellas para forjar los átomos de tu futuro cuerpo.",
+                instruction: "Minijuego: fusiona núcleos, como hace una estrella, hasta fabricar hierro.",
                 scienceFact: "Astrofísica: el hidrógeno de tu cuerpo se formó en el Big Bang, hace unos 13 800 millones de años. El carbono, el oxígeno, el nitrógeno, el calcio y el hierro se forjaron dentro de estrellas y en sus explosiones.",
                 startW: 0.0,
                 endW: 0.0,
-                targetCount: 5,
-                mode: "forge_stars",
+                targetCount: 1,
+                mode: "mini",
+                mini: "fusion",
+                doneMsg: "Tus átomos ya existen: los fabricó una estrella",
                 useActionBtn: false
             },
             {
@@ -872,14 +907,15 @@
                 short: "Juventud",
                 badge: "Moverse cambia tu reloj",
                 formula: "ds² = -c²dt² + dx²",
-                instruction: "Pulsa el botón justo cuando el anillo azul toque el aro rojizo. Hazlo 4 veces.",
+                instruction: "Minijuego: lanza tu nave y rodea el agujero negro para llegar a la meta.",
                 scienceFact: "Cuanto más rápido te mueves, más lento avanza tu reloj. A velocidades normales no se nota; cerca de la velocidad de la luz se nota muchísimo. Mira los números de arriba.",
                 startW: 20.5 / 90,
                 endW: 28.5 / 90,
-                targetCount: 4,
-                mode: "pulse_ring",
-                useActionBtn: true,
-                btnLabel: "¡Ahora!"
+                targetCount: 1,
+                mode: "mini",
+                mini: "sling",
+                doneMsg: "Tu reloj se atrasó: moverse y la gravedad cambian el tiempo",
+                useActionBtn: false
             },
             {
                 id: 2,
@@ -924,6 +960,27 @@
                 mode: "entropy_release",
                 useActionBtn: true,
                 btnLabel: "Liberar Átomos al Universo"
+            }
+            ,{
+                id: 'teseo', level: 4, prologue: true, kicker: 'Nivel 4 · filosofía',
+                name: "La nave de Teseo", short: "La nave de Teseo", badge: "Filosofía", formula: "¿yo = mis átomos?",
+                instruction: "Minijuego: renueva todos los átomos de tu cuerpo y decide si sigues siendo tú.",
+                scienceFact: "Un barco al que le cambian todas las tablas, ¿es el mismo barco? Tu cuerpo hace algo parecido: renueva la mayoría de sus átomos a lo largo de la vida. Esta pregunta es de filosofía: no tiene una respuesta que se pueda medir.",
+                startW: 0.0, endW: 0.0, targetCount: 1, mode: "mini", mini: "theseus", doneMsg: "Una pregunta con más de 2 000 años", useActionBtn: false
+            },
+            {
+                id: 'cuerdas', level: 4, prologue: true, kicker: 'Nivel 4 · hipótesis',
+                name: "Cuerdas que vibran", short: "Cuerdas que vibran", badge: "Hipótesis sin comprobar", formula: "partícula = vibración",
+                instruction: "Minijuego: haz vibrar tu cuerda igual que el objetivo.",
+                scienceFact: "La teoría de cuerdas dice que todo está hecho de cuerdas diminutas que vibran. Es una propuesta seria de muchos físicos, pero nadie ha podido comprobarla con un experimento.",
+                startW: 0.0, endW: 0.0, targetCount: 1, mode: "mini", mini: "strings", doneMsg: "Bonita idea, todavía sin pruebas", useActionBtn: false
+            },
+            {
+                id: 'multiverso', level: 4, prologue: true, kicker: 'Nivel 4 · interpretación',
+                name: "Muchos mundos", short: "Muchos mundos", badge: "Interpretación en debate", formula: "|ψ⟩ = α|0⟩ + β|1⟩",
+                instruction: "Minijuego: mide una partícula y mira cómo se ramifica el universo.",
+                scienceFact: "Las partículas pueden estar en dos estados a la vez: eso está comprobado. Lo que nadie sabe es qué pasa al medirlas. Una idea dice que el universo se divide en ramas; otra, que simplemente se decide un resultado.",
+                startW: 0.0, endW: 0.0, targetCount: 1, mode: "mini", mini: "multiverse", doneMsg: "Nadie ha podido ver otra rama", useActionBtn: false
             }
         ];
 
@@ -978,6 +1035,7 @@
             { tag: 'hypo', title: 'Teoría de cuerdas', body: 'Propone que las partículas son cuerdas diminutas que vibran, y que cada modo de vibración es una partícula distinta. Busca unir la gravedad con la física cuántica y requiere dimensiones extra. Hasta hoy no tiene ninguna confirmación experimental: es una propuesta matemática en espera de pruebas. En el juego son los anillos que vibran al inicio.' },
             { tag: 'fact', title: 'Nucleosíntesis (prólogo)', body: 'El hidrógeno se formó en el Big Bang, hace unos 13 800 millones de años. Las estrellas fusionan núcleos ligeros en otros más pesados: carbono, oxígeno y nitrógeno en su interior; el hierro y otros elementos se dispersan en explosiones estelares. Eres, literalmente, polvo de estrellas.' },
             { tag: 'fact', title: 'Tus átomos', body: 'Un cuerpo de 70 kg tiene ~7×10²⁷ átomos. Por masa: oxígeno 65%, carbono 18.5%, hidrógeno 9.5%. El hidrógeno viene del Big Bang; casi todo lo demás se forjó en estrellas.' },
+            { tag: 'interp', title: 'La nave de Teseo', body: 'Paradoja de la filosofía griega: si a un barco le cambian todas sus tablas, ¿sigue siendo el mismo? Se aplica a ti, porque tu cuerpo renueva la mayoría de sus átomos con los años. No es una pregunta de física: no hay experimento que la responda.' },
             { tag: 'hypo', title: 'Modo taquión (secreto)', body: 'Los taquiones son partículas hipotéticas más rápidas que la luz. Nunca se han observado y permitirían enviar señales al pasado, violando la causalidad. Con v > c, el factor √(1 − v²/c²) se vuelve imaginario. Pista: toca 5 veces la etiqueta superior de la pantalla de inicio.' }
         ];
 
@@ -2127,7 +2185,7 @@
                 teleDilation.className = (reverseFlashUnlocked || timeDilationFactor < 0.85) ? 'text-amber-300 font-bold' : '';
             }
             if (teleEntropy) {
-                if (clamped < STAGES[STAGES.length - 1].startW) {
+                if (clamped < STAGES.find(st => st.mode === 'entropy_release').startW) {
                     teleEntropy.textContent = `${(entropyIndex + clamped * 0.8).toFixed(2)}×`;
                     teleEntropy.className = "text-emerald-300";
                 } else {
@@ -2153,6 +2211,7 @@
                 disposeObject(child);
             }
             interactiveTargets = [];
+            closeMini();
             bbFx = null;
             pulseRingMesh = null;
             targetRingMesh = null;
@@ -2198,7 +2257,10 @@
             const lifeStages = STAGES.filter(st => !st.prologue);
             showStageCard(stage.prologue ? stage.kicker : `Etapa ${lifeStages.indexOf(stage) + 1} de ${lifeStages.length}`, stage.short);
 
-            if (stage.mode === 'timeline') {
+            if (stage.mode === 'mini') {
+                // Minijuego 2D a pantalla completa; al completarlo avanza la etapa
+                openMini(stage.mini, () => advanceStageProgress(stage.doneMsg || '¡Logrado!', 'text-emerald-300'));
+            } else if (stage.mode === 'timeline') {
                 // Hitos en una espiral ascendente (el tiempo avanza hacia arriba, como en todo el juego)
                 const pts = [];
                 stage.events.forEach((ev, i) => {
@@ -2423,9 +2485,13 @@
                 const stageAtFinish = currentStageIdx;
                 setTimeout(() => {
                     if (gameState !== 'PLAYING' || currentStageIdx !== stageAtFinish) return; // p. ej. si se saltaron los prólogos
-                    if (currentStageIdx < STAGES.length - 1) {
+                    const nextStage = STAGES[currentStageIdx + 1];
+                    // "Tu vida" (nivel 3) siempre termina en la pantalla final, aunque después existan etapas del nivel 4
+                    if (STAGES[currentStageIdx].level === 3 && (!nextStage || nextStage.level !== 3)) { finishGame(); return; }
+                    if (!nextStage) { finishLevel(); return; }
+                    if (nextStage) {
                         // Modo por niveles: al terminar la última etapa del nivel se muestra el resumen
-                        if (currentLevel && STAGES[currentStageIdx + 1].level !== currentLevel) { finishLevel(); return; }
+                        if (currentLevel && nextStage.level !== currentLevel) { finishLevel(); return; }
                         currentStageIdx++;
                         sfx.playChord([523.25, 659.25, 783.99]);
                         setupStageChallenge(currentStageIdx);
@@ -2474,6 +2540,430 @@
         }
 
         /**
+         * MINIJUEGOS 2D (lienzo propio, independiente del motor 3D)
+         * Cada minijuego recibe una "api" para mostrar objetivo, mensajes y botones, y avisa con api.win() al completarse.
+         */
+        let miniState = null;
+        function closeMini() {
+            if (!miniState) return;
+            cancelAnimationFrame(miniState.raf);
+            document.getElementById('mini').classList.add('hidden');
+            miniState = null;
+        }
+        /** Completa el minijuego actual sin jugarlo (botón "Saltar" y pruebas automáticas) */
+        function miniFinish() { if (miniState) miniState.api.win('', true); }
+
+        function openMini(kind, onDone) {
+            closeMini();
+            const def = MINIS[kind];
+            const $ = id => document.getElementById(id);
+            const root = $('mini'), cv = $('mini-canvas'), ctx = cv.getContext('2d');
+            $('mini-kicker').textContent = def.kicker;
+            $('mini-title').textContent = def.title;
+            $('mini-goal').textContent = '';
+            $('mini-msg').textContent = '';
+            $('mini-btns').innerHTML = '';
+            root.classList.remove('hidden');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = cv.getBoundingClientRect();
+            const W = Math.max(200, rect.width), H = Math.max(200, rect.height);
+            cv.width = W * dpr; cv.height = H * dpr;
+            let finished = false;
+            const done = () => { closeMini(); onDone(); };
+            const api = {
+                W, H,
+                goal: t => { $('mini-goal').textContent = t; },
+                msg: (t, bad) => { const el = $('mini-msg'); el.textContent = t; el.style.color = bad ? '#ff9d85' : '#eef1f6'; },
+                buttons: list => {
+                    const box = $('mini-btns'); box.innerHTML = '';
+                    list.forEach(b => {
+                        const e = document.createElement('button');
+                        e.className = 'mini-btn' + (b.primary ? ' primary' : '');
+                        e.textContent = b.label; e.onclick = b.fn; box.appendChild(e);
+                    });
+                },
+                win: (text, skipped) => {
+                    if (finished) return;
+                    finished = true;
+                    if (skipped) { done(); return; }
+                    api.msg(text);
+                    api.buttons([{ label: 'Continuar', primary: true, fn: done }]);
+                    sfx.playChord([523.25, 659.25, 783.99]);
+                }
+            };
+            const game = def.create(api);
+            $('mini-skip').onclick = () => api.win('', true);
+            const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+            cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ } const p = pt(e); if (game.down) game.down(p.x, p.y); };
+            cv.onpointermove = e => { const p = pt(e); if (game.move) game.move(p.x, p.y, e.buttons > 0 || e.pointerType === 'touch'); };
+            cv.onpointerup = e => { const p = pt(e); if (game.up) game.up(p.x, p.y); };
+            let last = performance.now();
+            const loop = now => {
+                if (!miniState) return;
+                const dt = Math.min(0.05, (now - last) / 1000); last = now;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, W, H);
+                if (game.update) game.update(dt);
+                game.draw(ctx);
+                miniState.raf = requestAnimationFrame(loop);
+            };
+            miniState = { api, game, raf: 0 };
+            miniState.raf = requestAnimationFrame(loop);
+        }
+
+        /** Utilidades de dibujo */
+        function mDot(ctx, x, y, r, color, alpha = 1) {
+            const g = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2.2);
+            g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.globalAlpha = alpha * 0.45; ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, 7); ctx.fill();
+            ctx.globalAlpha = alpha; ctx.fillStyle = color;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+        function mText(ctx, t, x, y, size, color, align = 'center', weight = 600) {
+            ctx.font = `${weight} ${size}px "IBM Plex Sans", system-ui, sans-serif`;
+            ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
+            ctx.fillText(t, x, y);
+        }
+
+        const MINIS = {
+            /* ---------- 1. FÁBRICA DE ESTRELLAS: fusión nuclear paso a paso ---------- */
+            fusion: {
+                kicker: 'Minijuego · así trabaja una estrella',
+                title: 'Fábrica de estrellas',
+                create(api) {
+                    const E = { H: { c: '#8fd8ff', r: 17 }, He: { c: '#ffd166', r: 20 }, Be: { c: '#ff9d85', r: 22 }, C: { c: '#eef1f6', r: 23 }, O: { c: '#5cc8ff', r: 25 }, Si: { c: '#b8c0d0', r: 27 }, Fe: { c: '#ff5a3c', r: 31 } };
+                    // Cadena simplificada de la fusión estelar. El berilio es inestable de verdad: por eso el carbono necesita tres helios casi a la vez.
+                    const RULES = { 'H+H': 'He', 'He+He': 'Be', 'Be+He': 'C', 'C+He': 'O', 'O+O': 'Si', 'Si+Si': 'Fe' };
+                    const ORDER = ['H', 'He', 'C', 'O', 'Si', 'Fe'];
+                    const GOALS = [
+                        'Arrastra un hidrógeno (H) sobre otro para fusionarlos.',
+                        'Junta dos helios (He) y, rápido, agrega un tercero: el berilio (Be) se deshace en segundos.',
+                        'Arrastra un helio (He) sobre el carbono (C).',
+                        'Junta dos oxígenos (O).',
+                        'Junta dos silicios (Si) para fabricar hierro.',
+                        'Hierro: fin del camino.'
+                    ];
+                    const NEED = [{ H: 4 }, { He: 3 }, { He: 1, C: 1 }, { O: 2 }, { Si: 2 }];
+                    const TOP = 58;
+                    let phase = 0, parts = [], rings = [], sparks = [], drag = null, t = 0, boomT = -1;
+                    const count = el => parts.filter(p => p.el === el).length;
+                    const spawn = (el, x, y) => {
+                        const r = E[el].r;
+                        const p = { el, x: x != null ? x : r + 8 + Math.random() * (api.W - 2 * r - 16), y: y != null ? y : TOP + r + 8 + Math.random() * (api.H - TOP - 2 * r - 16),
+                            vx: (Math.random() - 0.5) * 26, vy: (Math.random() - 0.5) * 26, life: el === 'Be' ? 5 : 0 };
+                        parts.push(p); return p;
+                    };
+                    const supply = () => {
+                        if (phase >= 5) return;
+                        const need = Object.assign({}, NEED[phase]);
+                        if (phase === 1 && count('Be')) need.He = 1;
+                        for (const el in need) while (count(el) < need[el]) spawn(el);
+                    };
+                    const fuse = (a, b) => {
+                        const out = RULES[[a.el, b.el].sort().join('+')];
+                        if (!out) return false;
+                        parts = parts.filter(p => p !== a && p !== b);
+                        const n = spawn(out, b.x, b.y); n.vx = n.vy = 0;
+                        rings.push({ x: b.x, y: b.y, r: 10, c: E[out].c });
+                        sfx.playTone(300 + ORDER.indexOf(out) * 90 + (out === 'Be' ? 200 : 0), 0.25, 'triangle', 0.13);
+                        const idx = ORDER.indexOf(out);
+                        if (idx > phase) { phase = idx; api.goal(GOALS[phase]); }
+                        if (out === 'Be') api.msg('¡Berilio! Agrega otro helio antes de que se deshaga.');
+                        else if (out === 'Fe') { api.msg('¡Hierro! Fusionarlo ya no da energía…'); boomT = 0; }
+                        else api.msg(`+ energía. Fabricaste ${{ He: 'helio', C: 'carbono', O: 'oxígeno', Si: 'silicio' }[out]}.`);
+                        return true;
+                    };
+                    api.goal(GOALS[0]);
+                    supply();
+                    return {
+                        get parts() { return parts; }, get phase() { return phase; },
+                        down(x, y) {
+                            let best = null, bd = 1e9;
+                            parts.forEach(p => { const d = Math.hypot(p.x - x, p.y - y); if (d < E[p.el].r + 14 && d < bd) { bd = d; best = p; } });
+                            if (best && phase < 5) drag = best;
+                        },
+                        move(x, y) { if (drag) { drag.x = x; drag.y = Math.max(TOP + 10, y); drag.vx = drag.vy = 0; } },
+                        up() {
+                            if (!drag) return;
+                            const a = drag; drag = null;
+                            const b = parts.find(p => p !== a && Math.hypot(p.x - a.x, p.y - a.y) < E[p.el].r + E[a.el].r + 4);
+                            if (b && !fuse(a, b)) api.msg('Esos dos no se fusionan en este paso. Lee la pista de arriba.', true);
+                        },
+                        update(dt) {
+                            t += dt;
+                            parts.forEach(p => {
+                                if (p === drag) return;
+                                const r = E[p.el].r;
+                                p.x += p.vx * dt; p.y += p.vy * dt;
+                                if (p.x < r || p.x > api.W - r) { p.vx *= -1; p.x = Math.max(r, Math.min(api.W - r, p.x)); }
+                                if (p.y < TOP + r || p.y > api.H - r) { p.vy *= -1; p.y = Math.max(TOP + r, Math.min(api.H - r, p.y)); }
+                            });
+                            parts.slice().forEach(p => {
+                                if (p.el !== 'Be') return;
+                                p.life -= dt;
+                                if (p.life <= 0) {
+                                    parts = parts.filter(q => q !== p); if (drag === p) drag = null;
+                                    spawn('He', p.x - 16, p.y); spawn('He', p.x + 16, p.y);
+                                    api.msg('El berilio se deshizo. Otra vez: necesitas tres helios seguidos.', true);
+                                }
+                            });
+                            supply();
+                            rings = rings.filter(r => (r.r += 160 * dt) < 90);
+                            if (boomT >= 0) {
+                                boomT += dt;
+                                if (boomT > 1.3 && !sparks.length) {
+                                    const fe = parts.find(p => p.el === 'Fe') || { x: api.W / 2, y: api.H / 2 };
+                                    const cols = Object.values(E).map(e => e.c);
+                                    for (let i = 0; i < 150; i++) { const a = Math.random() * 7, v = 60 + Math.random() * 320; sparks.push({ x: fe.x, y: fe.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: cols[i % cols.length] }); }
+                                    parts = [];
+                                    sfx.playChord([196, 261.63, 392], 1.0);
+                                }
+                                sparks.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; });
+                                if (boomT > 3.4) api.win('El hierro no da energía al fusionarse: la estrella se apaga, colapsa y estalla como supernova. Esa explosión repartió los átomos que hoy forman tu cuerpo.');
+                            }
+                        },
+                        draw(ctx) {
+                            // Cadena de elementos conseguidos
+                            const step = Math.min(58, (api.W - 30) / ORDER.length);
+                            const x0 = api.W / 2 - step * (ORDER.length - 1) / 2;
+                            ORDER.forEach((el, i) => {
+                                const x = x0 + i * step, on = i <= phase;
+                                if (i) mText(ctx, '→', x - step / 2, 28, 12, on ? '#94a3b8' : '#334155');
+                                ctx.globalAlpha = on ? 1 : 0.28;
+                                ctx.fillStyle = E[el].c; ctx.beginPath(); ctx.arc(x, 28, 13, 0, 7); ctx.fill();
+                                mText(ctx, el, x, 29, 11, '#05060c', 'center', 800);
+                                ctx.globalAlpha = 1;
+                            });
+                            rings.forEach(r => { ctx.strokeStyle = r.c; ctx.globalAlpha = 1 - r.r / 90; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; });
+                            parts.forEach(p => {
+                                const e = E[p.el], shake = p.el === 'Be' ? Math.sin(t * 40) * 1.5 : 0;
+                                mDot(ctx, p.x + shake, p.y, e.r, e.c);
+                                mText(ctx, p.el, p.x + shake, p.y + 1, e.r * 0.8, '#05060c', 'center', 800);
+                                if (p.el === 'Be') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, e.r + 5, -Math.PI / 2, -Math.PI / 2 + (p.life / 5) * Math.PI * 2); ctx.stroke(); }
+                            });
+                            if (boomT > 0 && boomT < 1.3) { const fe = parts.find(p => p.el === 'Fe'); if (fe) mDot(ctx, fe.x, fe.y, 31 + boomT * 30, '#ffffff', 0.5); }
+                            sparks.forEach(s => mDot(ctx, s.x, s.y, 3, s.c, Math.max(0, 1 - (boomT - 1.3) / 2.1)));
+                        }
+                    };
+                }
+            },
+
+            /* ---------- 2. HONDA GRAVITACIONAL: gravedad de Newton + reloj relativista ---------- */
+            sling: {
+                kicker: 'Minijuego · gravedad y tiempo',
+                title: 'Honda gravitacional',
+                create(api) {
+                    const s = Math.min(api.W, api.H) / 400;
+                    const GM = 2600 * s * s * s, RS = 15 * s, C = 14 * s, VMAX = 6.5 * s, GR = 30 * s;
+                    const bh = { x: api.W / 2, y: api.H * 0.47 }, start = { x: api.W / 2, y: api.H * 0.86 }, goal = { x: api.W / 2, y: api.H * 0.11 };
+                    const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * api.W, y: Math.random() * api.H, a: 0.2 + Math.random() * 0.6 }));
+                    let mode = 'aim', ship = null, aim = null, trail = [], far = 0, mine = 0, frames = 0, fails = 0, cool = 0, acc = 0, lastR = 0;
+                    const half = o => { const dx = o.x - bh.x, dy = o.y - bh.y, r = Math.hypot(dx, dy), a = -GM / (r * r * r); o.vx += a * dx * 0.5; o.vy += a * dy * 0.5; o.x += o.vx * 0.5; o.y += o.vy * 0.5; return r; };
+                    const outcome = (o, r, f) => r < RS * 1.05 ? 'horizon' : Math.hypot(o.x - goal.x, o.y - goal.y) < GR ? 'win'
+                        : (o.x < -60 || o.x > api.W + 60 || o.y < -60 || o.y > api.H + 60) ? 'out' : f > 700 ? 'orbit' : null;
+                    const sim = (vx, vy, maxF, cb) => {
+                        const o = { x: start.x, y: start.y, vx, vy };
+                        for (let f = 0; f < maxF; f++) { half(o); const r = half(o); if (cb) cb(o, f); const res = outcome(o, r, f); if (res) return res; }
+                        return null;
+                    };
+                    const velFrom = (x, y) => { let vx = (x - start.x) * 0.045, vy = (y - start.y) * 0.045; const v = Math.hypot(vx, vy); if (v > VMAX) { vx *= VMAX / v; vy *= VMAX / v; } return { vx, vy }; };
+                    const reset = () => { mode = 'aim'; ship = null; aim = null; trail = []; far = 0; mine = 0; frames = 0; };
+                    api.goal('Arrastra desde tu nave para apuntar y suelta para lanzar. Llega a la META rodeando el agujero negro.');
+                    api.msg('La línea punteada muestra el inicio de tu ruta.');
+                    return {
+                        start, velFrom, trySim: (vx, vy) => sim(vx, vy, 720), get mode() { return mode; },
+                        down(x, y) { if (mode === 'aim') aim = { x, y }; },
+                        move(x, y, pressed) { if (mode === 'aim' && aim && pressed) aim = { x, y }; },
+                        up(x, y) {
+                            if (mode !== 'aim' || !aim) return;
+                            const v = velFrom(aim.x, aim.y);
+                            if (Math.hypot(v.vx, v.vy) < 1.2 * s) { aim = null; api.msg('Arrastra más lejos para darle impulso.', true); return; }
+                            ship = { x: start.x, y: start.y, vx: v.vx, vy: v.vy }; mode = 'fly'; aim = null;
+                            api.msg('En vuelo… mira cómo tu reloj se atrasa cerca del agujero negro.');
+                            sfx.playTone(520, 0.2, 'sine', 0.12);
+                        },
+                        update(dt) {
+                            if (mode === 'wait') { cool -= dt; if (cool <= 0) reset(); return; }
+                            if (mode !== 'fly') return;
+                            acc += dt * 60;
+                            while (acc >= 1 && mode === 'fly') {
+                                acc -= 1; frames++;
+                                half(ship); const r = half(ship); lastR = r;
+                                const v = Math.hypot(ship.vx, ship.vy);
+                                const rate = Math.sqrt(Math.max(0, 1 - RS / r)) * Math.sqrt(Math.max(0, 1 - (v / C) * (v / C)));
+                                far += 1 / 40; mine += rate / 40;
+                                if (frames % 2 === 0) trail.push({ x: ship.x, y: ship.y });
+                                const res = outcome(ship, r, frames);
+                                if (res === 'win') {
+                                    mode = 'done';
+                                    api.win(`¡Llegaste! El reloj lejano marcó ${far.toFixed(1)} años y el tuyo ${mine.toFixed(1)}. Envejeciste ${(far - mine).toFixed(1)} años menos por ir rápido y pasar cerca del agujero negro.`);
+                                } else if (res) {
+                                    fails++; mode = 'wait'; cool = 1.4;
+                                    const why = { horizon: 'Cruzaste el horizonte: de ahí no sale ni la luz.', out: 'Te fuiste de largo.', orbit: 'Te quedaste dando vueltas.' }[res];
+                                    api.msg(why + (fails >= 2 ? ' Pista: apunta hacia un lado del agujero negro, no directo a él.' : ' Intenta otra vez.'), true);
+                                    sfx.playTone(160, 0.3, 'sawtooth', 0.1);
+                                }
+                            }
+                        },
+                        draw(ctx) {
+                            stars.forEach(st => { ctx.globalAlpha = st.a; ctx.fillStyle = '#c9ecff'; ctx.fillRect(st.x, st.y, 1.5, 1.5); }); ctx.globalAlpha = 1;
+                            // Meta
+                            ctx.setLineDash([6, 5]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(goal.x, goal.y, GR, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+                            mText(ctx, 'META', goal.x, goal.y, 12, '#6ee7b7', 'center', 800);
+                            // Agujero negro con disco
+                            const g = ctx.createRadialGradient(bh.x, bh.y, RS, bh.x, bh.y, RS * 4.2);
+                            g.addColorStop(0, 'rgba(255,209,102,.95)'); g.addColorStop(0.35, 'rgba(255,90,60,.55)'); g.addColorStop(1, 'rgba(255,90,60,0)');
+                            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bh.x, bh.y, RS * 4.2, 0, 7); ctx.fill();
+                            ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(bh.x, bh.y, RS, 0, 7); ctx.fill();
+                            // Vista previa de la ruta
+                            if (mode === 'aim' && aim) {
+                                const v = velFrom(aim.x, aim.y);
+                                sim(v.vx, v.vy, 110, (o, f) => { if (f % 6 === 0) { ctx.globalAlpha = 1 - f / 120; ctx.fillStyle = '#eef1f6'; ctx.beginPath(); ctx.arc(o.x, o.y, 2.2, 0, 7); ctx.fill(); } });
+                                ctx.globalAlpha = 1; ctx.strokeStyle = '#5cc8ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(start.x, start.y); ctx.lineTo(aim.x, aim.y); ctx.stroke();
+                            }
+                            if (trail.length > 1) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.5; ctx.beginPath(); trail.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); }
+                            const sp = ship || start;
+                            mDot(ctx, sp.x, sp.y, 7, '#ffffff');
+                            if (mode === 'aim' && !aim) mText(ctx, 'tu nave: arrastra desde aquí', start.x, start.y + 24, 12, '#8fd8ff');
+                            // Relojes
+                            mText(ctx, `Reloj lejano  ${far.toFixed(1)} años`, 12, api.H - 34, 13, '#8fd8ff', 'left');
+                            mText(ctx, `Tu reloj      ${mine.toFixed(1)} años`, 12, api.H - 14, 13, '#ffd166', 'left');
+                        }
+                    };
+                }
+            },
+
+            /* ---------- 3. LA NAVE DE TESEO (filosofía) ---------- */
+            theseus: {
+                kicker: 'Nivel 4 · filosofía, no física',
+                title: 'La nave de Teseo',
+                create(api) {
+                    const sc = Math.min(api.W / 250, api.H / 330), cx = api.W / 2, cy = api.H / 2 - 10 * sc;
+                    const raw = [[0, -98]];
+                    for (let i = 0; i < 8; i++) raw.push([Math.cos(i * Math.PI / 4) * 20, -98 + Math.sin(i * Math.PI / 4) * 20]);
+                    [-20, 0, 20].forEach(x => [-58, -33, -8, 17].forEach(y => raw.push([x, y])));
+                    [[45, -52], [62, -28], [72, -2]].forEach(([x, y]) => { raw.push([x, y]); raw.push([-x, y]); });
+                    [[14, 46], [17, 76], [20, 106]].forEach(([x, y]) => { raw.push([x, y]); raw.push([-x, y]); });
+                    const atoms = raw.map(([x, y]) => ({ x: cx + x * sc, y: cy + y * sc, orig: true, t: 1 }));
+                    let fly = [], asked = false, tt = 0;
+                    const left = () => atoms.filter(a => a.orig).length;
+                    const swap = (x, y) => {
+                        atoms.forEach(a => {
+                            if (!a.orig || Math.hypot(a.x - x, a.y - y) > 20 * sc) return;
+                            a.orig = false; a.t = 0;
+                            const ang = Math.random() * 7; fly.push({ x: a.x, y: a.y, vx: Math.cos(ang) * 120, vy: Math.sin(ang) * 120, life: 1 });
+                            sfx.playTone(500 + Math.random() * 300, 0.08, 'sine', 0.06);
+                        });
+                        api.goal(`Pasa el dedo sobre tu cuerpo para renovar tus átomos. Átomos originales: ${Math.round(left() / atoms.length * 100)}%`);
+                        if (left() === 0 && !asked) {
+                            asked = true;
+                            api.msg('Ya no queda ni un átomo original. ¿Sigues siendo tú?');
+                            const answer = label => () => api.win(`Elegiste «${label}». No hay respuesta correcta: es la paradoja de la nave de Teseo, que se discute desde hace más de 2 000 años. Tu cuerpo sí renueva la mayoría de sus átomos a lo largo de la vida; lo que continúa es la forma, y con ella tus recuerdos.`);
+                            api.buttons([{ label: 'Sí, sigo siendo yo', fn: answer('Sí, sigo siendo yo') }, { label: 'No, soy alguien nuevo', fn: answer('No, soy alguien nuevo') }, { label: 'No estoy seguro', fn: answer('No estoy seguro') }]);
+                        }
+                    };
+                    api.goal('Pasa el dedo sobre tu cuerpo para renovar tus átomos. Átomos originales: 100%');
+                    api.msg('Dorado = átomo original. Azul = átomo nuevo.');
+                    return {
+                        get atoms() { return atoms; },
+                        down(x, y) { swap(x, y); }, move(x, y, pressed) { if (pressed) swap(x, y); },
+                        update(dt) { tt += dt; atoms.forEach(a => { a.t = Math.min(1, a.t + dt * 3); }); fly = fly.filter(f => { f.x += f.vx * dt; f.y += f.vy * dt; return (f.life -= dt) > 0; }); },
+                        draw(ctx) {
+                            fly.forEach(f => mDot(ctx, f.x, f.y, 5 * sc, '#ffd166', f.life));
+                            atoms.forEach(a => mDot(ctx, a.x, a.y, (7 + (a.orig ? Math.sin(tt * 3 + a.x) * 0.6 : 0)) * sc * (0.4 + 0.6 * a.t), a.orig ? '#ffd166' : '#5cc8ff'));
+                        }
+                    };
+                }
+            },
+
+            /* ---------- 4. CUERDAS (hipótesis sin confirmar) ---------- */
+            strings: {
+                kicker: 'Nivel 4 · hipótesis sin comprobar',
+                title: 'Cuerdas que vibran',
+                create(api) {
+                    const targets = [2, 4, 3];
+                    let n = 1, ti = 0, hold = 0, t = 0, flash = 0;
+                    const setButtons = () => api.buttons([{ label: '− menos ondas', fn: () => { n = Math.max(1, n - 1); sfx.playTone(180 + n * 60, 0.15, 'triangle', 0.1); } }, { label: '+ más ondas', fn: () => { n = Math.min(6, n + 1); sfx.playTone(180 + n * 60, 0.15, 'triangle', 0.1); } }]);
+                    api.goal('Haz que tu cuerda vibre igual que la del objetivo. Vibración 1 de 3.');
+                    api.msg('En la teoría, cada forma de vibrar sería una partícula distinta.');
+                    setButtons();
+                    const wave = (ctx, y0, k, amp, phase, color, dash) => {
+                        const x0 = api.W * 0.08, x1 = api.W * 0.92;
+                        ctx.setLineDash(dash || []); ctx.strokeStyle = color; ctx.lineWidth = dash ? 2 : 3.5; ctx.beginPath();
+                        for (let i = 0; i <= 120; i++) { const u = i / 120, x = x0 + (x1 - x0) * u, y = y0 + Math.sin(k * Math.PI * u) * amp * phase; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+                        ctx.stroke(); ctx.setLineDash([]);
+                        mDot(ctx, x0, y0, 4, '#eef1f6'); mDot(ctx, x1, y0, 4, '#eef1f6');
+                    };
+                    return {
+                        get n() { return n; }, get ti() { return ti; },
+                        update(dt) {
+                            t += dt; flash = Math.max(0, flash - dt);
+                            if (ti >= targets.length) return;
+                            hold = n === targets[ti] ? hold + dt : 0;
+                            if (hold > 0.9) {
+                                ti++; hold = 0; flash = 0.6; sfx.playChord([392, 523.25], 0.3);
+                                if (ti >= targets.length) api.win('La teoría de cuerdas propone que todas las partículas son cuerdas diminutas que vibran de formas distintas. Es una idea matemática elegante, pero hasta hoy nadie ha logrado comprobarla con un experimento. Las vibraciones de este juego son solo un ejemplo.');
+                                else { api.goal(`Haz que tu cuerda vibre igual que la del objetivo. Vibración ${ti + 1} de 3.`); api.msg('¡Coinciden! Ahora la siguiente.'); }
+                            }
+                        },
+                        draw(ctx) {
+                            const amp = Math.min(46, api.H * 0.11), target = targets[Math.min(ti, targets.length - 1)];
+                            mText(ctx, 'Objetivo', api.W * 0.08, api.H * 0.14, 12, '#94a3b8', 'left');
+                            wave(ctx, api.H * 0.3, target, amp, 1, '#94a3b8', [7, 6]); wave(ctx, api.H * 0.3, target, amp, -1, '#94a3b8', [7, 6]);
+                            mText(ctx, `Tu cuerda · ${n} ${n === 1 ? 'onda' : 'ondas'}`, api.W * 0.08, api.H * 0.52, 12, '#ffd166', 'left');
+                            wave(ctx, api.H * 0.68, n, amp, Math.cos(t * 7), n === target || flash ? '#34d399' : '#ffd166');
+                        }
+                    };
+                }
+            },
+
+            /* ---------- 5. MULTIVERSO (interpretación) ---------- */
+            multiverse: {
+                kicker: 'Nivel 4 · interpretación en debate',
+                title: 'Muchos mundos',
+                create(api) {
+                    let depth = 0, path = [], grow = 1, endT = -1;
+                    const pos = (d, i) => ({ x: api.W * 0.05 + (i + 0.5) / Math.pow(2, d) * api.W * 0.9, y: api.H * 0.9 - d * api.H * 0.2 });
+                    api.goal('Toca la pantalla para medir la partícula. Hazlo 4 veces.');
+                    api.msg('Antes de medir, la partícula está en dos estados a la vez.');
+                    return {
+                        get depth() { return depth; },
+                        down() {
+                            if (depth >= 4) return;
+                            path.push(Math.random() < 0.5 ? 0 : 1); depth++; grow = 0;
+                            sfx.playTone(330 + depth * 110, 0.2, 'triangle', 0.12);
+                            api.msg(`Medición ${depth}: según esta idea, el universo se divide. Ya hay ${Math.pow(2, depth)} ramas y tú solo ves una (la dorada).`);
+                            if (depth === 4) endT = 0;
+                        },
+                        update(dt) {
+                            grow = Math.min(1, grow + dt * 2.5);
+                            if (endT >= 0 && (endT += dt) > 1.6) api.win('Interpretación de «muchos mundos»: cada medición cuántica dividiría el universo en ramas, y cada versión de ti vería un resultado distinto. Otra interpretación dice que no hay ramas: el resultado simplemente se decide al medir. Ningún experimento ha podido distinguir entre las dos.');
+                        },
+                        draw(ctx) {
+                            let mineIdx = 0;
+                            const mineAt = [0];
+                            path.forEach(b => { mineIdx = mineIdx * 2 + b; mineAt.push(mineIdx); });
+                            for (let d = 1; d <= depth; d++) {
+                                const g = d === depth ? grow : 1;
+                                for (let i = 0; i < Math.pow(2, d); i++) {
+                                    const a = pos(d - 1, i >> 1), b = pos(d, i), mine = mineAt[d] === i;
+                                    const x = a.x + (b.x - a.x) * g, y = a.y + (b.y - a.y) * g;
+                                    ctx.strokeStyle = mine ? '#ffd166' : 'rgba(92,200,255,.45)'; ctx.lineWidth = mine ? 3.5 : 1.5;
+                                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(x, y); ctx.stroke();
+                                    mDot(ctx, x, y, mine ? 6 : 3.5, mine ? '#ffd166' : '#5cc8ff');
+                                }
+                            }
+                            const root = pos(0, 0); mDot(ctx, root.x, root.y, 7, depth ? '#ffd166' : '#eef1f6');
+                            mText(ctx, depth ? `${Math.pow(2, depth)} ramas` : 'una partícula, dos estados', api.W / 2, api.H * 0.97, 12, '#94a3b8');
+                        }
+                    };
+                }
+            }
+        };
+
+        /**
          * NIVELES: progreso, menú y pantalla de nivel completado
          */
         function loadLevels() {
@@ -2491,18 +2981,15 @@
         function renderLevelList() {
             const box = document.getElementById('level-list');
             if (!box) return;
-            const nextUp = [1, 2, 3].find(n => !levelsDone[n]) || 0;
-            box.innerHTML = [1, 2, 3].map(n => {
+            const nextUp = [1, 2, 3, 4].find(n => !levelsDone[n]) || 0;
+            box.innerHTML = [1, 2, 3, 4].map(n => {
                 const L = LEVELS[n], done = !!levelsDone[n], hot = n === nextUp;
                 return `<button data-level="${n}" class="w-full flex items-center gap-3 p-3 rounded-2xl text-left active:scale-95 transition ${hot ? 'bg-white text-slate-950' : 'bg-slate-900/80 border border-slate-700 text-white'}">
                     <span class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-mono font-semibold text-base ${done ? 'bg-emerald-400 text-slate-950' : (hot ? 'bg-slate-950 text-white' : 'bg-slate-800 text-slate-300')}">${done ? '✓' : n}</span>
                     <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold">${L.title}</span><span class="block text-[11px] ${hot ? 'text-slate-700' : 'text-slate-400'}">${L.desc}</span></span>
                     <span class="shrink-0 text-[10px] font-mono ${hot ? 'text-slate-700' : 'text-slate-400'}">${L.min} min</span>
                 </button>`;
-            }).join('') + `<div class="w-full flex items-center gap-3 p-3 rounded-2xl text-left border border-dashed border-slate-700 text-slate-500">
-                    <span class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-mono text-base bg-slate-900">4</span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold">Ideas en la frontera</span><span class="block text-[11px]">La nave de Teseo, cuerdas, multiverso. Próximamente</span></span>
-                </div>`;
+            }).join('');
             box.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(Number(b.dataset.level))));
         }
         function showLevelMenu() {
@@ -2525,8 +3012,10 @@
             document.getElementById('level-title').textContent = LEVELS[n].title;
             document.getElementById('level-learned').innerHTML = LEVELS[n].learned.map(t => `<li class="flex gap-2"><span class="text-emerald-300">✓</span><span>${t}</span></li>`).join('');
             const next = document.getElementById('btn-level-next');
-            next.textContent = `Siguiente: nivel ${n + 1} · ${LEVELS[n + 1].title}`;
-            next.onclick = () => startLevel(n + 1);
+            const hasNext = !!LEVELS[n + 1];
+            next.textContent = hasNext ? `Siguiente: nivel ${n + 1} · ${LEVELS[n + 1].title}` : 'Volver a los niveles';
+            next.onclick = hasNext ? () => startLevel(n + 1) : showLevelMenu;
+            document.getElementById('btn-level-menu').classList.toggle('hidden', !hasNext);
             document.getElementById('modal-level').classList.remove('hidden');
             next.focus();
         }
@@ -3063,7 +3552,7 @@
                 <dt>Nivel</dt><dd>3.º de secundaria y bachillerato (15 a 18 años)</dd>
                 <dt>Duración</dt><dd>15 a 20 min por partida completa (10 sin prólogos); sesión de 50 min</dd>
                 <dt>Dispositivos</dt><dd>Celular, tableta o computadora con navegador actualizado. Sin registro ni instalación.</dd>
-                <dt>Niveles</dt><dd>1 El universo · 2 La Tierra y la vida · 3 Tu vida. Se pueden jugar por separado y el avance se guarda en el dispositivo.</dd>
+                <dt>Niveles</dt><dd>1 El universo · 2 La Tierra y la vida · 3 Tu vida · 4 Ideas en la frontera (filosofía e hipótesis, para debate). Se pueden jugar por separado y el avance se guarda en el dispositivo.</dd>
                 <dt>Organización</dt><dd>Individual o en parejas. Ideal: la mitad del grupo elige cada rama.</dd>
                 <dt>Enlace</dt><dd><a href="${GAME_URL}" target="_blank" rel="noopener">${GAME_URL.replace('https://', '')}</a></dd>
                 <dt>Temas</dt><dd>Historia del universo, la Tierra y la vida; dilatación del tiempo, conos de luz, entropía, origen de los elementos</dd>
@@ -3123,7 +3612,8 @@
                 ['¿Por qué la línea nunca sale del cono de luz?', 'Nada con masa alcanza la velocidad de la luz; el borde del cono representa v = c.'],
                 ['En la Adolescencia, ¿por qué no pudiste tocar algunos eventos?', 'Estaban fuera de tu cono de luz futuro: llegar a ellos exigiría una señal más rápida que la luz. Son eventos causalmente desconectados de ti.'],
                 ['En el Big Bang del juego, ¿qué pasos son hechos y cuáles hipótesis? ¿Cómo lo sabes?', 'Hechos: la formación de hidrógeno y helio y el fondo cósmico de microondas, porque se han medido. Hipótesis: la fluctuación del vacío («de la nada») y las cuerdas, porque no hay experimentos que las confirmen. La inflación tiene apoyo indirecto.'],
-                ['En el prólogo, ¿por qué no aparece una estrella para el hidrógeno?', 'Porque el hidrógeno no se forjó en estrellas: se formó en el Big Bang. Las estrellas lo usan como combustible.'],
+                ['En la fábrica de estrellas, ¿por qué empiezas con hidrógeno en lugar de fabricarlo?', 'Porque el hidrógeno no se forjó en estrellas: se formó en el Big Bang. Las estrellas lo usan como combustible.'],
+                ['¿Por qué la fábrica de estrellas termina en el hierro?', 'Fusionar hierro no libera energía: la consume. La estrella deja de sostenerse, colapsa y estalla como supernova.'],
                 ['¿Quién es «el gemelo que envejece menos» en la vida real?', 'Los astronautas y los relojes de los satélites GPS, que se corrigen porque sin ajuste se desfasarían unos 38 microsegundos por día.'],
                 ['¿Cómo mantiene un ser vivo su orden sin violar la 2.ª ley?', 'Exporta entropía al entorno (calor, desechos); la entropía total del universo aumenta.'],
                 ['¿Qué pasa con tus átomos al final? ¿Desaparecen?', 'No: se conservan y se dispersan; vuelven a la biosfera. El hidrógeno viene del Big Bang y casi todo lo demás, de estrellas.'],

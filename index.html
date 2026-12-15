@@ -264,27 +264,15 @@
                 Traza tu <span class="text-white font-semibold">línea de universo</span> de 0 a 90 años en un diagrama de espacio-tiempo, pasa junto a un agujero negro, elige una rama de vida y descubre <span class="text-white font-semibold">cuánto tiempo propio acumulas</span> frente a un reloj lejano.
             </p>
 
-            <div class="grid grid-cols-3 gap-2 my-4 text-left">
-                <div class="p-2.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-                    <div class="text-[10px] font-mono text-sky-400">dτ &lt; dt</div>
-                    <div class="text-xs font-bold text-white mt-0.5">Dilatación temporal</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-                    <div class="text-[10px] font-mono text-purple-400">v &lt; c</div>
-                    <div class="text-xs font-bold text-white mt-0.5">Cono de luz</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-                    <div class="text-[10px] font-mono text-amber-400">ΔS &gt; 0</div>
-                    <div class="text-xs font-bold text-white mt-0.5">2ª Ley</div>
-                </div>
-            </div>
+            <!-- Se retiraron las tres fichas de fórmulas: la portada ahora muestra los niveles -->
+            <div id="level-list" class="my-4 space-y-2 text-left"></div>
 
             <div id="past-lives-banner" class="hidden mb-3 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-[11px] text-amber-200 font-medium">
                 ✦ <span id="past-lives-count">0</span> partidas anteriores guardadas en este dispositivo
             </div>
 
-            <button id="btn-start-game" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 hover:opacity-95 text-slate-950 font-extrabold text-sm sm:text-base shadow-xl glow-cta active:scale-95 transition">
-                Iniciar Trayectoria (0 años)
+            <button id="btn-start-game" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-sky-400/60 text-slate-100 font-semibold text-xs sm:text-sm active:scale-95 transition">
+                Jugar todo de corrido (unos 20 min)
             </button>
             <div class="grid grid-cols-2 gap-2 mt-2">
                 <button id="btn-open-intro" class="py-2.5 px-3 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-sky-400/60 text-sky-200 font-semibold text-xs active:scale-95 transition">
@@ -550,6 +538,7 @@
                         Jugar de nuevo
                     </button>
                 </div>
+                <button id="btn-end-menu" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white active:scale-95 transition">Volver a los niveles</button>
                 <button id="btn-guide-end" class="w-full py-2 px-3 rounded-xl text-[11px] font-semibold text-sky-300 hover:text-white transition">
                     Guía científica: qué es real y qué es metáfora
                 </button>
@@ -608,6 +597,17 @@
                 <button id="btn-teachers-play" class="flex-1 h-11 rounded-xl bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">Probar el juego</button>
                 <button id="btn-teachers-copy" class="h-11 px-4 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 active:scale-95 transition">Copiar enlace</button>
             </div>
+        </div>
+    </section>
+
+    <!-- NIVEL COMPLETADO -->
+    <section id="modal-level" role="dialog" aria-modal="true" aria-labelledby="level-title" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 bg-slate-950/70">
+        <div class="glass-panel rounded-3xl w-full max-w-md max-h-[94vh] overflow-y-auto p-5 text-center">
+            <div class="text-[11px] font-mono text-emerald-300">Nivel completado</div>
+            <h2 id="level-title" class="text-2xl font-extrabold text-white mt-1"></h2>
+            <ul id="level-learned" class="selectable mt-3 space-y-2 text-left text-[13px] text-slate-200"></ul>
+            <button id="btn-level-next" class="w-full h-12 mt-4 rounded-xl bg-white text-slate-950 font-extrabold text-sm active:scale-95 transition"></button>
+            <button id="btn-level-menu" class="w-full h-11 mt-2 rounded-xl border border-slate-700 text-slate-200 font-semibold text-xs active:scale-95 transition">Volver a los niveles</button>
         </div>
     </section>
 
@@ -754,9 +754,21 @@
             { label: 'Homo sapiens', when: 'Hace 300 000 años', msg: 'Aparece nuestra especie. Si toda la historia del universo fuera un año, llegaríamos en los últimos minutos del 31 de diciembre.', color: 0xffffff }
         ];
 
+        /** NIVELES: cada uno agrupa etapas; el progreso se guarda en este dispositivo */
+        const LEVELS = {
+            1: { title: 'El universo', desc: 'El Big Bang, las estrellas, las galaxias y el origen de tus átomos', min: 5,
+                 learned: ['El universo se expande desde hace unos 13 800 millones de años.', 'Las estrellas fabrican casi todos los átomos; el hidrógeno viene del Big Bang.', 'Hay ideas comprobadas y otras que todavía son hipótesis.'] },
+            2: { title: 'La Tierra y la vida', desc: 'Del nacimiento del Sol hasta nuestra especie', min: 3,
+                 learned: ['El Sol y la Tierra se formaron hace unos 4 600 millones de años.', 'La vida fue microscópica durante casi 3 000 millones de años.', 'Nuestra especie llegó hace apenas 300 000 años.'] },
+            3: { title: 'Tu vida', desc: 'De 0 a 90 años: descubre cuánto envejeces según cómo te mueves', min: 8, learned: [] }
+        };
+        let currentLevel = 0;   // 0 = todo de corrido
+        let levelsDone = {};
+
         const STAGES = [
             {
                 id: 'bigbang',
+                level: 1,
                 prologue: true,
                 kicker: 'Prólogo I · el origen',
                 name: "Prólogo I: El Big Bang",
@@ -774,6 +786,7 @@
             },
             {
                 id: 'cosmos',
+                level: 1,
                 prologue: true,
                 kicker: 'Prólogo II · estrellas y galaxias',
                 name: "Prólogo II: El cosmos",
@@ -791,6 +804,7 @@
             },
             {
                 id: 'prologo',
+                level: 1,
                 prologue: true,
                 kicker: 'Prólogo III · tus átomos',
                 name: "Prólogo III: Origen estelar",
@@ -807,6 +821,7 @@
             },
             {
                 id: 'tierra',
+                level: 2,
                 prologue: true,
                 kicker: 'Prólogo IV · tu planeta',
                 name: "Prólogo IV: La Tierra y la vida",
@@ -965,6 +980,8 @@
             { tag: 'fact', title: 'Tus átomos', body: 'Un cuerpo de 70 kg tiene ~7×10²⁷ átomos. Por masa: oxígeno 65%, carbono 18.5%, hidrógeno 9.5%. El hidrógeno viene del Big Bang; casi todo lo demás se forjó en estrellas.' },
             { tag: 'hypo', title: 'Modo taquión (secreto)', body: 'Los taquiones son partículas hipotéticas más rápidas que la luz. Nunca se han observado y permitirían enviar señales al pasado, violando la causalidad. Con v > c, el factor √(1 − v²/c²) se vuelve imaginario. Pista: toca 5 veces la etiqueta superior de la pantalla de inicio.' }
         ];
+
+        STAGES.forEach(st => { if (!st.level) st.level = 3; });
 
         // Pasos del Big Bang: cada uno declara si es hecho comprobado o hipótesis
         const BB_STEPS = [
@@ -2156,7 +2173,7 @@
             updateStageHUD();
             // Indicaciones de gestos solo en la primera etapa; el dato científico se repliega en móvil al cambiar de etapa
             document.getElementById('footer-hint').classList.toggle('hidden', stageIdx > 0);
-            document.getElementById('btn-skip-prologue').classList.toggle('hidden', !stage.prologue);
+            document.getElementById('btn-skip-prologue').classList.toggle('hidden', !stage.prologue || currentLevel !== 0);
             setSciOpen(window.innerWidth >= 640, stageIdx > 0);
 
             const btnWrap = document.getElementById('action-btn-wrap');
@@ -2407,6 +2424,8 @@
                 setTimeout(() => {
                     if (gameState !== 'PLAYING' || currentStageIdx !== stageAtFinish) return; // p. ej. si se saltaron los prólogos
                     if (currentStageIdx < STAGES.length - 1) {
+                        // Modo por niveles: al terminar la última etapa del nivel se muestra el resumen
+                        if (currentLevel && STAGES[currentStageIdx + 1].level !== currentLevel) { finishLevel(); return; }
                         currentStageIdx++;
                         sfx.playChord([523.25, 659.25, 783.99]);
                         setupStageChallenge(currentStageIdx);
@@ -2450,13 +2469,73 @@
             document.getElementById('screen-end').classList.remove('hidden');
             loadPastLives();
             renderQuizEndBox();
+            markLevelDone(currentLevel || 3);
+            if (!currentLevel) { markLevelDone(1); markLevelDone(2); }
+        }
+
+        /**
+         * NIVELES: progreso, menú y pantalla de nivel completado
+         */
+        function loadLevels() {
+            try { levelsDone = JSON.parse(localStorage.getItem('lu4d_levels') || '{}') || {}; } catch (e) { levelsDone = {}; }
+        }
+        function markLevelDone(n) {
+            levelsDone[n] = true;
+            try { localStorage.setItem('lu4d_levels', JSON.stringify(levelsDone)); } catch (e) { /* sin almacenamiento */ }
+            renderLevelList();
+        }
+        function startLevel(n) {
+            const go = () => { currentLevel = n; chosenBranch = 'balanced'; startNewGame(); };
+            if (quizPre === null && !quizSkipped) openQuiz('pre', go); else go();
+        }
+        function renderLevelList() {
+            const box = document.getElementById('level-list');
+            if (!box) return;
+            const nextUp = [1, 2, 3].find(n => !levelsDone[n]) || 0;
+            box.innerHTML = [1, 2, 3].map(n => {
+                const L = LEVELS[n], done = !!levelsDone[n], hot = n === nextUp;
+                return `<button data-level="${n}" class="w-full flex items-center gap-3 p-3 rounded-2xl text-left active:scale-95 transition ${hot ? 'bg-white text-slate-950' : 'bg-slate-900/80 border border-slate-700 text-white'}">
+                    <span class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-mono font-semibold text-base ${done ? 'bg-emerald-400 text-slate-950' : (hot ? 'bg-slate-950 text-white' : 'bg-slate-800 text-slate-300')}">${done ? '✓' : n}</span>
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold">${L.title}</span><span class="block text-[11px] ${hot ? 'text-slate-700' : 'text-slate-400'}">${L.desc}</span></span>
+                    <span class="shrink-0 text-[10px] font-mono ${hot ? 'text-slate-700' : 'text-slate-400'}">${L.min} min</span>
+                </button>`;
+            }).join('') + `<div class="w-full flex items-center gap-3 p-3 rounded-2xl text-left border border-dashed border-slate-700 text-slate-500">
+                    <span class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-mono text-base bg-slate-900">4</span>
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold">Ideas en la frontera</span><span class="block text-[11px]">La nave de Teseo, cuerdas, multiverso. Próximamente</span></span>
+                </div>`;
+            box.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(Number(b.dataset.level))));
+        }
+        function showLevelMenu() {
+            gameState = 'START';
+            clearChallengeObjects();
+            atomExpansion = 0;
+            if (entropyAtomSystem) entropyAtomSystem.material.opacity = 0;
+            ['hud-top', 'hud-bottom', 'hud-explore', 'screen-end', 'modal-level'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('screen-start').classList.remove('hidden');
+            renderLevelList();
+        }
+        function finishLevel() {
+            const n = currentLevel;
+            gameState = 'LEVEL_END';
+            clearChallengeObjects();
+            markLevelDone(n);
+            sfx.playChord([392.0, 493.88, 587.33, 783.99], 0.9);
+            document.getElementById('hud-top').classList.add('hidden');
+            document.getElementById('hud-bottom').classList.add('hidden');
+            document.getElementById('level-title').textContent = LEVELS[n].title;
+            document.getElementById('level-learned').innerHTML = LEVELS[n].learned.map(t => `<li class="flex gap-2"><span class="text-emerald-300">✓</span><span>${t}</span></li>`).join('');
+            const next = document.getElementById('btn-level-next');
+            next.textContent = `Siguiente: nivel ${n + 1} · ${LEVELS[n + 1].title}`;
+            next.onclick = () => startLevel(n + 1);
+            document.getElementById('modal-level').classList.remove('hidden');
+            next.focus();
         }
 
         function startNewGame() {
             sfx.init();
             sfx.playChord([440, 554.37, 659.25], 0.45);
             gameState = 'PLAYING';
-            currentStageIdx = 0;
+            currentStageIdx = currentLevel ? STAGES.findIndex(st => st.level === currentLevel) : 0;
             stageProgress = 0;
             currentW = 0.0;
             targetW = 0.0;
@@ -2476,11 +2555,12 @@
 
             document.getElementById('screen-start').classList.add('hidden');
             document.getElementById('screen-end').classList.add('hidden');
+            document.getElementById('modal-level').classList.add('hidden');
             document.getElementById('hud-explore').classList.add('hidden');
             document.getElementById('hud-top').classList.remove('hidden');
             document.getElementById('hud-bottom').classList.remove('hidden');
 
-            setupStageChallenge(0);
+            setupStageChallenge(currentStageIdx);
             updatePlayerPosition(0.0);
             setTimeout(measureUiOffset, 60);
         }
@@ -2699,7 +2779,7 @@
 
             // Botones de pantallas
             document.getElementById('btn-start-game').addEventListener('click', () => {
-                const go = () => { chosenBranch = 'balanced'; startNewGame(); };
+                const go = () => { currentLevel = 0; chosenBranch = 'balanced'; startNewGame(); };
                 // Primera partida: 3 preguntas previas (se pueden saltar)
                 if (quizPre === null && !quizSkipped) openQuiz('pre', go); else go();
             });
@@ -2799,6 +2879,8 @@
             });
 
             document.getElementById('btn-sci-toggle').addEventListener('click', () => setSciOpen(!sciOpen, false));
+            document.getElementById('btn-level-menu').addEventListener('click', showLevelMenu);
+            document.getElementById('btn-end-menu').addEventListener('click', showLevelMenu);
             document.getElementById('btn-skip-prologue').addEventListener('click', () => {
                 if (gameState !== 'PLAYING') return;
                 currentStageIdx = STAGES.findIndex(st => !st.prologue);
@@ -2981,6 +3063,7 @@
                 <dt>Nivel</dt><dd>3.º de secundaria y bachillerato (15 a 18 años)</dd>
                 <dt>Duración</dt><dd>15 a 20 min por partida completa (10 sin prólogos); sesión de 50 min</dd>
                 <dt>Dispositivos</dt><dd>Celular, tableta o computadora con navegador actualizado. Sin registro ni instalación.</dd>
+                <dt>Niveles</dt><dd>1 El universo · 2 La Tierra y la vida · 3 Tu vida. Se pueden jugar por separado y el avance se guarda en el dispositivo.</dd>
                 <dt>Organización</dt><dd>Individual o en parejas. Ideal: la mitad del grupo elige cada rama.</dd>
                 <dt>Enlace</dt><dd><a href="${GAME_URL}" target="_blank" rel="noopener">${GAME_URL.replace('https://', '')}</a></dd>
                 <dt>Temas</dt><dd>Historia del universo, la Tierra y la vida; dilatación del tiempo, conos de luz, entropía, origen de los elementos</dd>
@@ -3550,6 +3633,8 @@
             setupIntro(location.hash !== '#docentes');
             setupTeachers();
             setupLab();
+            loadLevels();
+            renderLevelList();
             if (ON_PAGES) {
                 try {
                     const link = document.createElement('link');

@@ -8,6 +8,7 @@ Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar 
 
 ## Qué incluye
 
+- Tres niveles que se juegan por separado: 1 El universo, 2 La Tierra y la vida, 3 Tu vida. El avance se guarda en el dispositivo. El nivel 4, «Ideas en la frontera», está en preparación.
 - Cuatro prólogos en orden cronológico (el Big Bang, el cosmos, el origen estelar de los átomos y la historia de la Tierra y la vida) y 6 etapas de vida, con una decisión a los 29 años.
 - Textos en lenguaje sencillo, pensados para todas las edades.
 - Cada idea se etiqueta como hecho, interpretación, metáfora o hipótesis (por ejemplo, el «universo de la nada» y la teoría de cuerdas aparecen como hipótesis sin confirmar).

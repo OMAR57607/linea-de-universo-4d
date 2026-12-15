@@ -228,7 +228,7 @@
                 <article class="intro-slide text-left">
                     <h2 class="text-lg sm:text-xl font-extrabold text-white text-center mt-1">Cómo se juega</h2>
                     <ol class="mt-3 space-y-2 text-[13px] text-slate-300">
-                        <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-sky-500/25 text-sky-300 text-xs font-bold flex items-center justify-center">1</span><span>Empiezas en el <b class="text-white">Big Bang</b>, forjas tus átomos en estrellas y recorres <b class="text-white">6 etapas</b> de 0 a 90 años. Toca lo que se indica abajo.</span></li>
+                        <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-sky-500/25 text-sky-300 text-xs font-bold flex items-center justify-center">1</span><span>Empiezas en el <b class="text-white">Big Bang</b>, sigues la historia del cosmos, de la Tierra y de la vida, y luego recorres <b class="text-white">6 etapas</b> de 0 a 90 años. Toca lo que se indica abajo.</span></li>
                         <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-purple-500/25 text-purple-300 text-xs font-bold flex items-center justify-center">2</span><span>A los <b class="text-white">29 años</b> eliges una rama: rápida y cerca del agujero negro, o lenta y lejos.</span></li>
                         <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-amber-500/25 text-amber-300 text-xs font-bold flex items-center justify-center">3</span><span>Arriba ves tu <b class="text-white">v/c</b>, el ritmo de tu reloj <b class="text-white">dτ/dt</b> y tu tiempo propio <b class="text-white">τ</b>.</span></li>
                         <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500/25 text-emerald-300 text-xs font-bold flex items-center justify-center">4</span><span>Al final descubres <b class="text-white">cuánto envejeciste</b> frente a un reloj lejano.</span></li>
@@ -258,7 +258,7 @@
                 Línea de Universo 4D
             </h1>
             <p class="text-xs sm:text-sm text-sky-300 font-medium mt-1">
-                Multiverso Abierto • Del Origen a las Estrellas
+                Del Big Bang a tus átomos
             </p>
             <p class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
                 Traza tu <span class="text-white font-semibold">línea de universo</span> de 0 a 90 años en un diagrama de espacio-tiempo, pasa junto a un agujero negro, elige una rama de vida y descubre <span class="text-white font-semibold">cuánto tiempo propio acumulas</span> frente a un reloj lejano.
@@ -280,7 +280,7 @@
             </div>
 
             <div id="past-lives-banner" class="hidden mb-3 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-[11px] text-amber-200 font-medium">
-                ✦ <span id="past-lives-count">0</span> líneas de universo previas en tu multiverso local
+                ✦ <span id="past-lives-count">0</span> partidas anteriores guardadas en este dispositivo
             </div>
 
             <button id="btn-start-game" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 hover:opacity-95 text-slate-950 font-extrabold text-sm sm:text-base shadow-xl glow-cta active:scale-95 transition">
@@ -384,20 +384,20 @@
     <div id="modal-bifurcation" role="dialog" aria-modal="true" aria-labelledby="bif-title" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
         <div class="glass-panel rounded-3xl p-5 max-w-md w-full text-center border border-purple-400/40">
             <div class="inline-block px-3 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-[10px] font-bold uppercase tracking-wider text-purple-300 mb-2">
-                Punto de Bifurcación • 29 Años
+                Decisión a los 29 años
             </div>
-            <h3 id="bif-title" class="text-lg font-extrabold text-white">Elige la Geometría de tu Plenitud</h3>
+            <h3 id="bif-title" class="text-lg font-extrabold text-white">Elige tu camino</h3>
             <p class="text-xs text-slate-300 mt-1.5">
                 La rama que elijas cambia la forma de tu línea de universo y, con ella, <span class="text-white font-semibold">cuánto tiempo propio acumularás</span> hasta los 90 años del reloj lejano.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 text-left">
                 <button id="btn-branch-relativistic" class="p-3 rounded-2xl bg-sky-950/60 hover:bg-sky-900/70 border border-sky-400/40 transition active:scale-95">
-                    <div class="text-xs font-extrabold text-sky-300">⚡ Exploración Relativista</div>
-                    <div class="text-[11px] text-slate-300 mt-1">Trayectoria amplia y rápida (hasta v ≈ 0.84c) que roza el agujero negro: tu reloj irá más lento. Es la paradoja de los gemelos.</div>
+                    <div class="text-xs font-extrabold text-sky-300">⚡ Vida veloz</div>
+                    <div class="text-[11px] text-slate-300 mt-1">Viajas muy rápido y pasas cerca del agujero negro. Tu reloj irá más lento: envejecerás menos.</div>
                 </button>
                 <button id="btn-branch-coherent" class="p-3 rounded-2xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-400/40 transition active:scale-95">
-                    <div class="text-xs font-extrabold text-emerald-300">🌀 Coherencia Profunda</div>
-                    <div class="text-[11px] text-slate-300 mt-1">Espiral lenta y compacta, lejos del agujero negro: tu reloj marcha más parecido al del observador lejano.</div>
+                    <div class="text-xs font-extrabold text-emerald-300">🌀 Vida tranquila</div>
+                    <div class="text-[11px] text-slate-300 mt-1">Te mueves despacio y lejos del agujero negro. Tu reloj irá casi igual que el de alguien lejano.</div>
                 </button>
             </div>
             <p class="text-[10px] text-slate-400 mt-3 selectable">
@@ -412,26 +412,27 @@
         <div class="glass-panel rounded-2xl p-2.5 sm:p-4 text-center">
             <div class="flex items-center justify-center flex-wrap gap-1.5 sm:gap-2 mb-1">
                 <span id="challenge-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-                    Sinaptogénesis y Origen
+                    Tu cerebro se conecta
                 </span>
                 <span id="science-formula" class="inline-block px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-[10px] font-mono text-purple-200">
                     ΔI / Δt &gt; 0
                 </span>
             </div>
             <p id="challenge-instruction" class="text-[12px] sm:text-sm text-slate-100 font-medium leading-snug">
-                Toca los 5 orbes de curiosidad que orbitan tu origen para tejer tus primeros filamentos.
+                Toca las 5 esferas azules que giran a tu alrededor. Cada una es algo nuevo que aprendes.
             </p>
             <button id="btn-sci-toggle" aria-expanded="false" aria-controls="science-fact" class="sm:hidden mt-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-sky-400/30 text-[11px] font-semibold text-sky-300 active:scale-95 transition">
                 Ver dato científico ▾
             </button>
             <p id="science-fact" class="selectable hidden sm:block text-[11px] text-sky-200/85 bg-slate-900/75 border border-slate-800 rounded-xl px-2.5 py-1.5 mt-2 leading-snug">
-                Neurociencia: En la infancia se forman más de 1 millón de sinapsis por segundo, estructurando la red de memoria en el espacio-tiempo.
+                Tu cerebro: de bebé formas más de un millón de conexiones nuevas cada segundo. Las que usas se hacen fuertes; las que no usas se borran.
             </p>
             <div id="action-btn-wrap" class="mt-2.5 hidden">
                 <button id="btn-stage-action" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-purple-500 hover:from-sky-400 hover:to-purple-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg active:scale-95 transition">
-                    Sincronizar Impulso
+                    ¡Ahora!
                 </button>
             </div>
+            <button id="btn-skip-prologue" class="hidden mt-1.5 h-9 px-3 text-[11px] font-semibold text-slate-400 hover:text-white underline underline-offset-2">Saltar al nacimiento →</button>
             <p id="footer-hint" class="text-[10px] text-slate-400 mt-1.5">
                 Arrastra para rotar 360° • Pellizca o usa rueda para zoom<span class="hidden sm:inline"> • Espacio = botón de acción</span>
             </p>
@@ -443,8 +444,8 @@
         <div class="glass-panel rounded-2xl p-3 sm:p-4">
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div>
-                    <div class="text-xs font-bold text-amber-300">Modo Observador Tetradimensional</div>
-                    <div id="explore-age-label" class="text-[11px] text-slate-300">Coordenada W: 90 años (Frontera t_final)</div>
+                    <div class="text-xs font-bold text-amber-300">Recorre tu vida completa</div>
+                    <div id="explore-age-label" class="text-[11px] text-slate-300">Edad: 90 años</div>
                 </div>
                 <button id="btn-back-summary" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs active:scale-95 transition">
                     Ver Resumen
@@ -462,10 +463,10 @@
     <section id="screen-end" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
         <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-md w-full text-center border border-amber-400/40 max-h-[92vh] overflow-y-auto">
             <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-2">
-                Frontera t_final Alcanzada • ΔS &gt; 0
+                Fin de tu línea de universo
             </div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-white">
-                Reintegración Cósmica Completa
+                Tus átomos vuelven al universo
             </h2>
             <p class="selectable text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
                 Tu <span class="text-white font-semibold">línea de universo</span> queda trazada en el espacio-tiempo. Tus átomos no se destruyen: por la <span class="text-amber-300 font-semibold">2ª Ley de la Termodinámica</span> se dispersan y se reincorporan a la biosfera. Dentro de miles de millones de años, cuando el Sol se expanda, podrían volver al espacio y formar nuevas estrellas.
@@ -522,11 +523,11 @@
             <div class="grid grid-cols-3 gap-2 my-3">
                 <div class="p-2 rounded-xl bg-slate-900/85 border border-slate-800">
                     <div id="stat-time" class="text-sm sm:text-base font-extrabold text-sky-400">0 a</div>
-                    <div class="text-[10px] text-slate-400">Tiempo Propio τ</div>
+                    <div class="text-[10px] text-slate-400">Tu edad real (τ)</div>
                 </div>
                 <div class="p-2 rounded-xl bg-slate-900/85 border border-slate-800">
                     <div id="stat-nodes" class="text-sm sm:text-base font-extrabold text-purple-400">25</div>
-                    <div class="text-[10px] text-slate-400">Eventos 4D</div>
+                    <div class="text-[10px] text-slate-400">Aciertos</div>
                 </div>
                 <div class="p-2 rounded-xl bg-slate-900/85 border border-slate-800">
                     <div id="stat-duration" class="text-sm sm:text-base font-extrabold text-amber-400">0 s</div>
@@ -536,17 +537,17 @@
 
             <div class="flex flex-col gap-2 mt-3">
                 <button id="btn-seed-star" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-sky-400 hover:opacity-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg active:scale-95 transition">
-                    ✦ Sembrar Nueva Estrella y Renacer (Ciclo Cósmico)
+                    ✦ Formar una nueva estrella y volver a jugar
                 </button>
                 <button id="btn-explore-4d" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition">
-                    Observar Escultura 4D y Vidas Pasadas
+                    Ver tu vida completa en 3D
                 </button>
                 <div class="grid grid-cols-2 gap-2">
                     <button id="btn-share" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 transition">
                         Copiar Logro
                     </button>
                     <button id="btn-play-again" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
-                        Reiniciar Multiverso
+                        Jugar de nuevo
                     </button>
                 </div>
                 <button id="btn-guide-end" class="w-full py-2 px-3 rounded-xl text-[11px] font-semibold text-sky-300 hover:text-white transition">
@@ -726,6 +727,33 @@
          * CONFIGURACIÓN DE LAS 5 ETAPAS CIENTÍFICAS DEL JUEGO
          * Ampliado a un prólogo + 6 etapas: se agregaron "Origen estelar" (nucleosíntesis) y "Adolescencia" (causalidad).
          */
+        /**
+         * LÍNEAS DE TIEMPO (prólogos II y IV). "Ma" = millones de años.
+         * Las fechas son aproximadas; lo que es predicción o hipótesis se dice en el texto.
+         */
+        const TL_COSMOS = [
+            { label: 'Primeras estrellas', when: '100 a 200 millones de años después del Big Bang', msg: 'Nacen las primeras estrellas: gigantes de hidrógeno y helio que viven poco. Las predice la teoría; aún no se ha observado ninguna directamente.', color: 0x8fd8ff },
+            { label: 'Estrellas de neutrones', when: 'Desde entonces y hasta hoy', msg: 'Las estrellas masivas mueren como supernovas. El núcleo colapsa en una estrella de neutrones: más masa que el Sol en una esfera de unos 20 km.', color: 0xeef1f6 },
+            { label: 'Magnetares', when: 'Desde entonces y hasta hoy', msg: 'Algunas estrellas de neutrones son magnetares: tienen los campos magnéticos más intensos que se conocen.', color: 0xff7a5c },
+            { label: 'Primeras galaxias', when: 'Menos de 400 millones de años después del Big Bang', msg: 'La gravedad reúne estrellas y gas en las primeras galaxias. El telescopio James Webb ya ha observado algunas de esa época.', color: 0xffd166 },
+            { label: 'Agujeros negros supermasivos', when: 'Antes de los 1 000 millones de años', msg: 'En el centro de las galaxias crecen agujeros negros de millones de masas solares. El de la Vía Láctea, Sagitario A*, tiene unos 4 millones.', color: 0xff5a3c },
+            { label: 'La Vía Láctea', when: 'Hace más de 13 000 millones de años', msg: 'Se forma nuestra galaxia: sus estrellas más viejas tienen más de 13 000 millones de años.', color: 0x8fd8ff },
+            { label: 'Nubes de Magallanes', when: 'Compañeras de la Vía Láctea', msg: 'Dos galaxias enanas vecinas, a unos 160 000 y 200 000 años luz. En la Gran Nube se vio la supernova de 1987, la más cercana observada con instrumentos modernos.', color: 0xc9ecff },
+            { label: 'Choques que forjan oro', when: 'Desde hace miles de millones de años y hasta hoy', msg: 'Cuando dos estrellas de neutrones chocan se forjan oro y platino. Se observó en 2017 con ondas gravitacionales.', color: 0xffd166 }
+        ];
+        const TL_EARTH = [
+            { label: 'Nace el Sol', when: 'Hace 4 600 millones de años', msg: 'Una nube de gas y polvo, enriquecida por estrellas muertas, colapsa: nacen el Sol y su disco de planetas.', color: 0xffd166 },
+            { label: 'La Tierra', when: 'Hace 4 540 millones de años', msg: 'El polvo del disco se junta en rocas y las rocas en planetas. Se forma la Tierra.', color: 0x5cc8ff },
+            { label: 'La Luna', when: 'Hace unos 4 500 millones de años', msg: 'Un cuerpo del tamaño de Marte choca con la Tierra y los restos forman la Luna. Es la hipótesis principal.', color: 0xeef1f6 },
+            { label: 'Océanos', when: 'Hace más de 4 000 millones de años', msg: 'La Tierra se enfría y el vapor de agua se condensa: aparecen los primeros océanos.', color: 0x2fa8ea },
+            { label: 'Primera vida', when: 'Hace al menos 3 500 millones de años', msg: 'Aparecen los primeros microbios. Sus fósiles más antiguos son capas de roca hechas por bacterias (estromatolitos).', color: 0x34d399 },
+            { label: 'Oxígeno en el aire', when: 'Hace 2 400 millones de años', msg: 'Bacterias que hacen fotosíntesis llenan el aire de oxígeno: es la Gran Oxidación.', color: 0x8fd8ff },
+            { label: 'Células con núcleo', when: 'Hace unos 2 000 millones de años (fecha en discusión)', msg: 'Surgen las células complejas (eucariotas), como las de tu cuerpo.', color: 0x6ee7b7 },
+            { label: 'Animales complejos', when: 'Hace 540 millones de años', msg: 'Explosión cámbrica: en pocos millones de años aparecen casi todos los grandes grupos de animales.', color: 0xff9d85 },
+            { label: 'Dinosaurios', when: 'De hace 230 a 66 millones de años', msg: 'Los dinosaurios dominan la Tierra hasta que cae un asteroide. Sobreviven las aves y los mamíferos.', color: 0xff7a5c },
+            { label: 'Homo sapiens', when: 'Hace 300 000 años', msg: 'Aparece nuestra especie. Si toda la historia del universo fuera un año, llegaríamos en los últimos minutos del 31 de diciembre.', color: 0xffffff }
+        ];
+
         const STAGES = [
             {
                 id: 'bigbang',
@@ -734,7 +762,7 @@
                 name: "Prólogo I: El Big Bang",
                 short: "El Big Bang",
                 badge: "Cosmología",
-                formula: "t = 0 → 13 800 Ma",
+                formula: "t = 0 → 13 800 millones de años",
                 instruction: "Pulsa 'Expandir el universo' (4 veces). Cada paso indica si es un hecho o una hipótesis.",
                 scienceFact: "Hecho: el universo se expande desde un estado muy caliente y denso de hace unos 13 800 millones de años. Hipótesis sin confirmar: que surgiera de una fluctuación del vacío cuántico, o que todo esté hecho de cuerdas que vibran.",
                 startW: 0.0,
@@ -745,10 +773,27 @@
                 btnLabel: "Expandir el universo"
             },
             {
+                id: 'cosmos',
+                prologue: true,
+                kicker: 'Prólogo II · estrellas y galaxias',
+                name: "Prólogo II: El cosmos",
+                short: "El cosmos",
+                badge: "Historia cósmica",
+                formula: "13 800 millones de años → 4 600 millones de años",
+                instruction: "Sigue la línea del tiempo: toca el punto que pulsa para avanzar por la historia del cosmos.",
+                scienceFact: "Astronomía: mirar lejos es mirar al pasado. La luz de las galaxias más lejanas salió hace más de 13 000 millones de años, por eso podemos ver cómo era el universo joven.",
+                startW: 0.0,
+                endW: 0.0,
+                targetCount: TL_COSMOS.length,
+                events: TL_COSMOS,
+                mode: "timeline",
+                useActionBtn: false
+            },
+            {
                 id: 'prologo',
                 prologue: true,
-                kicker: 'Prólogo II · antes de nacer',
-                name: "Prólogo II: Origen estelar",
+                kicker: 'Prólogo III · tus átomos',
+                name: "Prólogo III: Origen estelar",
                 short: "Origen estelar",
                 badge: "Nucleosíntesis estelar",
                 formula: "4 ¹H → ⁴He + energía",
@@ -761,13 +806,30 @@
                 useActionBtn: false
             },
             {
+                id: 'tierra',
+                prologue: true,
+                kicker: 'Prólogo IV · tu planeta',
+                name: "Prólogo IV: La Tierra y la vida",
+                short: "La Tierra y la vida",
+                badge: "Historia de la Tierra",
+                formula: "4 600 millones de años → hoy",
+                instruction: "Sigue la línea del tiempo: toca el punto que pulsa, del nacimiento del Sol hasta nuestra especie.",
+                scienceFact: "Geología y biología: las fechas se obtienen midiendo átomos radiactivos en rocas y meteoritos, y con fósiles. La vida fue microscópica durante casi 3 000 millones de años.",
+                startW: 0.0,
+                endW: 0.0,
+                targetCount: TL_EARTH.length,
+                events: TL_EARTH,
+                mode: "timeline",
+                useActionBtn: false
+            },
+            {
                 id: 0,
                 name: "1. Infancia (0 - 12 años)",
                 short: "Infancia",
-                badge: "Sinaptogénesis y Origen",
+                badge: "Tu cerebro se conecta",
                 formula: "Δw ∝ x·y (Hebb)",
-                instruction: "Toca los 5 orbes luminosos que orbitan tu origen para tejer tus primeros filamentos.",
-                scienceFact: "Neurociencia: En los primeros años de vida se forman más de 1 millón de conexiones neuronales por segundo. Las que se usan se refuerzan (regla de Hebb) y las demás se podan.",
+                instruction: "Toca las 5 esferas azules que giran a tu alrededor. Cada una es algo nuevo que aprendes.",
+                scienceFact: "Tu cerebro: de bebé formas más de un millón de conexiones nuevas cada segundo. Las que usas se hacen fuertes; las que no usas se borran.",
                 // Rangos W alineados con las edades del nombre de etapa (W = edad / 90)
                 startW: 0.0,
                 endW: 12.5 / 90,
@@ -779,10 +841,10 @@
                 id: 'adolescencia',
                 name: "2. Adolescencia (13 - 20 años)",
                 short: "Adolescencia",
-                badge: "Causalidad y cono de luz",
+                badge: "¿Hasta dónde puedes llegar?",
                 formula: "|Δx| < c·Δt",
-                instruction: "Toca solo los 5 eventos que están DENTRO de tu cono de luz futuro (azul). Los de fuera son inalcanzables.",
-                scienceFact: "Relatividad: solo puedes influir en eventos dentro de tu cono de luz futuro. Para alcanzar un evento fuera del cono necesitarías una señal más rápida que la luz.",
+                instruction: "Toca solo las 5 luces que están DENTRO del cono azul. Las de fuera están demasiado lejos: ni la luz llegaría a tiempo.",
+                scienceFact: "Nada viaja más rápido que la luz. Por eso solo puedes llegar a los lugares y momentos que quedan dentro de tu cono de luz.",
                 startW: 12.5 / 90,
                 endW: 20.5 / 90,
                 targetCount: 5,
@@ -793,26 +855,26 @@
                 id: 1,
                 name: "3. Juventud (21 - 28 años)",
                 short: "Juventud",
-                badge: "Métrica de Minkowski",
+                badge: "Moverse cambia tu reloj",
                 formula: "ds² = -c²dt² + dx²",
-                instruction: "Pulsa 'Sincronizar Impulso' cuando el anillo expansivo cruce el aro objetivo (4 veces).",
-                scienceFact: "Relatividad Especial: cuanto más rápido te mueves por el espacio, menos tiempo propio acumulas: dτ = dt·√(1 − v²/c²). Observa los valores v/c y dτ/dt arriba.",
+                instruction: "Pulsa el botón justo cuando el anillo azul toque el aro rojizo. Hazlo 4 veces.",
+                scienceFact: "Cuanto más rápido te mueves, más lento avanza tu reloj. A velocidades normales no se nota; cerca de la velocidad de la luz se nota muchísimo. Mira los números de arriba.",
                 startW: 20.5 / 90,
                 endW: 28.5 / 90,
                 targetCount: 4,
                 mode: "pulse_ring",
                 useActionBtn: true,
-                btnLabel: "Sincronizar Impulso"
+                btnLabel: "¡Ahora!"
             },
             {
                 id: 2,
                 name: "4. Plenitud (29 - 50 años)",
                 short: "Plenitud",
                 bifurcation: true,
-                badge: "Neguentropía Biológica",
+                badge: "La vida pone orden",
                 formula: "dS = dᵢS + dₑS,  dᵢS ≥ 0",
-                instruction: "Toca los 6 fragmentos rojos de caos antes de que alcancen tu núcleo para transmutarlos en luz.",
-                scienceFact: "Termodinámica (Schrödinger, 1944): un ser vivo produce entropía por dentro (dᵢS ≥ 0) pero la exporta al entorno para sostener su orden. La entropía total del universo siempre aumenta.",
+                instruction: "Toca los 6 fragmentos rojos antes de que te alcancen. Son el desorden que tu cuerpo combate todos los días.",
+                scienceFact: "Todo tiende al desorden (los físicos lo llaman entropía). Tu cuerpo se mantiene ordenado porque gasta energía y saca el desorden hacia afuera, como calor y desechos.",
                 startW: 28.5 / 90,
                 endW: 50.5 / 90,
                 targetCount: 6,
@@ -823,10 +885,10 @@
                 id: 3,
                 name: "5. Madurez (51 - 78 años)",
                 short: "Madurez",
-                badge: "Universo Bloque (Interpretación)",
+                badge: "Tu pasado sigue ahí",
                 formula: "Δt′ = γ(Δt − vΔx/c²)",
-                instruction: "Toca los 5 nodos dorados a lo largo de tu trayectoria pasada para iluminar toda tu historia 4D.",
-                scienceFact: "Relatividad de la simultaneidad: observadores en movimiento no coinciden en qué eventos ocurren 'ahora'. Por eso algunos filósofos defienden el universo bloque, donde pasado y futuro existen por igual. Es una interpretación debatida.",
+                instruction: "Toca las 5 esferas doradas sobre el camino que ya recorriste. Son tus recuerdos.",
+                scienceFact: "Dos personas que se mueven distinto no coinciden en qué está pasando «ahora». Por eso algunos piensan que el pasado y el futuro existen igual que el presente. Es una idea en debate, no un hecho.",
                 startW: 50.5 / 90,
                 endW: 78.5 / 90,
                 targetCount: 5,
@@ -837,10 +899,10 @@
                 id: 4,
                 name: "6. Trascendencia (79 - 90 años)",
                 short: "Trascendencia",
-                badge: "Frontera t_final • 2ª Ley",
+                badge: "Tus átomos regresan",
                 formula: "S = k_B · ln(Ω)",
-                instruction: "Has alcanzado el límite de tu curva. Pulsa 'Liberar Átomos' (5 veces) para alcanzar equilibrio térmico.",
-                scienceFact: "Física Estadística: tus ~7×10²⁷ átomos no se destruyen; la energía se conserva y los átomos se dispersan hacia estados con más microestados posibles (Ω mayor): más entropía.",
+                instruction: "Llegaste al final de tu línea. Pulsa el botón 5 veces para devolver tus átomos al universo.",
+                scienceFact: "Tus átomos no se destruyen: son unos 7 000 cuatrillones y todos siguen existiendo. Se dispersan y pasan a formar parte del aire, el agua, las plantas y otros seres.",
                 startW: 78.5 / 90,
                 endW: 1.0,
                 targetCount: 5,
@@ -893,6 +955,10 @@
             { tag: 'fact', title: 'Neguentropía', body: 'Erwin Schrödinger (¿Qué es la vida?, 1944) explicó que los seres vivos mantienen su orden exportando entropía. En notación de Prigogine: dS = dᵢS + dₑS, con dᵢS ≥ 0 siempre.' },
             { tag: 'interp', title: 'Universo bloque', body: 'Como la relatividad niega un "ahora" universal, el eternalismo propone que pasado, presente y futuro existen por igual. Es una postura filosófica compatible con la física, no un resultado experimental.' },
             { tag: 'fact', title: 'El Big Bang', body: 'El universo se expande desde un estado muy caliente y denso de hace unos 13 800 millones de años. Lo respaldan tres evidencias: las galaxias se alejan entre sí, existe un fondo cósmico de microondas y la proporción de hidrógeno y helio (cerca de 75% y 25% en masa) coincide con lo calculado. No fue una explosión en un lugar: se expandió el espacio mismo.' },
+            { tag: 'fact', title: 'Estrellas de neutrones y magnetares', body: 'Cuando una estrella masiva agota su combustible, su núcleo colapsa y el resto estalla como supernova. Si el núcleo queda entre 1.4 y unas 2 masas solares, forma una estrella de neutrones de unos 20 km. Los magnetares son las que tienen el campo magnético más intenso conocido. Si el núcleo es más masivo, forma un agujero negro.' },
+            { tag: 'fact', title: 'Agujeros negros supermasivos', body: 'Casi todas las galaxias grandes tienen uno en el centro. Sagitario A*, en la Vía Láctea, tiene unos 4 millones de masas solares y fue fotografiado en 2022. Cómo crecieron tan rápido en el universo joven sigue siendo una pregunta abierta.' },
+            { tag: 'interp', title: 'Las primeras estrellas', body: 'La teoría predice que las primeras estrellas fueron enormes, de solo hidrógeno y helio, y que vivieron pocos millones de años. Todavía no se ha observado ninguna directamente: es uno de los objetivos del telescopio James Webb.' },
+            { tag: 'fact', title: 'Historia de la Tierra y la vida', body: 'El Sistema Solar se formó hace unos 4 600 millones de años a partir de una nube enriquecida por estrellas anteriores. La vida apareció hace al menos 3 500 millones de años y fue microscópica casi todo ese tiempo. Nuestra especie tiene unos 300 000 años.' },
             { tag: 'hypo', title: '¿Un universo de la nada?', body: 'Algunos físicos proponen que el universo surgió de una fluctuación cuántica. Pero esa "nada" no es la nada absoluta: es un vacío cuántico que ya tiene leyes físicas. Nadie sabe qué hubo "antes" del Big Bang, ni siquiera si la pregunta tiene sentido, porque el tiempo pudo empezar ahí. No hay evidencia experimental.' },
             { tag: 'hypo', title: 'Teoría de cuerdas', body: 'Propone que las partículas son cuerdas diminutas que vibran, y que cada modo de vibración es una partícula distinta. Busca unir la gravedad con la física cuántica y requiere dimensiones extra. Hasta hoy no tiene ninguna confirmación experimental: es una propuesta matemática en espera de pruebas. En el juego son los anillos que vibran al inicio.' },
             { tag: 'fact', title: 'Nucleosíntesis (prólogo)', body: 'El hidrógeno se formó en el Big Bang, hace unos 13 800 millones de años. Las estrellas fusionan núcleos ligeros en otros más pesados: carbono, oxígeno y nitrógeno en su interior; el hierro y otros elementos se dispersan en explosiones estelares. Eres, literalmente, polvo de estrellas.' },
@@ -2090,6 +2156,7 @@
             updateStageHUD();
             // Indicaciones de gestos solo en la primera etapa; el dato científico se repliega en móvil al cambiar de etapa
             document.getElementById('footer-hint').classList.toggle('hidden', stageIdx > 0);
+            document.getElementById('btn-skip-prologue').classList.toggle('hidden', !stage.prologue);
             setSciOpen(window.innerWidth >= 640, stageIdx > 0);
 
             const btnWrap = document.getElementById('action-btn-wrap');
@@ -2114,7 +2181,34 @@
             const lifeStages = STAGES.filter(st => !st.prologue);
             showStageCard(stage.prologue ? stage.kicker : `Etapa ${lifeStages.indexOf(stage) + 1} de ${lifeStages.length}`, stage.short);
 
-            if (stage.mode === 'big_bang') {
+            if (stage.mode === 'timeline') {
+                // Hitos en una espiral ascendente (el tiempo avanza hacia arriba, como en todo el juego)
+                const pts = [];
+                stage.events.forEach((ev, i) => {
+                    const a = i * 0.95;
+                    const r = 1.5 + i * 0.1;
+                    const pos = new THREE.Vector3(centerPos.x + Math.cos(a) * r, centerPos.y + 0.3 + i * (3.2 / stage.events.length), centerPos.z + Math.sin(a) * r);
+                    pts.push(pos);
+                    const node = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), new THREE.MeshBasicMaterial({ color: 0x475569 }));
+                    const glow = makeGlow(ev.color, 1.1, 0.35);
+                    node.add(glow);
+                    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(String(i + 1), '#5cc8ff'), transparent: true, depthWrite: false, fog: false }));
+                    label.scale.set(0.5, 0.5, 1);
+                    label.position.y = 0.42;
+                    label.raycast = () => {};
+                    node.add(label);
+                    addHitProxy(node, 0.55);
+                    node.position.copy(pos);
+                    node.userData = { type: 'tl', idx: i, ev, glow, collected: false };
+                    challengeGroup.add(node);
+                    interactiveTargets.push(node);
+                });
+                const path = new THREE.Mesh(
+                    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.02, 6, false),
+                    new THREE.MeshBasicMaterial({ color: 0xeef1f6, transparent: true, opacity: 0.22 })
+                );
+                challengeGroup.add(path);
+            } else if (stage.mode === 'big_bang') {
                 // Prólogo I: un punto que se expande; las "cuerdas" vibrantes representan una hipótesis
                 bbScale = 0;
                 const origin = centerPos.clone(); origin.y += 0.9;
@@ -2309,7 +2403,9 @@
             }
 
             if (stageProgress >= stage.targetCount) {
+                const stageAtFinish = currentStageIdx;
                 setTimeout(() => {
+                    if (gameState !== 'PLAYING' || currentStageIdx !== stageAtFinish) return; // p. ej. si se saltaron los prólogos
                     if (currentStageIdx < STAGES.length - 1) {
                         currentStageIdx++;
                         sfx.playChord([523.25, 659.25, 783.99]);
@@ -2317,7 +2413,7 @@
                     } else {
                         finishGame();
                     }
-                }, 480);
+                }, stage.mode === 'timeline' ? 3200 : 480);
             }
         }
 
@@ -2339,7 +2435,7 @@
             // Antes "Tiempo Propio" mostraba los segundos de juego; ahora es el τ físico acumulado
             const tau = properTau;
             const diff = WORLD.AGE_MAX - tau;
-            const branchName = chosenBranch === 'relativistic' ? 'relativista' : (chosenBranch === 'coherent' ? 'coherente' : 'base');
+            const branchName = chosenBranch === 'relativistic' ? 'veloz' : (chosenBranch === 'coherent' ? 'tranquila' : 'base');
             document.getElementById('stat-time').textContent = `${tau.toFixed(1)} a`;
             document.getElementById('stat-tau-row').textContent = `${tau.toFixed(1)} a`;
             document.getElementById('bar-tau').style.width = `${Math.min(100, (tau / WORLD.AGE_MAX) * 100).toFixed(1)}%`;
@@ -2347,7 +2443,7 @@
             document.getElementById('stat-nodes').textContent = totalCompletedEvents;
             document.getElementById('stat-diff').textContent = reverseFlashUnlocked
                 ? `Con el modo taquión activo el resultado no es físico: viajar hacia atrás en el tiempo rompería la causalidad. Juega sin él para comparar ramas.`
-                : `En la rama ${branchName} envejeciste ${diff.toFixed(1)} años menos que el reloj lejano. Prueba la otra rama para comparar (paradoja de los gemelos). En la vida real, la diferencia por la gravedad terrestre es de unos 2 segundos en 90 años.`;
+                : `En la vida ${branchName} envejeciste ${diff.toFixed(1)} años menos que el reloj lejano. Juega de nuevo y elige el otro camino para comparar. En la vida real, la diferencia por la gravedad terrestre es de unos 2 segundos en 90 años.`;
 
             document.getElementById('hud-top').classList.add('hidden');
             document.getElementById('hud-bottom').classList.add('hidden');
@@ -2392,6 +2488,21 @@
         /**
          * INTERACCIONES TÁCTILES, RAYCASTING Y CONTROLES UI
          */
+        /** Hito de la línea de tiempo: queda encendido y su explicación se fija en el panel para leerla con calma */
+        function collectTimelineNode(node) {
+            const d = node.userData;
+            const total = STAGES[currentStageIdx].events.length;
+            d.collected = true;
+            node.material.color.setHex(d.ev.color);
+            d.glow.material.opacity = 0.95;
+            d.glow.scale.set(1.6, 1.6, 1);
+            node.scale.setScalar(1);
+            spawnBurst(node.position, d.ev.color);
+            document.getElementById('challenge-instruction').textContent = `${d.idx + 1}/${total} · ${d.ev.when}. ${d.ev.msg}`;
+            setTimeout(measureUiOffset, 30);
+            advanceStageProgress(`✦ ${d.ev.label}`, 'text-amber-200');
+        }
+
         function handleSceneTap(clientX, clientY) {
             if (gameState !== 'PLAYING' || isPaused || (interactiveTargets.length === 0 && ghostTargets.length === 0)) return;
             const rect = renderer.domElement.getBoundingClientRect();
@@ -2407,12 +2518,21 @@
                 while (hitObj && !hitObj.userData.type && hitObj.parent) {
                     hitObj = hitObj.parent;
                 }
+                if (hitObj && hitObj.userData.type === 'tl') {
+                    if (hitObj.userData.idx !== stageProgress) {
+                        sfx.playTone(180, 0.15, 'sawtooth', 0.08);
+                        showToast('Sigue el orden: toca el punto que pulsa', 'text-rose-300');
+                    } else {
+                        collectTimelineNode(hitObj);
+                    }
+                    return;
+                }
                 if (hitObj && hitObj.userData.type === 'event_out') {
                     // Evento fuera del cono: no se puede alcanzar; se marca en rojo un momento
                     hitObj.material.color.setHex(0xef4444);
                     setTimeout(() => hitObj.material && hitObj.material.color.setHex(0xe0f2fe), 650);
                     sfx.playTone(150, 0.25, 'sawtooth', 0.1);
-                    showToast('Fuera de tu cono de luz: alcanzarlo exigiría ir más rápido que la luz', 'text-rose-300');
+                    showToast('Imposible llegar: tendrías que ir más rápido que la luz', 'text-rose-300');
                     return;
                 }
                 if (hitObj && !hitObj.userData.collected) {
@@ -2422,14 +2542,14 @@
                     const burstColor = { star: hitObj.userData.el ? hitObj.userData.el.color : 0xffffff, event_in: 0x7dd3fc, orb: 0x38bdf8, shard: 0x34d399, memory: 0xfbbf24, ghost_link: 0xfde047 }[t] || 0xffffff;
                     spawnBurst(hitObj.position, burstColor);
                     if (t === 'star') advanceStageProgress(hitObj.userData.el.msg, 'text-amber-200');
-                    else if (t === 'event_in') advanceStageProgress('+1 Evento alcanzable (dentro del cono)', 'text-sky-300');
-                    else if (t === 'orb') advanceStageProgress('+1 Sinapsis Conectada', 'text-sky-300');
-                    else if (t === 'shard') advanceStageProgress('Entropía Transmutada (dS_int < 0)', 'text-emerald-300');
-                    else if (t === 'memory') advanceStageProgress('Evento Fijado en Bloque 4D', 'text-amber-300');
+                    else if (t === 'event_in') advanceStageProgress('¡Sí llegas! Está dentro de tu cono', 'text-sky-300');
+                    else if (t === 'orb') advanceStageProgress('+1 conexión nueva en tu cerebro', 'text-sky-300');
+                    else if (t === 'shard') advanceStageProgress('Desorden convertido en luz', 'text-emerald-300');
+                    else if (t === 'memory') advanceStageProgress('Recuerdo iluminado', 'text-amber-300');
                     else if (t === 'ghost_link') {
                         totalCompletedEvents += 2;
                         sfx.playChord([587.33, 880], 0.35);
-                        showToast('✦ Entrelazamiento con Vida Pasada (+2 Eventos 4D)', 'text-yellow-300');
+                        showToast('✦ Encontraste una partida anterior (+2 aciertos)', 'text-yellow-300');
                     }
                 }
             }
@@ -2626,7 +2746,7 @@
                 rebuildWorldlineTubes();
                 updatePlayerPosition(currentW);
                 sfx.playChord([440, 659.25], 0.4);
-                showToast('⚡ Rama Relativista Activada', 'text-sky-300');
+                showToast('⚡ Elegiste la vida veloz', 'text-sky-300');
             });
 
             document.getElementById('btn-branch-coherent').addEventListener('click', () => {
@@ -2636,7 +2756,7 @@
                 rebuildWorldlineTubes();
                 updatePlayerPosition(currentW);
                 sfx.playChord([392, 587.33], 0.4);
-                showToast('🌀 Rama de Coherencia Profunda Activada', 'text-emerald-300');
+                showToast('🌀 Elegiste la vida tranquila', 'text-emerald-300');
             });
 
             // Ciclo Cósmico Post-Dispersión: Sembrar Nueva Estrella
@@ -2668,17 +2788,23 @@
                 } else if (stage.mode === 'pulse_ring') {
                     const currentRadius = 0.52 * (1 + pulsePhase * 3.1);
                     if (Math.abs(currentRadius - 1.65) < 0.42) {
-                        advanceStageProgress('¡Sincronía Relativista! (ds² Invariante)', 'text-purple-300');
+                        advanceStageProgress('¡Justo a tiempo!', 'text-purple-300');
                     } else {
                         sfx.playTone(180, 0.2, 'sawtooth', 0.1);
-                        showToast('Espera a que el anillo azul cruce el aro violeta', 'text-rose-300');
+                        showToast('Todavía no: espera a que el anillo azul toque el aro rojizo', 'text-rose-300');
                     }
                 } else if (stage.mode === 'entropy_release') {
-                    advanceStageProgress(`Dispersión Atómica (${Math.round(((stageProgress + 1) / stage.targetCount) * 100)}%)`, 'text-amber-300');
+                    advanceStageProgress(`Átomos liberados: ${Math.round(((stageProgress + 1) / stage.targetCount) * 100)}%`, 'text-amber-300');
                 }
             });
 
             document.getElementById('btn-sci-toggle').addEventListener('click', () => setSciOpen(!sciOpen, false));
+            document.getElementById('btn-skip-prologue').addEventListener('click', () => {
+                if (gameState !== 'PLAYING') return;
+                currentStageIdx = STAGES.findIndex(st => !st.prologue);
+                sfx.playChord([523.25, 659.25, 783.99]);
+                setupStageChallenge(currentStageIdx);
+            });
             window.addEventListener('resize', () => setTimeout(measureUiOffset, 60));
 
             // Botón Sonido
@@ -2717,14 +2843,14 @@
                 const wVal = Number(e.target.value) / 1000;
                 updatePlayerPosition(wVal);
                 const age = Math.round(wVal * 90);
-                document.getElementById('explore-age-label').textContent = `Coordenada W: ${age} años (${age === 90 ? 'Frontera t_final' : 'Bloque 4D'})`;
+                document.getElementById('explore-age-label').textContent = `Edad: ${age} años`;
             });
 
             // Copiar logro al portapapeles
             // Usa la API moderna (navigator.clipboard) y conserva execCommand como respaldo para navegadores antiguos
             document.getElementById('btn-share').addEventListener('click', () => {
-                const branchName = chosenBranch === 'relativistic' ? 'relativista' : (chosenBranch === 'coherent' ? 'coherente' : 'base');
-                const text = `Recorrí mi línea de universo en "Línea de Universo 4D": el reloj lejano marcó 90 años y mi tiempo propio fue de ${properTau.toFixed(1)} años (rama ${branchName}). ¿Cuánto envejeces tú?`;
+                const branchName = chosenBranch === 'relativistic' ? 'veloz' : (chosenBranch === 'coherent' ? 'tranquila' : 'base');
+                const text = `Recorrí mi línea de universo en "Línea de Universo 4D": el reloj lejano marcó 90 años y mi tiempo propio fue de ${properTau.toFixed(1)} años (vida ${branchName}). ¿Cuánto envejeces tú?`;
                 const legacyCopy = () => {
                     const tempInput = document.createElement('textarea');
                     tempInput.value = text;
@@ -2853,13 +2979,13 @@
             <h3>Ficha rápida</h3>
             <div class="card"><dl class="kv">
                 <dt>Nivel</dt><dd>3.º de secundaria y bachillerato (15 a 18 años)</dd>
-                <dt>Duración</dt><dd>10 a 15 min por partida; sesión de 50 min</dd>
+                <dt>Duración</dt><dd>15 a 20 min por partida completa (10 sin prólogos); sesión de 50 min</dd>
                 <dt>Dispositivos</dt><dd>Celular, tableta o computadora con navegador actualizado. Sin registro ni instalación.</dd>
                 <dt>Organización</dt><dd>Individual o en parejas. Ideal: la mitad del grupo elige cada rama.</dd>
                 <dt>Enlace</dt><dd><a href="${GAME_URL}" target="_blank" rel="noopener">${GAME_URL.replace('https://', '')}</a></dd>
-                <dt>Temas</dt><dd>Dilatación del tiempo, conos de luz, entropía, origen de los elementos</dd>
+                <dt>Temas</dt><dd>Historia del universo, la Tierra y la vida; dilatación del tiempo, conos de luz, entropía, origen de los elementos</dd>
             </dl></div>
-            <p>El alumnado inicia con dos prólogos (el Big Bang y la nucleosíntesis estelar) y recorre 6 etapas de vida (0 a 90 años). A los 29 elige la rama <b>relativista</b> (rápida, cerca de un agujero negro) o la <b>coherente</b> (lenta, lejos). Al final compara su tiempo propio con los 90 años de un reloj lejano.</p>
+            <p>El alumnado inicia con cuatro prólogos en orden cronológico (el Big Bang, el cosmos, el origen estelar de sus átomos y la historia de la Tierra y la vida) y recorre 6 etapas de vida (0 a 90 años). Si falta tiempo, el botón «Saltar al nacimiento» omite los prólogos. A los 29 elige la <b>vida veloz</b> (rápida, cerca de un agujero negro) o la <b>vida tranquila</b> (lenta, lejos). Al final compara su tiempo propio con los 90 años de un reloj lejano.</p>
 
             <h3>Objetivos de aprendizaje</h3>
             <ol>
@@ -2887,18 +3013,18 @@
             <ol>
                 <li>Pregunta detonadora: «Si dos gemelos nacen el mismo día, ¿siempre tendrán la misma edad?». Anota respuestas sin corregir.</li>
                 <li>Dibuja un eje vertical (tiempo) y uno horizontal (espacio); que tracen la línea de alguien sentado y la de alguien que corre.</li>
-                <li>Divide el grupo: equipo Relativista y equipo Coherente.</li>
+                <li>Divide el grupo: equipo Veloz y equipo Tranquilo.</li>
             </ol>
             <p><b>Durante (20 min)</b></p>
             <ol>
-                <li>Cada estudiante juega una partida y elige la rama de su equipo a los 29 años.</li>
+                <li>Cada estudiante juega una partida y elige el camino de su equipo a los 29 años.</li>
                 <li>Anotan v/c y dτ/dt de la barra superior en al menos tres edades.</li>
                 <li>Anotan su tiempo propio τ de la pantalla final.</li>
                 <li>Quien termine antes abre el botón «?» y explica un concepto al grupo.</li>
             </ol>
             <p><b>Después (20 min)</b></p>
             <ol>
-                <li>Registra los τ de cada equipo y calcula el promedio por rama.</li>
+                <li>Registra los τ de cada equipo y calcula el promedio por camino.</li>
                 <li>Discute las preguntas de reflexión.</li>
                 <li>Regresa a la pregunta detonadora: ¿cambió alguna respuesta?</li>
                 <li>Cierre: el efecto es real pero exagerado; en la Tierra la gravedad resta unos 2 segundos en 90 años.</li>
@@ -2906,9 +3032,9 @@
             <p><b>Evidencia:</b> el juego hace 3 preguntas antes de la primera partida y las repite al final; la pantalla final muestra los aciertos «antes → después». Complementa con un párrafo que explique, con sus datos, por qué su τ fue menor que 90 años.</p>
 
             <h3>Preguntas de reflexión</h3>
-            <p class="muted">Toca cada pregunta para ver la respuesta esperada. Valores aproximados: rama coherente ≈ 78 años, relativista ≈ 58.</p>
+            <p class="muted">Toca cada pregunta para ver la respuesta esperada. Valores aproximados: vida tranquila ≈ 78 años, vida veloz ≈ 58.</p>
             ${[
-                ['¿Qué rama acumuló menos tiempo propio y por qué?', 'La relativista: se mueve más rápido (hasta 0.84c) y pasa más cerca del agujero negro; ambas cosas hacen que su reloj avance más lento.'],
+                ['¿Qué camino acumuló menos tiempo propio y por qué?', 'La vida veloz: se mueve más rápido (hasta 0.84c) y pasa más cerca del agujero negro; ambas cosas hacen que su reloj avance más lento.'],
                 ['¿Por qué ambos equipos tienen el mismo τ hasta los 29 años?', 'Comparten la misma trayectoria hasta la bifurcación: el tiempo propio depende del camino recorrido.'],
                 ['Si dτ/dt = 0.80, ¿cuántos años vives mientras el reloj lejano avanza 10?', '8 años: 10 × 0.80.'],
                 ['¿Por qué la línea nunca sale del cono de luz?', 'Nada con masa alcanza la velocidad de la luz; el borde del cono representa v = c.'],
@@ -3259,7 +3385,15 @@
                 const stage = STAGES[currentStageIdx];
                 const playerPos = curvePath.getPoint(currentW);
 
-                if (stage.mode === 'big_bang' && bbFx) {
+                if (stage.mode === 'timeline') {
+                    interactiveTargets.forEach(n => {
+                        if (n.userData.collected) return;
+                        const isNext = n.userData.idx === stageProgress;
+                        n.scale.setScalar(isNext ? 1.3 + Math.sin(Date.now() * 0.008) * 0.3 : 1);
+                        n.userData.glow.material.opacity = isNext ? 0.9 : 0.3;
+                        if (isNext) n.material.color.setHex(0xeef1f6);
+                    });
+                } else if (stage.mode === 'big_bang' && bbFx) {
                     const goal = stageProgress / stage.targetCount;
                     bbScale += (goal - bbScale) * (1 - Math.pow(0.93, k));
                     bbFx.cloud.scale.setScalar(0.02 + bbScale * 4.2);
@@ -3332,7 +3466,7 @@
                                 // Consecuencia: el caos que te alcanza sube el índice de entropía (ilustrativo)
                                 entropyIndex += 0.05;
                                 sfx.playTone(160, 0.15, 'sawtooth', 0.08);
-                                showToast('El caos te alcanzó: +entropía', 'text-rose-300');
+                                showToast('El desorden te alcanzó', 'text-rose-300');
                                 updatePlayerPosition(currentW);
                             }
                         }

@@ -228,7 +228,7 @@
                 <article class="intro-slide text-left">
                     <h2 class="text-lg sm:text-xl font-extrabold text-white text-center mt-1">Cómo se juega</h2>
                     <ol class="mt-3 space-y-2 text-[13px] text-slate-300">
-                        <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-sky-500/25 text-sky-300 text-xs font-bold flex items-center justify-center">1</span><span>Empiezas <b class="text-white">antes de nacer</b>, forjando tus átomos en estrellas, y recorres <b class="text-white">6 etapas</b> de 0 a 90 años. Toca lo que se indica abajo.</span></li>
+                        <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-sky-500/25 text-sky-300 text-xs font-bold flex items-center justify-center">1</span><span>Empiezas en el <b class="text-white">Big Bang</b>, forjas tus átomos en estrellas y recorres <b class="text-white">6 etapas</b> de 0 a 90 años. Toca lo que se indica abajo.</span></li>
                         <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-purple-500/25 text-purple-300 text-xs font-bold flex items-center justify-center">2</span><span>A los <b class="text-white">29 años</b> eliges una rama: rápida y cerca del agujero negro, o lenta y lejos.</span></li>
                         <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-amber-500/25 text-amber-300 text-xs font-bold flex items-center justify-center">3</span><span>Arriba ves tu <b class="text-white">v/c</b>, el ritmo de tu reloj <b class="text-white">dτ/dt</b> y tu tiempo propio <b class="text-white">τ</b>.</span></li>
                         <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500/25 text-emerald-300 text-xs font-bold flex items-center justify-center">4</span><span>Al final descubres <b class="text-white">cuánto envejeciste</b> frente a un reloj lejano.</span></li>
@@ -728,8 +728,27 @@
          */
         const STAGES = [
             {
+                id: 'bigbang',
+                prologue: true,
+                kicker: 'Prólogo I · el origen',
+                name: "Prólogo I: El Big Bang",
+                short: "El Big Bang",
+                badge: "Cosmología",
+                formula: "t = 0 → 13 800 Ma",
+                instruction: "Pulsa 'Expandir el universo' (4 veces). Cada paso indica si es un hecho o una hipótesis.",
+                scienceFact: "Hecho: el universo se expande desde un estado muy caliente y denso de hace unos 13 800 millones de años. Hipótesis sin confirmar: que surgiera de una fluctuación del vacío cuántico, o que todo esté hecho de cuerdas que vibran.",
+                startW: 0.0,
+                endW: 0.0,
+                targetCount: 4,
+                mode: "big_bang",
+                useActionBtn: true,
+                btnLabel: "Expandir el universo"
+            },
+            {
                 id: 'prologo',
-                name: "Prólogo: Origen estelar",
+                prologue: true,
+                kicker: 'Prólogo II · antes de nacer',
+                name: "Prólogo II: Origen estelar",
                 short: "Origen estelar",
                 badge: "Nucleosíntesis estelar",
                 formula: "4 ¹H → ⁴He + energía",
@@ -873,10 +892,23 @@
             { tag: 'meta', title: 'Bifurcación a los 29 años', body: 'La superposición cuántica |ψ⟩ = α|0⟩ + β|1⟩ es real en partículas. Que el universo se divida en ramas ("muchos mundos") o que la función de onda colapse son interpretaciones en debate. Tus decisiones de vida no son mediciones cuánticas: aquí es una metáfora.' },
             { tag: 'fact', title: 'Neguentropía', body: 'Erwin Schrödinger (¿Qué es la vida?, 1944) explicó que los seres vivos mantienen su orden exportando entropía. En notación de Prigogine: dS = dᵢS + dₑS, con dᵢS ≥ 0 siempre.' },
             { tag: 'interp', title: 'Universo bloque', body: 'Como la relatividad niega un "ahora" universal, el eternalismo propone que pasado, presente y futuro existen por igual. Es una postura filosófica compatible con la física, no un resultado experimental.' },
+            { tag: 'fact', title: 'El Big Bang', body: 'El universo se expande desde un estado muy caliente y denso de hace unos 13 800 millones de años. Lo respaldan tres evidencias: las galaxias se alejan entre sí, existe un fondo cósmico de microondas y la proporción de hidrógeno y helio (cerca de 75% y 25% en masa) coincide con lo calculado. No fue una explosión en un lugar: se expandió el espacio mismo.' },
+            { tag: 'hypo', title: '¿Un universo de la nada?', body: 'Algunos físicos proponen que el universo surgió de una fluctuación cuántica. Pero esa "nada" no es la nada absoluta: es un vacío cuántico que ya tiene leyes físicas. Nadie sabe qué hubo "antes" del Big Bang, ni siquiera si la pregunta tiene sentido, porque el tiempo pudo empezar ahí. No hay evidencia experimental.' },
+            { tag: 'hypo', title: 'Teoría de cuerdas', body: 'Propone que las partículas son cuerdas diminutas que vibran, y que cada modo de vibración es una partícula distinta. Busca unir la gravedad con la física cuántica y requiere dimensiones extra. Hasta hoy no tiene ninguna confirmación experimental: es una propuesta matemática en espera de pruebas. En el juego son los anillos que vibran al inicio.' },
             { tag: 'fact', title: 'Nucleosíntesis (prólogo)', body: 'El hidrógeno se formó en el Big Bang, hace unos 13 800 millones de años. Las estrellas fusionan núcleos ligeros en otros más pesados: carbono, oxígeno y nitrógeno en su interior; el hierro y otros elementos se dispersan en explosiones estelares. Eres, literalmente, polvo de estrellas.' },
             { tag: 'fact', title: 'Tus átomos', body: 'Un cuerpo de 70 kg tiene ~7×10²⁷ átomos. Por masa: oxígeno 65%, carbono 18.5%, hidrógeno 9.5%. El hidrógeno viene del Big Bang; casi todo lo demás se forjó en estrellas.' },
             { tag: 'hypo', title: 'Modo taquión (secreto)', body: 'Los taquiones son partículas hipotéticas más rápidas que la luz. Nunca se han observado y permitirían enviar señales al pasado, violando la causalidad. Con v > c, el factor √(1 − v²/c²) se vuelve imaginario. Pista: toca 5 veces la etiqueta superior de la pantalla de inicio.' }
         ];
+
+        // Pasos del Big Bang: cada uno declara si es hecho comprobado o hipótesis
+        const BB_STEPS = [
+            { msg: 'Hipótesis: una fluctuación del vacío cuántico. Nadie sabe qué hubo "antes"', cls: 'text-red-300', color: 0xffffff },
+            { msg: 'Hipótesis con apoyo indirecto: la inflación expande el espacio de golpe', cls: 'text-amber-200', color: 0xfff1c2 },
+            { msg: 'Hecho: en los primeros 3 minutos se forman hidrógeno y helio', cls: 'text-emerald-300', color: 0xffd166 },
+            { msg: 'Hecho: a los 380 000 años el universo se vuelve transparente', cls: 'text-emerald-300', color: 0xff9d85 }
+        ];
+        let bbFx = null;      // Objetos visuales del Big Bang
+        let bbScale = 0;      // Expansión actual (interpolada)
 
         // Elementos que se forjan en el prólogo (el hidrógeno ya existe desde el Big Bang)
         const FORGE_ELEMENTS = [
@@ -1975,7 +2007,7 @@
             // Telemetría científica
             const age = Math.round(clamped * 90);
             const hudAge = document.getElementById('hud-age');
-            const inPrologue = gameState === 'PLAYING' && STAGES[currentStageIdx].mode === 'forge_stars';
+            const inPrologue = gameState === 'PLAYING' && !!STAGES[currentStageIdx].prologue;
             if (hudAge) hudAge.textContent = inPrologue ? '★' : age;
             activePlayerGroup.visible = !inPrologue; // Aún no has nacido
 
@@ -2038,6 +2070,7 @@
                 disposeObject(child);
             }
             interactiveTargets = [];
+            bbFx = null;
             pulseRingMesh = null;
             targetRingMesh = null;
         }
@@ -2078,9 +2111,47 @@
             const centerPos = curvePath.getPoint(stage.startW);
 
             // Tarjeta de etapa
-            showStageCard(stage.mode === 'forge_stars' ? 'Prólogo · antes de nacer' : `Etapa ${stageIdx} de ${STAGES.length - 1}`, stage.short);
+            const lifeStages = STAGES.filter(st => !st.prologue);
+            showStageCard(stage.prologue ? stage.kicker : `Etapa ${lifeStages.indexOf(stage) + 1} de ${lifeStages.length}`, stage.short);
 
-            if (stage.mode === 'forge_stars') {
+            if (stage.mode === 'big_bang') {
+                // Prólogo I: un punto que se expande; las "cuerdas" vibrantes representan una hipótesis
+                bbScale = 0;
+                const origin = centerPos.clone(); origin.y += 0.9;
+                const group = new THREE.Group();
+                group.position.copy(origin);
+                const seed = makeGlow(0xffffff, 0.9, 1);
+                group.add(seed);
+                const strings = new THREE.Group();
+                for (let i = 0; i < 6; i++) {
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(0.16, 0.012, 6, 28),
+                        new THREE.MeshBasicMaterial({ color: i % 2 ? 0x5cc8ff : 0xff7a5c, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+                    );
+                    const a = (i / 6) * Math.PI * 2;
+                    ring.position.set(Math.cos(a) * 0.5, Math.sin(a * 2) * 0.2, Math.sin(a) * 0.5);
+                    ring.rotation.set(a, a * 1.7, 0);
+                    ring.userData.phase = a;
+                    strings.add(ring);
+                }
+                group.add(strings);
+                const n = 520;
+                const pos = new Float32Array(n * 3);
+                for (let i = 0; i < n; i++) {
+                    const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(0.35 + Math.random() * 0.65);
+                    pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+                }
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                const cloud = new THREE.Points(geo, new THREE.PointsMaterial({
+                    map: glowTexture(), color: 0xffffff, size: 0.2, transparent: true, opacity: 0.95,
+                    blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+                }));
+                cloud.scale.setScalar(0.02);
+                group.add(cloud);
+                challengeGroup.add(group);
+                bbFx = { group, seed, strings, cloud };
+            } else if (stage.mode === 'forge_stars') {
                 // Prólogo: 5 estrellas que forjan los elementos del cuerpo, girando alrededor de tu origen
                 const neb = makeGlow(0xff5a3c, 4.2, 0.7);
                 neb.position.copy(centerPos);
@@ -2590,7 +2661,11 @@
             document.getElementById('btn-stage-action').addEventListener('click', () => {
                 if (gameState !== 'PLAYING' || isPaused) return;
                 const stage = STAGES[currentStageIdx];
-                if (stage.mode === 'pulse_ring') {
+                if (stage.mode === 'big_bang') {
+                    const step = BB_STEPS[Math.min(stageProgress, BB_STEPS.length - 1)];
+                    if (bbFx) { bbFx.cloud.material.color.setHex(step.color); spawnBurst(bbFx.group.position, step.color, 40); }
+                    advanceStageProgress(step.msg, step.cls);
+                } else if (stage.mode === 'pulse_ring') {
                     const currentRadius = 0.52 * (1 + pulsePhase * 3.1);
                     if (Math.abs(currentRadius - 1.65) < 0.42) {
                         advanceStageProgress('¡Sincronía Relativista! (ds² Invariante)', 'text-purple-300');
@@ -2784,7 +2859,7 @@
                 <dt>Enlace</dt><dd><a href="${GAME_URL}" target="_blank" rel="noopener">${GAME_URL.replace('https://', '')}</a></dd>
                 <dt>Temas</dt><dd>Dilatación del tiempo, conos de luz, entropía, origen de los elementos</dd>
             </dl></div>
-            <p>El alumnado inicia con un prólogo de nucleosíntesis estelar y recorre 6 etapas de vida (0 a 90 años). A los 29 elige la rama <b>relativista</b> (rápida, cerca de un agujero negro) o la <b>coherente</b> (lenta, lejos). Al final compara su tiempo propio con los 90 años de un reloj lejano.</p>
+            <p>El alumnado inicia con dos prólogos (el Big Bang y la nucleosíntesis estelar) y recorre 6 etapas de vida (0 a 90 años). A los 29 elige la rama <b>relativista</b> (rápida, cerca de un agujero negro) o la <b>coherente</b> (lenta, lejos). Al final compara su tiempo propio con los 90 años de un reloj lejano.</p>
 
             <h3>Objetivos de aprendizaje</h3>
             <ol>
@@ -2838,6 +2913,7 @@
                 ['Si dτ/dt = 0.80, ¿cuántos años vives mientras el reloj lejano avanza 10?', '8 años: 10 × 0.80.'],
                 ['¿Por qué la línea nunca sale del cono de luz?', 'Nada con masa alcanza la velocidad de la luz; el borde del cono representa v = c.'],
                 ['En la Adolescencia, ¿por qué no pudiste tocar algunos eventos?', 'Estaban fuera de tu cono de luz futuro: llegar a ellos exigiría una señal más rápida que la luz. Son eventos causalmente desconectados de ti.'],
+                ['En el Big Bang del juego, ¿qué pasos son hechos y cuáles hipótesis? ¿Cómo lo sabes?', 'Hechos: la formación de hidrógeno y helio y el fondo cósmico de microondas, porque se han medido. Hipótesis: la fluctuación del vacío («de la nada») y las cuerdas, porque no hay experimentos que las confirmen. La inflación tiene apoyo indirecto.'],
                 ['En el prólogo, ¿por qué no aparece una estrella para el hidrógeno?', 'Porque el hidrógeno no se forjó en estrellas: se formó en el Big Bang. Las estrellas lo usan como combustible.'],
                 ['¿Quién es «el gemelo que envejece menos» en la vida real?', 'Los astronautas y los relojes de los satélites GPS, que se corrigen porque sin ajuste se desfasarían unos 38 microsegundos por día.'],
                 ['¿Cómo mantiene un ser vivo su orden sin violar la 2.ª ley?', 'Exporta entropía al entorno (calor, desechos); la entropía total del universo aumenta.'],
@@ -2852,6 +2928,8 @@
                 ['«El viajero siente su tiempo lento.»', 'Nadie siente su reloj distinto; la diferencia aparece al comparar relojes.', 'τ es una cifra, no cámara lenta.'],
                 ['«Con suficiente energía se supera la luz.»', 'La energía necesaria crece sin límite al acercarse a c.', 'Conos de luz y modo taquión («imaginario»).'],
                 ['«Al morir, los átomos se destruyen.»', 'Materia y energía se conservan; los átomos se dispersan.', 'Etapa 5 y pantalla final.'],
+                ['«El Big Bang fue una explosión en un punto del espacio.»', 'No hubo un centro: se expandió el espacio mismo, en todas partes a la vez.', 'Prólogo I y botón «?» → El Big Bang.'],
+                ['«La ciencia ya sabe que el universo salió de la nada.»', 'Es una hipótesis. La «nada» de los físicos es un vacío cuántico con leyes, y no hay evidencia.', 'Etiqueta «Hipotético» en la guía «?».'],
                 ['«El teseracto es el espacio-tiempo.»', 'Es un hipercubo de 4 dimensiones espaciales; el tiempo no es una dimensión espacial más.', 'Etiqueta «Metáfora» en la guía «?».']
             ].map(([idea, fis, uso]) => `<div class="card"><b>${idea}</b><br>${fis}<br><span class="muted">En el juego: ${uso}</span></div>`).join('')}
 
@@ -3181,7 +3259,23 @@
                 const stage = STAGES[currentStageIdx];
                 const playerPos = curvePath.getPoint(currentW);
 
-                if (stage.mode === 'forge_stars') {
+                if (stage.mode === 'big_bang' && bbFx) {
+                    const goal = stageProgress / stage.targetCount;
+                    bbScale += (goal - bbScale) * (1 - Math.pow(0.93, k));
+                    bbFx.cloud.scale.setScalar(0.02 + bbScale * 4.2);
+                    bbFx.cloud.rotation.y += 0.002 * k;
+                    bbFx.cloud.material.size = 0.2 - bbScale * 0.08;
+                    const sp = 0.9 + Math.sin(Date.now() * 0.006) * 0.15 + bbScale * 1.5;
+                    bbFx.seed.scale.set(sp, sp, 1);
+                    bbFx.seed.material.opacity = Math.max(0.15, 1 - bbScale);
+                    // Las cuerdas vibran y se desvanecen al avanzar: son la parte hipotética
+                    bbFx.strings.visible = stageProgress < 2;
+                    bbFx.strings.children.forEach(r => {
+                        const w = Date.now() * 0.012 + r.userData.phase * 3;
+                        r.scale.set(1 + Math.sin(w) * 0.35, 1 + Math.cos(w * 1.3) * 0.35, 1);
+                    });
+                    bbFx.strings.rotation.y += 0.01 * k;
+                } else if (stage.mode === 'forge_stars') {
                     const origin = curvePath.getPoint(0);
                     interactiveTargets.forEach(star => {
                         if (star.userData.collected) return;

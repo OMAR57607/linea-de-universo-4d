@@ -8,7 +8,8 @@ Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar 
 
 ## Qué incluye
 
-- Prólogo (nucleosíntesis estelar) y 6 etapas de vida, con una bifurcación a los 29 años.
+- Dos prólogos (el Big Bang y la nucleosíntesis estelar) y 6 etapas de vida, con una bifurcación a los 29 años.
+- Cada idea se etiqueta como hecho, interpretación, metáfora o hipótesis (por ejemplo, el «universo de la nada» y la teoría de cuerdas aparecen como hipótesis sin confirmar).
 - Dilatación del tiempo calculada con fórmulas reales: `dτ/dt = √(1 − v²/c²) · √(1 − r_s/r)`.
 - Modo laboratorio: eliges velocidad y distancia a un agujero negro, predices tu edad y la compruebas.
 - Tres preguntas antes y después de jugar, para ver cuánto se aprendió.

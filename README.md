@@ -23,6 +23,13 @@ Es un solo archivo: abre `index.html` en un navegador moderno. Necesita conexió
 - El modelo es simplificado (agujero negro sin rotación; el índice de entropía es ilustrativo).
 - El contenido aún no ha sido revisado por un especialista en física. Las correcciones son bienvenidas.
 
+## Autor y contribuyentes
+
+- **Omar Fuentes González** ([@OMAR57607](https://github.com/OMAR57607)): idea original, diseño del juego, dirección del proyecto y pruebas.
+- Desarrollo asistido con Claude (Anthropic).
+
+¿Aportaste algo? Agrega tu nombre a esta lista en tu *pull request*.
+
 ## Contribuir
 
 Abre un *issue* o un *pull request*. Son especialmente útiles: revisión científica, traducciones, accesibilidad y pruebas en dispositivos de gama baja.

@@ -2710,7 +2710,9 @@
         /**
          * GUÍA DIDÁCTICA PARA DOCENTES (contenido fijo; se abre con #docentes en la URL)
          */
-        const GAME_URL = 'https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk';
+        // Cada copia enlaza a sí misma: en GitHub Pages usa su propia dirección; en claude.ai (marco aislado) usa la del artifact
+        const ON_PAGES = /\.github\.io$/.test(location.hostname);
+        const GAME_URL = ON_PAGES ? (location.origin + location.pathname) : 'https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk';
         const TEACHERS_URL = GAME_URL + '#docentes';
         const TEACHERS_HTML = `
             <h3>Ficha rápida</h3>

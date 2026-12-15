@@ -2,8 +2,9 @@
 
 Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar de los átomos. Recorres tu vida de 0 a 90 años en un diagrama de espacio-tiempo y descubres cuánto tiempo propio acumulas frente a un reloj lejano (la paradoja de los gemelos).
 
-- **Jugar:** https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk
-- **Guía para docentes:** https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk#docentes
+- **Jugar:** https://omar57607.github.io/linea-de-universo-4d/
+- **Guía para docentes:** https://omar57607.github.io/linea-de-universo-4d/#docentes
+- **Copia alterna en claude.ai:** https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk
 
 ## Qué incluye
 

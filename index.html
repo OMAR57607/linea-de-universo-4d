@@ -637,6 +637,7 @@
             <div class="text-[11px] font-mono text-emerald-300">Nivel completado</div>
             <h2 id="level-title" class="text-2xl font-extrabold text-white mt-1"></h2>
             <ul id="level-learned" class="selectable mt-3 space-y-2 text-left text-[13px] text-slate-200"></ul>
+            <div id="quiz-level-box" class="mt-4 p-3 rounded-2xl bg-slate-900/90 border border-sky-400/30 text-left"></div>
             <button id="btn-level-next" class="w-full h-12 mt-4 rounded-xl bg-white text-slate-950 font-extrabold text-sm active:scale-95 transition"></button>
             <button id="btn-level-menu" class="w-full h-11 mt-2 rounded-xl border border-slate-700 text-slate-200 font-semibold text-xs active:scale-95 transition">Volver a los niveles</button>
         </div>
@@ -3216,7 +3217,7 @@
         }
         function startLevel(n) {
             const go = () => { currentLevel = n; chosenBranch = 'balanced'; startNewGame(); };
-            if (quizPre === null && !quizSkipped) openQuiz('pre', go); else go();
+            if (needPre(n)) openQuiz('pre', go, n); else go();
         }
         function renderLevelList() {
             const box = document.getElementById('level-list');
@@ -3257,6 +3258,7 @@
             next.textContent = hasNext ? `Siguiente: nivel ${n + 1} · ${LEVELS[n + 1].title}` : 'Volver a los niveles';
             next.onclick = hasNext ? () => startLevel(n + 1) : showLevelMenu;
             document.getElementById('btn-level-menu').classList.toggle('hidden', !hasNext);
+            renderQuizEndBox();
             document.getElementById('modal-level').classList.remove('hidden');
             next.focus();
         }
@@ -3521,7 +3523,7 @@
             document.getElementById('btn-start-game').addEventListener('click', () => {
                 const go = () => { currentLevel = 0; chosenBranch = 'balanced'; startNewGame(); };
                 // Primera partida: 3 preguntas previas (se pueden saltar)
-                if (quizPre === null && !quizSkipped) openQuiz('pre', go); else go();
+                if (needPre(0)) openQuiz('pre', go, 0); else go();
             });
             document.getElementById('btn-play-again').addEventListener('click', () => {
                 chosenBranch = 'balanced';
@@ -3854,7 +3856,7 @@
                 <li>Regresa a la pregunta detonadora: ¿cambió alguna respuesta?</li>
                 <li>Cierre: el efecto es real pero exagerado; en la Tierra la gravedad resta unos 2 segundos en 90 años.</li>
             </ol>
-            <p><b>Evidencia:</b> el juego hace 3 preguntas antes de la primera partida y las repite al final; la pantalla final muestra los aciertos «antes → después». Complementa con un párrafo que explique, con sus datos, por qué su τ fue menor que 90 años.</p>
+            <p><b>Evidencia:</b> cada nivel hace 3 preguntas propias antes de jugarlo (con opción «No lo sé») y las repite al terminar; la pantalla muestra los aciertos «antes → después» de ese nivel. Complementa con un párrafo que explique, con sus datos, por qué su τ fue menor que 90 años.</p>
 
             <h3>Preguntas de reflexión</h3>
             <p class="muted">Toca cada pregunta para ver la respuesta esperada. Valores aproximados: vida tranquila ≈ 78 años, vida veloz ≈ 58.</p>
@@ -3976,41 +3978,73 @@
          * Antes de jugar no se revela la respuesta (para no enseñarla); al final sí, con explicación.
          * Los aciertos viven solo en memoria durante la sesión: no se guarda ni se envía nada.
          */
-        const QUIZ = [
-            { q: 'Dos gemelos se separan: uno viaja por el espacio casi a la velocidad de la luz y regresa. Al reencontrarse…',
-              opts: ['Tienen exactamente la misma edad', 'El que viajó es más joven', 'El que viajó es más viejo'], ok: 1,
-              why: 'El reloj de quien se mueve rápido acumula menos tiempo propio: dτ = dt·√(1 − v²/c²).' },
-            { q: 'Si pasas un tiempo muy cerca de un agujero negro, tu reloj, comparado con uno lejano…',
-              opts: ['Avanza más lento', 'Avanza igual', 'Avanza más rápido'], ok: 0,
-              why: 'Cerca de una gran masa el tiempo corre más lento (dilatación gravitacional). Los satélites GPS corrigen este efecto.' },
-            { q: '¿De dónde viene el carbono de tu cuerpo?',
-              opts: ['Se formó en el Big Bang', 'Se forjó dentro de estrellas', 'Se forma dentro de la Tierra'], ok: 1,
-              why: 'En el Big Bang se formó sobre todo hidrógeno y helio. El carbono se fusiona en el interior de las estrellas.' }
-        ];
-        let quizPre = null, quizPost = null, quizSkipped = false;
+        // Banco de preguntas por nivel: cada nivel pregunta solo lo que ese nivel enseña.
+        // Todas llevan la opción "No lo sé" (se agrega sola) para que nadie tenga que adivinar.
+        const QUIZ_BANK = {
+            1: [
+                { q: '¿Qué edad tiene el universo?', opts: ['Unos 6 000 años', 'Unos 13 800 millones de años', 'No tiene edad: siempre ha sido igual'], ok: 1,
+                  why: 'El universo se expande desde hace unos 13 800 millones de años. Lo sabemos por la luz más antigua que podemos ver y por cómo se alejan las galaxias.' },
+                { q: '¿De dónde viene el carbono de tu cuerpo?', opts: ['Se formó en el Big Bang', 'Se forma dentro de la Tierra', 'Se forjó dentro de estrellas'], ok: 2,
+                  why: 'En el Big Bang se formó sobre todo hidrógeno y helio. El carbono se fusiona en el interior de las estrellas.' },
+                { q: '¿Por qué una estrella deja de fusionar cuando llega al hierro?', opts: ['Porque fusionar hierro ya no le da energía', 'Porque el hierro es demasiado frío', 'Porque se queda sin espacio'], ok: 0,
+                  why: 'Hasta el hierro, fusionar núcleos libera energía. Fusionar hierro la consume: la estrella deja de sostenerse, colapsa y estalla.' }
+            ],
+            2: [
+                { q: '¿Qué se formó primero?', opts: ['La Luna', 'El Sol', 'Los océanos'], ok: 1,
+                  why: 'Primero nació el Sol, hace unos 4 600 millones de años. Después se formaron la Tierra, la Luna y, más tarde, los océanos.' },
+                { q: 'Durante la mayor parte de su historia, la vida en la Tierra fue…', opts: ['De animales grandes', 'De plantas', 'Microscópica'], ok: 2,
+                  why: 'Durante casi 3 000 millones de años solo hubo microbios. Los animales complejos aparecieron hace unos 540 millones de años.' },
+                { q: '¿Cuándo apareció nuestra especie?', opts: ['Hace unos 300 000 años', 'Hace 66 millones de años, con los dinosaurios', 'Hace 4 000 millones de años'], ok: 0,
+                  why: 'Homo sapiens tiene unos 300 000 años. Los dinosaurios se extinguieron 66 millones de años antes de que existiéramos.' }
+            ],
+            3: [
+                { q: 'Dos gemelos se separan: uno viaja por el espacio casi a la velocidad de la luz y regresa. Al reencontrarse…', opts: ['Tienen exactamente la misma edad', 'El que viajó es más joven', 'El que viajó es más viejo'], ok: 1,
+                  why: 'El reloj de quien se mueve muy rápido avanza más lento, así que el viajero envejece menos.' },
+                { q: 'Si pasas un tiempo muy cerca de un agujero negro, tu reloj, comparado con uno lejano…', opts: ['Avanza más lento', 'Avanza igual', 'Avanza más rápido'], ok: 0,
+                  why: 'Cerca de una gran masa el tiempo corre más lento. Los satélites GPS tienen que corregir este efecto todos los días.' },
+                { q: 'Al final de tu vida, tus átomos…', opts: ['Se destruyen', 'Se convierten en pura energía', 'Se dispersan y siguen existiendo'], ok: 2,
+                  why: 'Los átomos no se destruyen: pasan a formar parte del aire, el agua, las plantas y otros seres.' }
+            ],
+            4: [
+                { q: 'La teoría de cuerdas…', opts: ['Ya fue comprobada con experimentos', 'Es una hipótesis que aún no se ha comprobado', 'Ya fue descartada'], ok: 1,
+                  why: 'Es una propuesta seria de muchos físicos, pero hasta hoy ningún experimento la ha confirmado ni descartado.' },
+                { q: 'La paradoja de la nave de Teseo es una pregunta de…', opts: ['Filosofía: no hay experimento que la responda', 'Física: se puede medir', 'Biología: depende de las células'], ok: 0,
+                  why: 'Pregunta qué hace que algo siga siendo «lo mismo». Se puede razonar, pero no medir.' },
+                { q: 'La idea de los «muchos mundos»…', opts: ['Se ha observado con telescopios', 'Es ciencia ficción sin relación con la física', 'Es una forma de interpretar la física cuántica que nadie ha podido comprobar'], ok: 2,
+                  why: 'Es una interpretación que usan algunos físicos. Predice lo mismo que las demás, por eso ningún experimento ha podido distinguirlas.' }
+            ]
+        };
+        const DONT_KNOW = 'No lo sé';
+        /** Preguntas del nivel; al jugar todo de corrido, una de cada uno de los tres primeros niveles */
+        const quizSet = lvl => lvl ? QUIZ_BANK[lvl] : [QUIZ_BANK[1][1], QUIZ_BANK[2][2], QUIZ_BANK[3][0]];
+        let quizScores = {};          // { nivel: { pre, post } }, solo en memoria
+        let quizSkipped = false;
+        const needPre = lvl => !quizSkipped && !(quizScores[lvl] && 'pre' in quizScores[lvl]);
 
-        function openQuiz(mode, onDone) {
+        function openQuiz(mode, onDone, lvl = currentLevel) {
             const modal = document.getElementById('modal-quiz');
             const $ = id => document.getElementById(id);
+            const items = quizSet(lvl);
             let i = 0, score = 0;
             const finish = (skipped) => {
                 modal.classList.add('hidden');
                 if (skipped) { if (mode === 'pre') quizSkipped = true; }
-                else if (mode === 'pre') quizPre = score; else quizPost = score;
+                else { quizScores[lvl] = quizScores[lvl] || {}; quizScores[lvl][mode] = score; }
                 renderQuizEndBox();
                 if (onDone) onDone();
             };
             const show = () => {
-                const item = QUIZ[i];
-                $('quiz-kicker').textContent = `${mode === 'pre' ? 'Antes de jugar' : 'Después de jugar'} · ${i + 1} de ${QUIZ.length}`;
+                const item = items[i];
+                $('quiz-kicker').textContent = `${mode === 'pre' ? 'Antes de jugar' : 'Después de jugar'} · ${i + 1} de ${items.length}`;
                 $('quiz-title').textContent = item.q;
                 $('quiz-why').classList.add('hidden');
                 $('btn-quiz-next').classList.add('hidden');
                 const box = $('quiz-opts');
                 box.innerHTML = '';
-                item.opts.forEach((text, idx) => {
+                item.opts.concat([DONT_KNOW]).forEach((text, idx) => {
                     const b = document.createElement('button');
                     b.className = 'quiz-opt';
+                    if (text === DONT_KNOW) b.style.opacity = '0.75';
                     b.textContent = text;
                     b.addEventListener('click', () => {
                         if (idx === item.ok) score++;
@@ -4018,18 +4052,18 @@
                         // Después de jugar: retroalimentación inmediata
                         Array.from(box.children).forEach((el, j) => {
                             el.disabled = true;
-                            if (j === item.ok) el.classList.add('ok'); else if (j === idx) el.classList.add('bad');
+                            if (j === item.ok) el.classList.add('ok'); else if (j === idx && text !== DONT_KNOW) el.classList.add('bad');
                         });
-                        $('quiz-why').textContent = (idx === item.ok ? 'Correcto. ' : 'No exactamente. ') + item.why;
+                        $('quiz-why').textContent = (idx === item.ok ? 'Correcto. ' : (text === DONT_KNOW ? 'La respuesta está marcada en verde. ' : 'No exactamente. ')) + item.why;
                         $('quiz-why').classList.remove('hidden');
-                        $('btn-quiz-next').textContent = i === QUIZ.length - 1 ? 'Ver mi resultado' : 'Siguiente';
+                        $('btn-quiz-next').textContent = i === items.length - 1 ? 'Ver mi resultado' : 'Siguiente';
                         $('btn-quiz-next').classList.remove('hidden');
                         $('btn-quiz-next').focus();
                     });
                     box.appendChild(b);
                 });
             };
-            const next = () => { i++; if (i >= QUIZ.length) finish(false); else show(); };
+            const next = () => { i++; if (i >= items.length) finish(false); else show(); };
             $('btn-quiz-next').onclick = next;
             $('btn-quiz-skip').onclick = () => finish(true);
             modal.classList.remove('hidden');
@@ -4037,23 +4071,27 @@
             $('btn-quiz-skip').focus();
         }
 
+        /** Dibuja el resultado antes/después del nivel actual en la pantalla final y en la de nivel completado */
         function renderQuizEndBox() {
-            const box = document.getElementById('quiz-end-box');
-            if (!box) return;
-            const n = QUIZ.length;
-            if (quizPost === null) {
-                box.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1.5">¿Qué aprendiste?</div>
-                    <button id="btn-quiz-post" class="w-full h-11 rounded-xl bg-white text-slate-950 font-extrabold text-xs sm:text-sm active:scale-95 transition">Responder ${n} preguntas</button>`;
-                document.getElementById('btn-quiz-post').addEventListener('click', () => openQuiz('post', null));
-            } else {
-                const gain = quizPre === null ? '' : (quizPost > quizPre ? ` Mejoraste ${quizPost - quizPre}.` : (quizPost === quizPre ? ' Mismo resultado que al inicio.' : ''));
-                box.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1.5">Lo que aprendiste</div>
-                    <div class="flex items-end gap-4 font-mono">
-                        ${quizPre === null ? '' : `<div><div class="text-2xl font-semibold text-slate-400">${quizPre}/${n}</div><div class="text-[10px] text-slate-400">antes</div></div><div class="text-xl text-slate-500 pb-3">→</div>`}
-                        <div><div class="text-2xl font-semibold text-white">${quizPost}/${n}</div><div class="text-[10px] text-slate-400">después</div></div>
-                    </div>
-                    <p class="text-[11px] text-slate-300 mt-1">Aciertos en las mismas ${n} preguntas.${gain}</p>`;
-            }
+            const lvl = currentLevel, n = quizSet(lvl).length, sc = quizScores[lvl] || {};
+            ['quiz-end-box', 'quiz-level-box'].forEach(id => {
+                const box = document.getElementById(id);
+                if (!box) return;
+                if (!('post' in sc)) {
+                    box.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1.5">¿Qué aprendiste?</div>
+                        <button class="js-quiz-post w-full h-11 rounded-xl bg-white text-slate-950 font-extrabold text-xs sm:text-sm active:scale-95 transition">Responder ${n} preguntas</button>`;
+                    box.querySelector('.js-quiz-post').addEventListener('click', () => openQuiz('post', null, lvl));
+                } else {
+                    const hasPre = 'pre' in sc;
+                    const gain = !hasPre ? '' : (sc.post > sc.pre ? ` Mejoraste ${sc.post - sc.pre}.` : (sc.post === sc.pre ? ' Mismo resultado que al inicio.' : ''));
+                    box.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1.5">Lo que aprendiste</div>
+                        <div class="flex items-end gap-4 font-mono">
+                            ${hasPre ? `<div><div class="text-2xl font-semibold text-slate-400">${sc.pre}/${n}</div><div class="text-[10px] text-slate-400">antes</div></div><div class="text-xl text-slate-500 pb-3">→</div>` : ''}
+                            <div><div class="text-2xl font-semibold text-white">${sc.post}/${n}</div><div class="text-[10px] text-slate-400">después</div></div>
+                        </div>
+                        <p class="text-[11px] text-slate-300 mt-1">Aciertos en las mismas ${n} preguntas.${gain}</p>`;
+                }
+            });
         }
 
         /**

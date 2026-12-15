@@ -2761,6 +2761,21 @@
             ctx.fillText(t, x, y);
         }
 
+        /** Rótulos secundarios en mono, como en el resto de la interfaz */
+        function mMono(ctx, t, x, y, size, color, align = 'center', weight = 400) {
+            ctx.font = `${weight} ${size}px "IBM Plex Mono", ui-monospace, monospace`;
+            ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
+            ctx.fillText(t, x, y);
+        }
+        /** Traza un rectángulo de esquinas redondeadas (con alternativa para navegadores sin roundRect) */
+        function mRound(ctx, x, y, w, h, r) {
+            r = Math.max(0, Math.min(r, w / 2, h / 2));
+            ctx.beginPath();
+            if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+            ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+        }
+
         const MINIS = {
             /* ---------- 1. FÁBRICA DE ESTRELLAS: fusión nuclear paso a paso ---------- */
             fusion: {
@@ -2962,8 +2977,8 @@
                             mDot(ctx, sp.x, sp.y, 7, '#ffffff');
                             if (mode === 'aim' && !aim) mText(ctx, 'tu nave: arrastra desde aquí', start.x, start.y + 24, 12, '#8fd8ff');
                             // Relojes
-                            mText(ctx, `Reloj lejano  ${far.toFixed(1)} años`, 12, api.H - 34, 13, '#8fd8ff', 'left');
-                            mText(ctx, `Tu reloj      ${mine.toFixed(1)} años`, 12, api.H - 14, 13, '#ffd166', 'left');
+                            mMono(ctx, `Reloj lejano  ${far.toFixed(1)} años`, 16, api.H - 34, 12.5, '#8fd8ff', 'left', 600);
+                            mMono(ctx, `Tu reloj      ${mine.toFixed(1)} años`, 16, api.H - 14, 12.5, '#ffd166', 'left', 600);
                         }
                     };
                 }
@@ -3044,9 +3059,9 @@
                         },
                         draw(ctx) {
                             const amp = Math.min(46, api.H * 0.11), target = targets[Math.min(ti, targets.length - 1)];
-                            mText(ctx, 'Objetivo', api.W * 0.08, api.H * 0.14, 12, '#94a3b8', 'left');
+                            mMono(ctx, 'OBJETIVO', api.W * 0.08, api.H * 0.14, 11, '#94a3b8', 'left');
                             wave(ctx, api.H * 0.3, target, amp, 1, '#94a3b8', [7, 6]); wave(ctx, api.H * 0.3, target, amp, -1, '#94a3b8', [7, 6]);
-                            mText(ctx, `Tu cuerda · ${n} ${n === 1 ? 'onda' : 'ondas'}`, api.W * 0.08, api.H * 0.52, 12, '#ffd166', 'left');
+                            mMono(ctx, `TU CUERDA · ${n} ${n === 1 ? 'ONDA' : 'ONDAS'}`, api.W * 0.08, api.H * 0.52, 11, '#ffd166', 'left');
                             wave(ctx, api.H * 0.68, n, amp, Math.cos(t * 7), n === target || flash ? '#34d399' : '#ffd166');
                         }
                     };
@@ -3211,18 +3226,20 @@
                     up() { if (drag && revealed && !moved) api.msg(`${drag.c.ev.when}. ${drag.c.ev.msg}`); drag = null; },
                     update(dt) { shake = Math.max(0, shake - dt); cards.forEach((c, i) => { if (!drag || drag.c !== c) c.y += (slotY(i) - c.y) * Math.min(1, dt * 14); }); },
                     draw(ctx) {
-                        mText(ctx, '↑ más antiguo', api.W / 2, 18, 12, '#94a3b8');
-                        mText(ctx, '↓ más reciente', api.W / 2, slotY(cards.length) + 8, 12, '#94a3b8');
+                        mMono(ctx, '↑ MÁS ANTIGUO', api.W / 2, 18, 11, '#94a3b8');
+                        mMono(ctx, '↓ MÁS RECIENTE', api.W / 2, slotY(cards.length) + 8, 11, '#94a3b8');
                         cards.slice().sort((a, b) => (drag && drag.c === a) - (drag && drag.c === b)).forEach(c => {
                             const hot = drag && drag.c === c;
                             const dx = c.bad && shake > 0 ? Math.sin(shake * 60) * 5 : 0;
                             ctx.save(); ctx.translate(dx, 0);
-                            ctx.fillStyle = c.bad ? '#2a1414' : hot ? '#1c2233' : '#0f131d'; ctx.strokeStyle = revealed ? '#34d399' : c.bad ? '#ff5a3c' : hot ? '#eef1f6' : 'rgba(238,241,246,.25)'; ctx.lineWidth = hot || c.bad ? 2 : 1.2;
-                            ctx.beginPath(); ctx.rect(X, c.y, CW, CH); ctx.fill(); ctx.stroke();
-                            ctx.fillStyle = '#' + c.ev.color.toString(16).padStart(6, '0'); ctx.fillRect(X, c.y, 5, CH);
-                            mText(ctx, c.ev.label, X + 18, c.y + CH / 2 - (revealed ? 9 : 0), 16, '#eef1f6', 'left', 700);
-                            if (revealed) mText(ctx, c.ev.when, X + 18, c.y + CH / 2 + 12, 12, '#6ee7b7', 'left');
-                            else mText(ctx, '⋮⋮', X + CW - 18, c.y + CH / 2, 16, '#64748b');
+                            // Tarjeta plana de esquinas redondeadas; la que se arrastra se resalta en ámbar
+                            ctx.fillStyle = c.bad ? '#2a1414' : hot ? '#131826' : '#0b0e17'; ctx.strokeStyle = revealed ? '#34d399' : c.bad ? '#ff5a3c' : hot ? '#ffd166' : '#1c2233'; ctx.lineWidth = hot || c.bad ? 2 : 1.2;
+                            mRound(ctx, X, c.y, CW, CH, 14); ctx.fill(); ctx.stroke();
+                            // El color del evento va en un punto, no en una franja lateral
+                            ctx.fillStyle = '#' + c.ev.color.toString(16).padStart(6, '0'); ctx.beginPath(); ctx.arc(X + 20, c.y + CH / 2, 5, 0, 7); ctx.fill();
+                            mText(ctx, c.ev.label, X + 38, c.y + CH / 2 - (revealed ? 9 : 0), 16, '#eef1f6', 'left', 700);
+                            if (revealed) mMono(ctx, c.ev.when, X + 38, c.y + CH / 2 + 12, 11.5, '#6ee7b7', 'left');
+                            else mText(ctx, '⋮⋮', X + CW - 20, c.y + CH / 2, 16, '#94a3b8');
                             ctx.restore();
                         });
                     }
@@ -3260,9 +3277,9 @@
                     },
                     draw(ctx) {
                         // Tiempo
-                        ctx.fillStyle = 'rgba(238,241,246,.12)'; ctx.fillRect(16, 14, api.W - 32, 6);
-                        ctx.fillStyle = '#34d399'; ctx.fillRect(16, 14, (api.W - 32) * Math.min(1, time / T), 6);
-                        mText(ctx, `${Math.max(0, T - time).toFixed(0)} s`, api.W - 16, 34, 12, '#94a3b8', 'right');
+                        ctx.fillStyle = '#1c2233'; mRound(ctx, 16, 14, api.W - 32, 4, 2); ctx.fill();
+                        ctx.fillStyle = '#eef1f6'; mRound(ctx, 16, 14, (api.W - 32) * Math.min(1, time / T), 4, 2); ctx.fill();
+                        mMono(ctx, `${Math.max(0, T - time).toFixed(0)} s`, api.W - 16, 32, 11.5, '#94a3b8', 'right');
                         // Tu cuerpo: una retícula ordenada que se desacomoda cuando baja el orden
                         const cx = api.W / 2, cy = api.H * 0.3, sp = Math.min(26, api.W / 12), mess = (100 - order) / 100;
                         dots.forEach(d => {
@@ -3274,9 +3291,11 @@
                         const bw = Math.min(70, (api.W - 80) / 3), bh = api.H * 0.3, by = api.H * 0.93 - 20;
                         bars.forEach(([name, v, col], i) => {
                             const x = api.W / 2 + (i - 1) * (bw + 20) - bw / 2;
-                            ctx.fillStyle = 'rgba(238,241,246,.08)'; ctx.fillRect(x, by - bh, bw, bh);
-                            ctx.fillStyle = col; ctx.fillRect(x, by - bh * v / 100, bw, bh * v / 100);
-                            if (name === 'Calor') { ctx.strokeStyle = '#eef1f6'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x - 4, by - bh * 0.7); ctx.lineTo(x + bw + 4, by - bh * 0.7); ctx.stroke(); ctx.setLineDash([]); mText(ctx, 'peligro', x + bw / 2, by - bh * 0.7 - 9, 10, '#eef1f6'); }
+                            ctx.fillStyle = '#131826'; mRound(ctx, x, by - bh, bw, bh, 8); ctx.fill();
+                            // El relleno se recorta a la pista para conservar las esquinas redondeadas
+                            ctx.save(); mRound(ctx, x, by - bh, bw, bh, 8); ctx.clip();
+                            ctx.fillStyle = col; ctx.fillRect(x, by - bh * v / 100, bw, bh * v / 100); ctx.restore();
+                            if (name === 'Calor') { ctx.strokeStyle = '#eef1f6'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x - 4, by - bh * 0.7); ctx.lineTo(x + bw + 4, by - bh * 0.7); ctx.stroke(); ctx.setLineDash([]); mMono(ctx, 'PELIGRO', x + bw / 2, by - bh * 0.7 - 9, 9.5, '#eef1f6'); }
                             mText(ctx, name, x + bw / 2, by + 14, 13, '#eef1f6');
                         });
                     }
@@ -3314,10 +3333,10 @@
                     draw(ctx) {
                         deck.forEach(c => {
                             const up = c.open || c.done;
-                            ctx.fillStyle = c.done ? 'rgba(52,211,153,.16)' : up ? '#1c2233' : '#0f131d';
-                            ctx.strokeStyle = c.done ? '#34d399' : up ? '#ffd166' : 'rgba(238,241,246,.25)'; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.rect(c.x, c.y, CW, CH); ctx.fill(); ctx.stroke();
-                            if (!up) { mText(ctx, '?', c.x + CW / 2, c.y + CH / 2, 26, '#475569', 'center', 800); return; }
+                            ctx.fillStyle = c.done ? 'rgba(52,211,153,.16)' : up ? '#131826' : '#0b0e17';
+                            ctx.strokeStyle = c.done ? '#34d399' : up ? '#ffd166' : '#1c2233'; ctx.lineWidth = 1.5;
+                            mRound(ctx, c.x, c.y, CW, CH, 12); ctx.fill(); ctx.stroke();
+                            if (!up) { mMono(ctx, '?', c.x + CW / 2, c.y + CH / 2, 22, '#94a3b8', 'center', 600); return; }
                             const parts = c.w.split(' ');
                             if (parts.length === 1) mText(ctx, c.w, c.x + CW / 2, c.y + CH / 2, 14, '#eef1f6', 'center', 700);
                             else { mText(ctx, parts[0], c.x + CW / 2, c.y + CH / 2 - 9, 14, '#eef1f6', 'center', 700); mText(ctx, parts.slice(1).join(' '), c.x + CW / 2, c.y + CH / 2 + 9, 14, '#eef1f6', 'center', 700); }

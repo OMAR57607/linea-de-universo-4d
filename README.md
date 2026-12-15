@@ -19,6 +19,16 @@ Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar 
 - Guía científica que separa hechos, interpretaciones y metáforas.
 - Guía didáctica con secuencia de clase de 50 minutos y vinculación con programas de la SEP.
 
+## Diseño
+
+La interfaz usa una sola dirección visual en todas las pantallas:
+
+- **Dos colores con significado:** ámbar para ti (tu línea de universo y tu reloj, τ) y azul para la luz y el reloj lejano (t). El rojo anaranjado se reserva para el agujero negro y las advertencias.
+- **Tipografía:** Syne para titulares, IBM Plex Sans para el texto e IBM Plex Mono para rótulos, cifras y fórmulas.
+- **Superficies planas:** fondo `#05060c`, paneles con un filete fino (`#1c2233`) y un solo botón principal en ámbar por pantalla.
+- **Avance por segmentos:** las etapas, los cuestionarios y la presentación muestran el progreso con la misma barra segmentada.
+- **Marca:** el diagrama de la portada (reloj lejano recto, línea de universo curva y agujero negro) es también el icono, el favicon y la imagen para compartir.
+
 ## Cómo usarlo
 
 El juego es un solo archivo: `index.html`. La primera vez necesita conexión para cargar Three.js r128, Tailwind y las fuentes desde sus CDN.

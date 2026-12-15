@@ -12,7 +12,8 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Línea de Universo 4D: Del Origen a los Átomos">
     <meta property="og:description" content="Juega la paradoja de los gemelos: ¿cuánto tiempo propio acumulas en 90 años? Relatividad, entropía y nucleosíntesis en 3D.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030712'/%3E%3Cpath d='M20 54 C 26 40 38 30 32 10' stroke='%2338bdf8' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='10' r='5' fill='%23fbbf24'/%3E%3C/svg%3E">
+    <!-- Favicon con la marca nueva: reloj lejano recto (azul) y tu línea de universo curva (ámbar) -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060c'/%3E%3Cline x1='21' y1='50' x2='21' y2='14' stroke='%235cc8ff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M21 50 C 30 45 40 40 38 32 S 28 20 21 14' stroke='%23ffd166' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='32' r='4' fill='%23000' stroke='%23ff7a5c' stroke-width='2'/%3E%3Ccircle cx='21' cy='14' r='3.5' fill='%23ffd166'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Identidad propia: paleta Doppler (azul = corrimiento al azul, coral = corrimiento al rojo), esquinas rectas y tipografía de instrumento -->
@@ -136,31 +137,55 @@
             border: 1px solid rgba(238, 241, 246, 0.14);
             box-shadow: none;
         }
-        button.glass-panel, #toast-text.glass-panel { background: rgba(9, 11, 18, 0.95); }
         .glow-cta { animation: none; box-shadow: none; }
-        #stage-card-title { text-shadow: 0 0 28px rgba(92, 200, 255, .5), 0 0 70px rgba(255, 90, 60, .35) !important; }
+        /* HUD de juego: paneles planos, sin la línea espectral de .glass-panel */
+        .hud-panel { background: rgba(5, 6, 12, 0.92); border: 1px solid #1c2233; }
+        .hud-age { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; }
+        /* En móvil el nombre de la etapa va en IBM Plex Sans: Syne es demasiado ancha para caber junto a los botones */
+        @media (min-width: 640px) { .hud-stage { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; } }
+        .hud-seg { flex: 1; height: 4px; border-radius: 2px; background: #1c2233; transition: background-color .3s; }
+        .hud-seg.is-on { background: #ffd166; }
+        /* Decisión a los 29 años: opciones planas que se resaltan en ámbar */
+        .branch-opt:hover, .branch-opt:focus-visible { border-color: #ffd166; }
+        .branch-title { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; }
+        /* Portada: panel plano con filete fino y filas de nivel separadas por líneas */
+        .cover-panel { background: #05060c; border: 1px solid #1c2233; border-radius: 20px; }
+        .cover-row { min-height: 54px; border-bottom: 1px solid #1c2233; }
+        .cover-row:hover .cover-row-title, .cover-row:active .cover-row-title { color: #ffffff; }
+        .cover-row-title { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; }
+        /* Sombra oscura en lugar del resplandor azul y rojo: mantiene el título legible sobre la escena 3D */
+        #stage-card-title, #stage-card-kicker { text-shadow: 0 1px 2px rgba(5, 6, 12, .9), 0 0 28px rgba(5, 6, 12, .95), 0 0 60px rgba(5, 6, 12, .8); }
         input[type="range"]::-webkit-slider-thumb { background: #eef1f6; border: 2px solid #05060c; border-radius: 3px; width: 16px; height: 22px; }
         input[type="range"] { height: 3px; border-radius: 0; }
-        .quiz-opt { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-top: 8px; border-radius: 6px; border: 1px solid rgba(238,241,246,.2); background: rgba(238,241,246,.04); color: #eef1f6; font-size: 13px; }
+        /* Opciones planas, del mismo lenguaje que los botones de minijuego */
+        .quiz-opt { display: block; width: 100%; min-height: 48px; text-align: left; padding: 12px 14px; margin-top: 8px; border-radius: 14px; border: 1px solid #1c2233; background: #0b0e17; color: #eef1f6; font-size: 14px; line-height: 1.35; }
+        .quiz-opt:not(:disabled):hover { border-color: #8fd8ff; }
         .quiz-opt:not(:disabled):active { background: rgba(92,200,255,.18); }
+        /* La pregunta va en IBM Plex Sans: son frases largas y Syne las hace difíciles de leer */
+        h2.quiz-q { font-family: 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: 0; }
         .quiz-opt.ok { border-color: #34d399; background: rgba(52,211,153,.16); }
         .quiz-opt.bad { border-color: #ff5a3c; background: rgba(255,90,60,.14); }
 
         /* ===== Minijuegos 2D ===== */
         #mini { position: fixed; inset: 0; z-index: 35; background: #05060c; display: flex; flex-direction: column; color: #eef1f6; }
         #mini.hidden { display: none; }
-        #mini .mini-head { padding: 12px 16px 8px; border-bottom: 1px solid rgba(238,241,246,.12); background: linear-gradient(90deg, #ff5a3c, #ffd166 50%, #5cc8ff) top / 100% 2px no-repeat; }
-        #mini-kicker { font: 600 11px 'IBM Plex Mono', monospace; color: #8fd8ff; }
-        #mini-title { font: 800 20px 'Syne', 'IBM Plex Sans', sans-serif; margin: 2px 0 4px; }
+        /* Misma dirección que la portada y el HUD: sin línea espectral, filetes #1c2233, rótulo en mono y un solo botón ámbar */
+        #mini .mini-head { padding: 16px 16px 10px; border-bottom: 1px solid #1c2233; }
+        #mini-kicker { font: 400 11px 'IBM Plex Mono', monospace; color: #94a3b8; text-transform: uppercase; letter-spacing: .12em; }
+        #mini-title { font: 800 clamp(18px, 5.2vw, 26px)/1.05 'Syne', 'IBM Plex Sans', sans-serif; margin: 6px 0 6px; }
         #mini-goal { font-size: 13px; color: #cbd5e1; min-height: 2.6em; line-height: 1.3; margin: 0; }
         #mini .mini-stage { flex: 1; min-height: 0; position: relative; }
         #mini-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
-        #mini .mini-foot { padding: 10px 16px 12px; border-top: 1px solid rgba(238,241,246,.12); }
+        #mini .mini-foot { padding: 12px 16px 8px; border-top: 1px solid #1c2233; }
         #mini-msg { font-size: 13px; line-height: 1.4; min-height: 1.4em; margin: 0; user-select: text; }
         #mini-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-        .mini-btn { flex: 1 1 30%; min-height: 44px; padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(238,241,246,.25); background: transparent; color: #eef1f6; font-weight: 600; font-size: 13px; }
-        .mini-btn.primary { background: #eef1f6; color: #05060c; border-color: #eef1f6; font-weight: 800; }
-        #mini-skip { background: none; border: 0; color: #94a3b8; font-size: 11px; text-decoration: underline; padding: 8px 0 0; }
+        .mini-btn { flex: 1 1 30%; min-height: 48px; padding: 8px 14px; border-radius: 14px; border: 1px solid #1c2233; background: #0b0e17; color: #eef1f6; font-weight: 600; font-size: 14px; }
+        .mini-btn:hover { border-color: #8fd8ff; }
+        .mini-btn.primary { background: #ffd166; color: #05060c; border-color: #ffd166; font-weight: 600; }
+        .mini-btn.primary:hover { background: #ffdc85; border-color: #ffdc85; }
+        /* Área táctil de 44 px para el enlace de saltar */
+        #mini-skip { background: none; border: 0; color: #94a3b8; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; min-height: 44px; padding: 0; }
+        #mini-skip:hover { color: #eef1f6; }
     </style>
     <!-- Vista previa al compartir (la imagen vive en GitHub Pages) -->
     <meta property="og:url" content="https://omar57607.github.io/linea-de-universo-4d/">
@@ -177,17 +202,19 @@
     <div id="canvas-container"></div>
 
     <!-- Mensaje flotante de retroalimentación (Reemplaza alert) -->
-    <div id="toast-feedback" role="status" aria-live="polite" class="fixed top-36 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-all duration-300 max-w-[92vw]">
-        <div id="toast-text" class="px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-bold text-sky-300 border border-sky-400/40 text-center">
+    <div id="toast-feedback" role="status" aria-live="polite" class="fixed top-36 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-all duration-300 w-max max-w-[92vw]">
+        <div id="toast-text" class="hud-panel px-4 py-2.5 rounded-[14px] text-[13px] sm:text-sm font-semibold leading-snug text-center text-sky-300">
             +1 Conexión Sináptica
         </div>
     </div>
 
     <!-- Tarjeta de cambio de etapa -->
     <div id="stage-card" aria-hidden="true" class="fixed inset-x-0 top-[34%] z-30 flex justify-center pointer-events-none opacity-0 scale-95 transition-all duration-500">
-        <div class="text-center px-6">
-            <div id="stage-card-kicker" class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-sky-300/90"></div>
-            <div id="stage-card-title" class="text-3xl sm:text-5xl font-extrabold text-white mt-1" style="text-shadow: 0 0 24px rgba(56,189,248,.65), 0 0 60px rgba(192,132,252,.45);"></div>
+        <!-- Rótulo en mono ámbar, filete corto y título sin resplandor de neón: solo una sombra oscura para leerse sobre la escena -->
+        <div class="text-center px-6 max-w-full">
+            <div id="stage-card-kicker" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#ffd166]"></div>
+            <div class="mx-auto mt-2.5 h-px w-10 bg-[#ffd166]" aria-hidden="true"></div>
+            <div id="stage-card-title" class="text-[clamp(28px,9vw,52px)] font-extrabold text-[#eef1f6] leading-none mt-3"></div>
         </div>
     </div>
 
@@ -195,120 +222,151 @@
     <style>
         #intro-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         #intro-track::-webkit-scrollbar { display: none; }
-        .intro-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; padding: 4px 6px; }
-        .intro-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(148,163,184,.35); transition: all .25s; }
-        .intro-dot.on { width: 22px; background: #38bdf8; }
+        .intro-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; padding: 4px 20px; }
+        @media (min-width: 640px) { .intro-slide { padding: 4px 28px; } }
+        /* Avance por segmentos, igual que en el HUD y el cuestionario: encendido el de la lámina actual */
+        .intro-dot { flex: 1; height: 4px; border-radius: 2px; background: #1c2233; transition: background-color .25s; }
+        .intro-dot.on { background: #ffd166; }
     </style>
-    <section id="screen-intro" role="dialog" aria-modal="true" aria-label="Presentación del juego" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl w-full max-w-md border border-sky-400/30 flex flex-col max-h-[94vh]">
-            <div class="flex items-center justify-between px-4 pt-3">
-                <span class="text-[11px] font-semibold text-sky-300">Presentación</span>
-                <button id="btn-intro-skip" class="h-11 px-3 -mr-2 text-xs font-semibold text-slate-400 hover:text-white">Saltar</button>
+    <section id="screen-intro" role="dialog" aria-modal="true" aria-label="Presentación del juego" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/80">
+        <!-- Presentación rediseñada: láminas alineadas a la izquierda, dibujos en ámbar (tú) y azul (luz y reloj lejano), avance por segmentos -->
+        <div class="cover-panel w-full max-w-md flex flex-col max-h-[96vh]">
+            <div class="px-5 sm:px-7 pt-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">Presentación</span>
+                    <button id="btn-intro-skip" class="h-11 px-3 -mr-3 text-[13px] font-semibold text-slate-400 hover:text-white">Saltar</button>
+                </div>
+                <div id="intro-dots" class="flex gap-1" aria-hidden="true"></div>
             </div>
-            <div id="intro-track" class="px-2 overflow-y-hidden" tabindex="0" aria-roledescription="carrusel">
+            <div id="intro-track" class="mt-3 overflow-y-hidden" tabindex="0" aria-roledescription="carrusel">
                 <!-- 1. Línea de universo -->
-                <article class="intro-slide text-center">
+                <article class="intro-slide text-left">
                     <svg viewBox="0 0 220 130" class="w-full h-32 sm:h-36" aria-hidden="true">
-                        <line x1="30" y1="118" x2="30" y2="10" stroke="#64748b" stroke-width="2"/><polygon points="30,4 25,14 35,14" fill="#64748b"/>
-                        <line x1="30" y1="118" x2="205" y2="118" stroke="#64748b" stroke-width="2"/><polygon points="211,118 201,113 201,123" fill="#64748b"/>
-                        <text x="38" y="16" fill="#94a3b8" font-size="10">tiempo</text><text x="168" y="111" fill="#94a3b8" font-size="10">espacio</text>
-                        <path d="M70 116 C 95 95, 70 75, 100 58 S 120 30, 108 12" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linecap="round"/>
-                        <circle cx="100" cy="58" r="7" fill="#fbbf24"/><text x="112" y="62" fill="#fde68a" font-size="10">tú, ahora</text>
+                        <line x1="30" y1="118" x2="30" y2="10" stroke="#94a3b8" stroke-width="1"/><polygon points="30,5 26.5,13 33.5,13" fill="#94a3b8"/>
+                        <line x1="30" y1="118" x2="205" y2="118" stroke="#94a3b8" stroke-width="1"/><polygon points="210,118 202,114.5 202,121.5" fill="#94a3b8"/>
+                        <g class="font-mono" font-size="9"><text x="38" y="16" fill="#94a3b8">tiempo</text><text x="166" y="111" fill="#94a3b8">espacio</text>
+                        <text x="112" y="61" fill="#ffd166">tú, ahora</text></g>
+                        <path d="M70 116 C 95 95, 70 75, 100 58" stroke="#ffd166" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M100 58 C 118 48, 120 30, 108 12" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="2 5" fill="none" stroke-linecap="round" opacity="0.75"/>
+                        <circle cx="100" cy="58" r="5" fill="#ffd166"/>
                     </svg>
-                    <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1">Tu vida es una línea</h2>
-                    <p class="text-[13px] text-slate-300 mt-2 leading-relaxed">Imagina un mapa donde hacia arriba avanza el <b class="text-white">tiempo</b> y hacia los lados está el <b class="text-white">espacio</b>. Todo lo que haces, desde que naces, dibuja una línea en ese mapa: tu <b class="text-sky-300">línea de universo</b>.</p>
+                    <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Tu vida es una línea</h2>
+                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Imagina un mapa donde hacia arriba avanza el <b class="text-white">tiempo</b> y hacia los lados está el <b class="text-white">espacio</b>. Todo lo que haces, desde que naces, dibuja una línea en ese mapa: tu <b class="text-[#ffd166]">línea de universo</b>.</p>
                 </article>
                 <!-- 2. Relojes -->
-                <article class="intro-slide text-center">
+                <article class="intro-slide text-left">
                     <svg viewBox="0 0 220 130" class="w-full h-32 sm:h-36" aria-hidden="true">
-                        <circle cx="62" cy="62" r="40" fill="none" stroke="#38bdf8" stroke-width="4"/><line x1="62" y1="62" x2="62" y2="32" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><line x1="62" y1="62" x2="86" y2="62" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
-                        <circle cx="160" cy="62" r="40" fill="none" stroke="#fbbf24" stroke-width="4"/><line x1="160" y1="62" x2="160" y2="32" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><line x1="160" y1="62" x2="178" y2="46" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
-                        <text x="62" y="122" fill="#7dd3fc" font-size="11" text-anchor="middle">en reposo: 90 años</text><text x="160" y="122" fill="#fde68a" font-size="11" text-anchor="middle">viajero: menos</text>
+                        <circle cx="62" cy="58" r="40" fill="none" stroke="#5cc8ff" stroke-width="2"/><line x1="62" y1="58" x2="62" y2="28" stroke="#eef1f6" stroke-width="2.5" stroke-linecap="round"/><line x1="62" y1="58" x2="86" y2="58" stroke="#eef1f6" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="160" cy="58" r="40" fill="none" stroke="#ffd166" stroke-width="2"/><line x1="160" y1="58" x2="160" y2="28" stroke="#eef1f6" stroke-width="2.5" stroke-linecap="round"/><line x1="160" y1="58" x2="178" y2="42" stroke="#eef1f6" stroke-width="2" stroke-linecap="round"/>
+                        <g class="font-mono" font-size="9.5" text-anchor="middle"><text x="62" y="120" fill="#8fd8ff">en reposo: 90 años</text><text x="160" y="120" fill="#ffd166">viajero: menos</text></g>
                     </svg>
-                    <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1">Los relojes no marcan igual</h2>
-                    <p class="text-[13px] text-slate-300 mt-2 leading-relaxed">Si te mueves muy rápido o pasas cerca de una gran masa, tu reloj avanza <b class="text-white">más lento</b> que el de alguien lejano. No es teoría: los satélites GPS lo corrigen todos los días.</p>
+                    <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Los relojes no marcan igual</h2>
+                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Si te mueves muy rápido o pasas cerca de una gran masa, tu reloj avanza <b class="text-white">más lento</b> que el de alguien lejano. No es teoría: los satélites GPS lo corrigen todos los días.</p>
                 </article>
                 <!-- 3. Cono de luz -->
-                <article class="intro-slide text-center">
+                <article class="intro-slide text-left">
                     <svg viewBox="0 0 220 130" class="w-full h-32 sm:h-36" aria-hidden="true">
-                        <polygon points="110,65 50,5 170,5" fill="rgba(56,189,248,.16)" stroke="#38bdf8" stroke-width="2"/>
-                        <polygon points="110,65 50,125 170,125" fill="rgba(255,122,92,.14)" stroke="#c084fc" stroke-width="2"/>
-                        <path d="M104 125 C 98 100, 118 85, 110 65 S 100 30, 118 5" stroke="#fbbf24" stroke-width="4" fill="none" stroke-linecap="round"/>
-                        <circle cx="110" cy="65" r="6" fill="#ffffff"/>
-                        <text x="176" y="22" fill="#7dd3fc" font-size="10">futuro</text><text x="176" y="118" fill="#d8b4fe" font-size="10">pasado</text>
+                        <polygon points="110,65 50,5 170,5" fill="rgba(92,200,255,.10)" stroke="#5cc8ff" stroke-width="1" stroke-dasharray="3 4"/>
+                        <polygon points="110,65 50,125 170,125" fill="rgba(148,163,184,.07)" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
+                        <path d="M104 125 C 98 100, 118 85, 110 65 S 100 30, 118 5" stroke="#ffd166" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <circle cx="110" cy="65" r="5" fill="#eef1f6"/>
+                        <g class="font-mono" font-size="9"><text x="176" y="22" fill="#8fd8ff">futuro</text><text x="176" y="118" fill="#94a3b8">pasado</text></g>
                     </svg>
-                    <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1">Nada supera a la luz</h2>
-                    <p class="text-[13px] text-slate-300 mt-2 leading-relaxed">Alrededor de ti verás un <b class="text-sky-300">cono de luz</b>. Su borde marca la velocidad de la luz, así que tu línea siempre debe quedar <b class="text-white">dentro</b> del cono.</p>
+                    <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Nada supera a la luz</h2>
+                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Alrededor de ti verás un <b class="text-[#8fd8ff]">cono de luz</b>. Su borde marca la velocidad de la luz, así que tu línea siempre debe quedar <b class="text-white">dentro</b> del cono.</p>
                 </article>
                 <!-- 4. Cómo se juega -->
                 <article class="intro-slide text-left">
-                    <h2 class="text-lg sm:text-xl font-extrabold text-white text-center mt-1">Cómo se juega</h2>
-                    <ol class="mt-3 space-y-2 text-[13px] text-slate-300">
-                        <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-sky-500/25 text-sky-300 text-xs font-bold flex items-center justify-center">1</span><span>Empiezas en el <b class="text-white">Big Bang</b>, sigues la historia del cosmos, de la Tierra y de la vida, y luego recorres <b class="text-white">6 etapas</b> de 0 a 90 años. Toca lo que se indica abajo.</span></li>
-                        <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-purple-500/25 text-purple-300 text-xs font-bold flex items-center justify-center">2</span><span>A los <b class="text-white">29 años</b> eliges una rama: rápida y cerca del agujero negro, o lenta y lejos.</span></li>
-                        <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-amber-500/25 text-amber-300 text-xs font-bold flex items-center justify-center">3</span><span>Arriba ves tu <b class="text-white">v/c</b>, el ritmo de tu reloj <b class="text-white">dτ/dt</b> y tu tiempo propio <b class="text-white">τ</b>.</span></li>
-                        <li class="flex gap-2.5"><span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500/25 text-emerald-300 text-xs font-bold flex items-center justify-center">4</span><span>Al final descubres <b class="text-white">cuánto envejeciste</b> frente a un reloj lejano.</span></li>
+                    <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Cómo se juega</h2>
+                    <ol class="mt-3 text-[13.5px] leading-snug text-slate-300 border-t border-[#1c2233]">
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">01</span><span>Empiezas en el <b class="text-white">Big Bang</b>, sigues la historia del cosmos, de la Tierra y de la vida, y luego recorres <b class="text-white">6 etapas</b> de 0 a 90 años. Toca lo que se indica abajo.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">02</span><span>A los <b class="text-white">29 años</b> eliges una rama: rápida y cerca del agujero negro, o lenta y lejos.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">03</span><span>Arriba ves tu reloj <b class="text-white">τ</b>, el reloj lejano <b class="text-white">t</b>, el ritmo entre ambos <b class="text-white">dτ/dt</b> y tu <b class="text-white">v/c</b>.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">04</span><span>Al final descubres <b class="text-white">cuánto envejeciste</b> frente a un reloj lejano.</span></li>
                     </ol>
-                    <p class="text-[11px] text-slate-400 mt-3">Las escalas están exageradas para que el efecto se vea. El botón <b class="text-sky-300">?</b> separa lo que es física real de lo que es metáfora.</p>
+                    <p class="text-[12px] text-slate-400 mt-3 leading-snug">Las escalas están exageradas para que el efecto se vea. El botón <b class="text-[#8fd8ff]">?</b> separa lo que es física real de lo que es metáfora.</p>
                 </article>
             </div>
-            <div class="px-4 pb-4 pt-2">
-                <div id="intro-dots" class="flex items-center justify-center gap-1.5 mb-3" aria-hidden="true"></div>
+            <div class="px-5 sm:px-7 pb-4 pt-4">
                 <div class="flex gap-2">
-                    <button id="btn-intro-prev" class="h-11 px-4 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 disabled:opacity-40 active:scale-95 transition" disabled>Anterior</button>
-                    <button id="btn-intro-next" class="flex-1 h-11 px-4 rounded-xl bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">Siguiente</button>
+                    <button id="btn-intro-prev" class="min-h-[52px] px-4 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[13px] font-semibold text-[#eef1f6] disabled:opacity-40 active:scale-95 transition" disabled>Anterior</button>
+                    <button id="btn-intro-next" class="flex-1 min-h-[52px] px-4 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base active:scale-[0.98] transition">Siguiente</button>
                 </div>
-                <button data-open-teachers class="block w-full text-center mt-3 text-[12px] font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2">¿Eres docente? Abre la guía didáctica</button>
+                <button data-open-teachers class="min-h-[44px] mt-1 text-left text-[13.5px] text-[#8fd8ff] hover:text-white transition">¿Eres docente? Abre la guía didáctica</button>
             </div>
         </div>
     </section>
 
     <!-- PANTALLA DE INICIO -->
-    <section id="screen-start" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl p-5 sm:p-8 max-w-md w-full text-center border border-sky-400/30 max-h-[96vh] overflow-y-auto">
-            <div id="easter-egg-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-semibold uppercase tracking-wider text-sky-300 mb-3 cursor-pointer active:scale-95 transition">
-                <span id="easter-egg-dot" class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
-                <span>Simulación Relativista • 4D</span>
+    <section id="screen-start" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/70">
+        <!-- Portada rediseñada: alineada a la izquierda, diagrama de espacio-tiempo como imagen principal y un solo botón dominante -->
+        <div class="cover-panel max-w-md w-full max-h-[96vh] overflow-y-auto px-5 py-5 sm:px-7 sm:py-7 text-left">
+            <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
+                <div id="easter-egg-badge" class="inline-flex items-center gap-2 py-1 px-1 -mx-1 rounded cursor-pointer active:scale-95 transition">
+                    <span id="easter-egg-dot" class="w-1.5 h-1.5 rounded-full bg-[#5cc8ff]"></span>
+                    <span>Simulación relativista</span>
+                </div>
+                <span class="text-[#ffd166]">4D</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+            <h1 class="mt-3 text-[clamp(26px,8.2vw,40px)] font-extrabold text-[#eef1f6] leading-none">
                 Línea de Universo 4D
             </h1>
-            <p class="text-xs sm:text-sm text-sky-300 font-medium mt-1">
+            <p class="text-[15px] text-slate-400 mt-2">
                 Del Big Bang a tus átomos
             </p>
-            <p class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
-                Traza tu <span class="text-white font-semibold">línea de universo</span> de 0 a 90 años en un diagrama de espacio-tiempo, pasa junto a un agujero negro, elige una rama de vida y descubre <span class="text-white font-semibold">cuánto tiempo propio acumulas</span> frente a un reloj lejano.
-            </p>
+
+            <!-- Diagrama de espacio-tiempo: tu línea (ámbar) se curva junto al agujero negro; el reloj lejano (azul) sigue recto -->
+            <svg role="img" aria-label="Diagrama de espacio-tiempo: tu línea de universo se curva junto a un agujero negro mientras el reloj lejano sigue recto" viewBox="0 4 342 140" class="block w-full h-auto mt-4">
+                <line x1="0" y1="140.5" x2="342" y2="140.5" stroke="#1c2233" stroke-width="1"/>
+                <line x1="96" y1="140" x2="226" y2="10" stroke="#5cc8ff" stroke-width="1" stroke-dasharray="3 5" opacity="0.6"/>
+                <line x1="96" y1="140" x2="0" y2="44" stroke="#5cc8ff" stroke-width="1" stroke-dasharray="3 5" opacity="0.6"/>
+                <line x1="96" y1="140" x2="96" y2="12" stroke="#5cc8ff" stroke-width="1.5"/>
+                <path d="M96 140 C 130 122, 214 104, 206 76 S 122 40, 96 12" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="290" cy="78" r="22" fill="none" stroke="#ff7a5c" stroke-width="1" opacity="0.5"/>
+                <circle cx="290" cy="78" r="13" fill="#000000" stroke="#ff7a5c" stroke-width="1.5"/>
+                <circle cx="96" cy="140" r="4" fill="#eef1f6"/>
+                <circle cx="96" cy="12" r="4" fill="#ffd166"/>
+                <circle cx="206" cy="78" r="3.5" fill="#ffd166"/>
+                <g class="font-mono" font-size="10">
+                    <text x="88" y="24" fill="#8fd8ff" text-anchor="end">reloj lejano</text>
+                    <text x="216" y="81" fill="#ffd166">tú</text>
+                    <text x="14" y="84" fill="#8fd8ff">luz</text>
+                    <text x="338" y="122" fill="#ff9d85" text-anchor="end">agujero negro</text>
+                </g>
+            </svg>
 
             <!-- Se retiraron las tres fichas de fórmulas: la portada ahora muestra los niveles -->
-            <div id="level-list" class="my-4 space-y-2 text-left"></div>
+            <!-- El eje del diagrama hace de filete superior de la lista -->
+            <div id="level-list"></div>
 
-            <div id="past-lives-banner" class="hidden mb-3 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-[11px] text-amber-200 font-medium">
+            <div id="past-lives-banner" class="hidden mt-3 font-mono text-[11px] text-[#ffd166]">
                 ✦ <span id="past-lives-count">0</span> partidas anteriores guardadas en este dispositivo
             </div>
 
-            <button id="btn-start-game" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-sky-400/60 text-slate-100 font-semibold text-xs sm:text-sm active:scale-95 transition">
-                Jugar todo de corrido (unos 20 min)
+            <button id="btn-start-game" class="w-full mt-4 min-h-[54px] px-5 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base flex items-center justify-between gap-3 active:scale-[0.98] transition">
+                <span>Jugar todo de corrido</span>
+                <span class="font-mono text-xs">unos 20 min</span>
             </button>
-            <div class="grid grid-cols-2 gap-2 mt-2">
-                <button id="btn-open-intro" class="py-2.5 px-3 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-sky-400/60 text-sky-200 font-semibold text-xs active:scale-95 transition">
+            <div class="grid grid-cols-2 gap-x-4 mt-2 text-[13.5px] text-[#8fd8ff]">
+                <button id="btn-open-intro" class="min-h-[44px] text-left hover:text-white transition">
                     Ver presentación
                 </button>
-                <button id="btn-open-guide" class="py-2.5 px-3 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-sky-400/60 text-sky-200 font-semibold text-xs active:scale-95 transition">
+                <button id="btn-open-guide" class="min-h-[44px] text-left hover:text-white transition">
                     Guía científica
                 </button>
-            </div>
-            <button data-open-lab class="w-full mt-2 py-2.5 px-3 rounded-2xl bg-purple-500/15 border border-purple-400/40 hover:border-purple-300 text-purple-200 font-semibold text-xs active:scale-95 transition">
-                Laboratorio: diseña tu trayectoria y predice tu edad
-            </button>
-            <!-- Guía didáctica integrada en el juego: dirección propia #docentes, sin cuenta de Claude -->
-            <div class="mt-3 p-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-left">
-                <button data-open-teachers class="w-full text-left text-[12px] font-bold text-amber-300 hover:text-amber-200">
-                    Para docentes: guía didáctica →
+                <button data-open-lab class="min-h-[44px] text-left hover:text-white transition">
+                    Laboratorio de relojes
                 </button>
-                <div class="flex items-center gap-2 mt-1.5">
-                    <code id="teachers-url" class="selectable flex-1 min-w-0 text-[10.5px] font-mono text-amber-100/90 break-all">https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk#docentes</code>
-                    <button id="btn-copy-teachers-url" class="shrink-0 h-9 px-3 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-bold active:scale-95 transition" aria-label="Copiar la dirección de la guía para docentes">Copiar</button>
+                <button data-open-teachers class="min-h-[44px] text-left hover:text-white transition">
+                    Para docentes
+                </button>
+            </div>
+            <!-- Guía didáctica integrada en el juego: dirección propia #docentes, sin cuenta de Claude -->
+            <div class="mt-2 pt-3 border-t border-[#1c2233]">
+                <div class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400">Dirección de la guía para docentes</div>
+                <div class="flex items-center gap-3 mt-1.5">
+                    <code id="teachers-url" class="selectable flex-1 min-w-0 text-[11px] font-mono text-slate-300 break-all">https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk#docentes</code>
+                    <button id="btn-copy-teachers-url" class="shrink-0 min-h-[44px] px-4 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-[#eef1f6] text-xs font-semibold active:scale-95 transition" aria-label="Copiar la dirección de la guía para docentes">Copiar</button>
                 </div>
             </div>
             <!-- Mensaje si WebGL o Three.js no cargan -->
@@ -319,65 +377,77 @@
     <!-- HUD SUPERIOR DURANTE EL JUEGO -->
     <!-- min-w-0 en la tarjeta principal: antes no podía encogerse y empujaba fuera de pantalla los botones "?" y sonido -->
     <header id="hud-top" class="hidden fixed top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-20 flex flex-col gap-1.5 max-w-2xl mx-auto">
-        <div class="flex items-center justify-between gap-1.5 sm:gap-2">
-            <div id="hud-main-card" class="glass-panel rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                <div id="hud-age-box" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sky-500/30 to-purple-500/30 border border-sky-400/40 flex flex-col items-center justify-center shrink-0">
-                    <span id="hud-age" class="text-sm font-extrabold text-white leading-none">0</span>
-                    <span class="text-[9px] uppercase tracking-wider text-sky-300">años</span>
+        <!-- HUD rediseñado: la edad es la cifra dominante, el avance va por segmentos y los dos relojes se leen lado a lado -->
+        <div class="flex items-stretch justify-between gap-1.5 sm:gap-2">
+            <div id="hud-main-card" class="hud-panel rounded-2xl px-3 sm:px-4 py-2 flex items-center gap-3 flex-1 min-w-0">
+                <div id="hud-age-box" class="flex flex-col sm:flex-row items-start sm:items-baseline gap-0.5 sm:gap-1.5 shrink-0">
+                    <span id="hud-age" class="hud-age text-[30px] sm:text-[40px] font-extrabold text-[#ffd166] leading-none">0</span>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400">años</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <span id="hud-stage-name" class="text-xs sm:text-sm font-bold text-white truncate">1. Infancia (0 - 12 años)</span>
-                        <span id="hud-progress-text" class="text-[11px] font-semibold text-sky-300 shrink-0">0 / 5</span>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span id="hud-stage-name" class="hud-stage text-[12px] sm:text-[15px] font-semibold sm:font-bold text-[#eef1f6] leading-tight line-clamp-2 sm:line-clamp-1">1. Infancia (0 - 12 años)</span>
+                        <span id="hud-progress-text" class="sr-only sm:not-sr-only font-mono text-[11px] text-slate-400 shrink-0">0 / 5</span>
                     </div>
-                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1.5">
-                        <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-purple-400 to-amber-400 transition-all duration-300" style="width: 0%"></div>
-                    </div>
+                    <!-- Un segmento por evento de la etapa; updateStageHUD() los genera -->
+                    <div id="hud-progress-bar" class="flex gap-1 mt-2" role="presentation"></div>
                 </div>
             </div>
 
             <!-- Botón Conos de Luz de Minkowski -->
-            <button id="btn-lightcone" class="glass-panel px-2 sm:px-2.5 h-10 sm:h-11 rounded-2xl flex flex-col items-center justify-center text-[10px] font-semibold text-purple-300 hover:text-white active:scale-95 transition shrink-0" title="Mostrar u ocultar conos de luz de Minkowski">
-                <span>Cono Luz</span>
-                <span id="lightcone-state" class="text-[9px] text-sky-400">ON</span>
+            <button id="btn-lightcone" class="hud-panel px-2 sm:px-2.5 min-h-[44px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#eef1f6] hover:text-white active:scale-95 transition shrink-0" title="Mostrar u ocultar conos de luz de Minkowski">
+                <span>Cono luz</span>
+                <span id="lightcone-state" class="font-mono text-[9px] text-[#8fd8ff]">ON</span>
             </button>
 
             <!-- Botón de guía científica -->
-            <button id="btn-guide-hud" class="glass-panel w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-sky-300 hover:text-white font-extrabold text-base active:scale-95 transition shrink-0" aria-label="Abrir guía científica">?</button>
+            <button id="btn-guide-hud" class="hud-panel w-11 min-h-[44px] rounded-2xl flex items-center justify-center font-mono text-[#eef1f6] hover:text-white text-base active:scale-95 transition shrink-0" aria-label="Abrir guía científica">?</button>
 
             <!-- Botón de audio sintetizado -->
-            <button id="btn-sound" class="glass-panel w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-sky-300 hover:text-white active:scale-95 transition shrink-0" aria-label="Alternar sonido">
-                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button id="btn-sound" class="hud-panel w-11 min-h-[44px] rounded-2xl flex items-center justify-center text-[#eef1f6] hover:text-white active:scale-95 transition shrink-0" aria-label="Alternar sonido">
+                <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
                 </svg>
-                <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
                 </svg>
             </button>
         </div>
 
         <!-- Telemetría Física en Tiempo Real -->
-        <!-- ct en años luz, v/c de la trayectoria, ritmo del reloj propio, tiempo propio acumulado e índice de entropía (ilustrativo) -->
-        <div class="glass-panel rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] sm:text-[11px] font-mono text-slate-300">
-            <div title="Coordenada temporal del laboratorio: ct, en años luz"><span class="text-sky-400">ct:</span> <span id="tele-w">0.0 a.l.</span></div>
-            <div title="Velocidad en el espacio como fracción de la luz"><span class="text-sky-400">v/c:</span> <span id="tele-v">0.00</span></div>
-            <div title="Ritmo de tu reloj frente a un reloj lejano y en reposo"><span class="text-purple-400">dτ/dt:</span> <span id="tele-dilation">1.000</span></div>
-            <div title="Tiempo propio acumulado (tu edad biológica)"><span class="text-purple-400">τ:</span> <span id="tele-tau">0.0 a</span></div>
-            <div title="Índice ilustrativo de entropía exportada al entorno (no es una medida real)"><span class="text-amber-400">S:</span> <span id="tele-entropy" class="text-emerald-300">1.00×</span></div>
+        <!-- Tu reloj (τ) frente al reloj lejano (t), el ritmo entre ambos, v/c de la trayectoria e índice de entropía (ilustrativo) -->
+        <div class="hud-panel rounded-2xl px-3 sm:px-4 py-2 flex items-center gap-3 font-mono">
+            <div class="flex-1 min-w-0" title="Tiempo propio acumulado (tu edad biológica)">
+                <div class="text-[9.5px] uppercase tracking-[0.08em] text-slate-400">Tu reloj <span class="normal-case">τ</span></div>
+                <div id="tele-tau" class="text-[15px] sm:text-[17px] font-semibold text-[#ffd166] leading-tight">0.0 a</div>
+            </div>
+            <div class="flex-1 min-w-0" title="Tiempo del reloj lejano y en reposo (coordenada temporal del laboratorio)">
+                <div class="text-[9.5px] uppercase tracking-[0.08em] text-slate-400">Lejano <span class="normal-case">t</span></div>
+                <div id="tele-w" class="text-[15px] sm:text-[17px] font-semibold text-[#8fd8ff] leading-tight">0.0 a</div>
+            </div>
+            <div class="flex-1 min-w-0" title="Ritmo de tu reloj frente a un reloj lejano y en reposo">
+                <div class="text-[9.5px] tracking-[0.08em] text-slate-400">dτ/dt</div>
+                <div class="text-[15px] sm:text-[17px] font-semibold text-[#eef1f6] leading-tight"><span id="tele-dilation">1.000</span></div>
+            </div>
+            <div class="shrink-0 text-[10px] leading-snug text-slate-300 border-l border-[#1c2233] pl-3">
+                <div title="Velocidad en el espacio como fracción de la luz"><span class="text-slate-400">v/c</span> <span id="tele-v">0.00</span></div>
+                <div title="Índice ilustrativo de entropía exportada al entorno (no es una medida real)"><span class="text-slate-400">S</span> <span id="tele-entropy" class="text-emerald-300">1.00×</span></div>
+            </div>
         </div>
 
         <!-- Panel Secreto: Fuerza de Velocidad Negativa (Flash Reverso) -->
         <!-- Renombrado a "Modo Taquión" para usar física (partícula hipotética) en lugar de un personaje con marca registrada -->
-        <div id="hud-reverse-flash" class="hidden glass-panel rounded-xl px-3 py-1.5 border border-red-500/70 bg-red-950/75 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 text-[10px] sm:text-xs font-extrabold text-red-400 uppercase tracking-wider">
-                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-                <span>Modo Taquión (v &gt; c, hipotético)</span>
+        <div id="hud-reverse-flash" class="hidden hud-panel rounded-2xl px-3 sm:px-4 py-2 flex items-center justify-between flex-wrap gap-x-3 gap-y-2" style="border-color: rgba(239, 68, 68, .55)">
+            <!-- Mismo panel plano que el resto del HUD; el filete rojo y la etiqueta «Hipotético» lo marcan como no físico -->
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="guide-tag tag-hypo font-mono">Hipotético</span>
+                <span class="font-mono text-[11px] text-red-300">Modo Taquión (v &gt; c)</span>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button id="btn-rf-rewind" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-[10px] active:scale-95 transition">
+            <div class="flex items-center gap-2">
+                <button id="btn-rf-rewind" class="min-h-[40px] px-3 rounded-xl bg-red-300 hover:bg-red-200 text-[#05060c] font-semibold text-[12px] active:scale-95 transition">
                     ◀ Retroceder en t
                 </button>
-                <button id="btn-rf-phase" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-red-500/60 text-red-300 font-bold text-[10px] active:scale-95 transition">
+                <button id="btn-rf-phase" class="min-h-[40px] px-3 rounded-xl border border-red-400/60 hover:border-red-300 text-red-200 font-semibold text-[12px] active:scale-95 transition">
                     Intangible: OFF
                 </button>
             </div>
@@ -385,59 +455,69 @@
     </header>
 
     <!-- MODAL DE BIFURCACIÓN CUÁNTICA (ETAPA 3) -->
-    <div id="modal-bifurcation" role="dialog" aria-modal="true" aria-labelledby="bif-title" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl p-5 max-w-md w-full text-center border border-purple-400/40">
-            <div class="inline-block px-3 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-[10px] font-bold uppercase tracking-wider text-purple-300 mb-2">
+    <div id="modal-bifurcation" role="dialog" aria-modal="true" aria-labelledby="bif-title" class="hidden fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/70">
+        <!-- Decisión rediseñada: panel plano; cada camino muestra su propia línea de universo (ámbar) junto al reloj lejano (azul) -->
+        <div class="cover-panel max-w-md w-full max-h-[96vh] overflow-y-auto px-5 py-5 sm:px-7 sm:py-7 text-left">
+            <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
                 Decisión a los 29 años
             </div>
-            <h3 id="bif-title" class="text-lg font-extrabold text-white">Elige tu camino</h3>
-            <p class="text-xs text-slate-300 mt-1.5">
+            <h3 id="bif-title" class="mt-3 text-[clamp(20px,6.6vw,30px)] font-extrabold text-[#eef1f6] leading-none">Elige tu camino</h3>
+            <p class="text-[13.5px] text-slate-300 mt-3 leading-snug">
                 La rama que elijas cambia la forma de tu línea de universo y, con ella, <span class="text-white font-semibold">cuánto tiempo propio acumularás</span> hasta los 90 años del reloj lejano.
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 text-left">
-                <button id="btn-branch-relativistic" class="p-3 rounded-2xl bg-sky-950/60 hover:bg-sky-900/70 border border-sky-400/40 transition active:scale-95">
-                    <div class="text-xs font-extrabold text-sky-300">⚡ Vida veloz</div>
-                    <div class="text-[11px] text-slate-300 mt-1">Viajas muy rápido y pasas cerca del agujero negro. Tu reloj irá más lento: envejecerás menos.</div>
+            <div class="grid grid-cols-1 gap-2.5 mt-4 text-left">
+                <button id="btn-branch-relativistic" class="branch-opt flex items-center gap-4 p-4 text-left rounded-2xl border border-[#1c2233] bg-[#0b0e17] transition active:scale-[0.98]">
+                    <svg aria-hidden="true" class="shrink-0" width="44" height="56" viewBox="0 0 44 56" fill="none"><line x1="8" y1="52" x2="8" y2="4" stroke="#5cc8ff" stroke-width="1.5"/><path d="M8 52 C 30 44, 46 34, 36 26 S 14 12, 8 4" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/></svg>
+                    <span class="min-w-0">
+                        <span class="branch-title block text-[17px] font-bold text-[#eef1f6] leading-tight">Vida veloz</span>
+                        <span class="block text-[12.5px] text-slate-300 mt-1 leading-snug">Viajas muy rápido y pasas cerca del agujero negro. Tu reloj irá más lento: envejecerás menos.</span>
+                    </span>
                 </button>
-                <button id="btn-branch-coherent" class="p-3 rounded-2xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-400/40 transition active:scale-95">
-                    <div class="text-xs font-extrabold text-emerald-300">🌀 Vida tranquila</div>
-                    <div class="text-[11px] text-slate-300 mt-1">Te mueves despacio y lejos del agujero negro. Tu reloj irá casi igual que el de alguien lejano.</div>
+                <button id="btn-branch-coherent" class="branch-opt flex items-center gap-4 p-4 text-left rounded-2xl border border-[#1c2233] bg-[#0b0e17] transition active:scale-[0.98]">
+                    <svg aria-hidden="true" class="shrink-0" width="44" height="56" viewBox="0 0 44 56" fill="none"><line x1="8" y1="52" x2="8" y2="4" stroke="#5cc8ff" stroke-width="1.5"/><path d="M8 52 C 14 42, 18 34, 16 28 S 11 12, 8 4" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/></svg>
+                    <span class="min-w-0">
+                        <span class="branch-title block text-[17px] font-bold text-[#eef1f6] leading-tight">Vida tranquila</span>
+                        <span class="block text-[12.5px] text-slate-300 mt-1 leading-snug">Te mueves despacio y lejos del agujero negro. Tu reloj irá casi igual que el de alguien lejano.</span>
+                    </span>
                 </button>
             </div>
-            <p class="text-[10px] text-slate-400 mt-3 selectable">
-                Metáfora inspirada en la interpretación de "muchos mundos". Las decisiones humanas no son mediciones cuánticas; la física de los relojes sí es real.
-            </p>
+            <div class="mt-4 pt-3 border-t border-[#1c2233]">
+                <span class="guide-tag tag-meta font-mono">Metáfora</span>
+                <p class="text-[11.5px] text-slate-400 mt-2 leading-snug selectable">
+                    Metáfora inspirada en la interpretación de "muchos mundos". Las decisiones humanas no son mediciones cuánticas; la física de los relojes sí es real.
+                </p>
+            </div>
         </div>
     </div>
 
     <!-- PANEL INFERIOR DE RETO Y CÁPSULA CIENTÍFICA -->
     <!-- Panel compacto en móvil: el dato científico se pliega para no tapar la escena -->
     <footer id="hud-bottom" class="hidden fixed bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-20 max-w-xl mx-auto">
-        <div class="glass-panel rounded-2xl p-2.5 sm:p-4 text-center">
-            <div class="flex items-center justify-center flex-wrap gap-1.5 sm:gap-2 mb-1">
-                <span id="challenge-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+        <div class="hud-panel rounded-2xl p-3 sm:p-4 text-left">
+            <div class="flex items-center flex-wrap gap-x-2.5 gap-y-1 mb-1.5 font-mono text-[10px]">
+                <span id="challenge-badge" class="inline-block px-2 py-0.5 rounded-full border border-[#2b6f93] uppercase tracking-[0.08em] text-[#8fd8ff]">
                     Tu cerebro se conecta
                 </span>
-                <span id="science-formula" class="inline-block px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-[10px] font-mono text-purple-200">
+                <span id="science-formula" class="inline-block text-slate-300">
                     ΔI / Δt &gt; 0
                 </span>
             </div>
-            <p id="challenge-instruction" class="text-[12px] sm:text-sm text-slate-100 font-medium leading-snug">
+            <p id="challenge-instruction" class="text-[13px] sm:text-sm text-[#eef1f6] font-medium leading-snug">
                 Minijuego: conecta neuronas para que la señal llegue de A a B.
             </p>
-            <button id="btn-sci-toggle" aria-expanded="false" aria-controls="science-fact" class="sm:hidden mt-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-sky-400/30 text-[11px] font-semibold text-sky-300 active:scale-95 transition">
+            <button id="btn-sci-toggle" aria-expanded="false" aria-controls="science-fact" class="sm:hidden mt-1 min-h-[36px] text-[12px] font-semibold text-[#8fd8ff] active:scale-95 transition">
                 Ver dato científico ▾
             </button>
-            <p id="science-fact" class="selectable hidden sm:block text-[11px] text-sky-200/85 bg-slate-900/75 border border-slate-800 rounded-xl px-2.5 py-1.5 mt-2 leading-snug">
+            <p id="science-fact" class="selectable hidden sm:block text-[12px] text-slate-300 border-t border-[#1c2233] pt-2 mt-2 leading-snug">
                 Tu cerebro: de bebé formas más de un millón de conexiones nuevas cada segundo. Las que usas se hacen fuertes; las que no usas se borran.
             </p>
             <div id="action-btn-wrap" class="mt-2.5 hidden">
-                <button id="btn-stage-action" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-purple-500 hover:from-sky-400 hover:to-purple-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg active:scale-95 transition">
+                <button id="btn-stage-action" class="w-full min-h-[48px] px-4 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-sm sm:text-base active:scale-[0.98] transition">
                     ¡Ahora!
                 </button>
             </div>
-            <button id="btn-skip-prologue" class="hidden mt-1.5 h-9 px-3 text-[11px] font-semibold text-slate-400 hover:text-white underline underline-offset-2">Saltar al nacimiento →</button>
-            <p id="footer-hint" class="text-[10px] text-slate-400 mt-1.5">
+            <button id="btn-skip-prologue" class="hidden mt-1.5 h-9 text-[12px] font-semibold text-slate-400 hover:text-white underline underline-offset-2">Saltar al nacimiento →</button>
+            <p id="footer-hint" class="font-mono text-[10px] text-slate-400 mt-1.5">
                 Arrastra para rotar 360° • Pellizca o usa rueda para zoom<span class="hidden sm:inline"> • Espacio = botón de acción</span>
             </p>
         </div>
@@ -445,173 +525,190 @@
 
     <!-- BARRA DE EXPLORACIÓN LIBRE POST-JUEGO -->
     <div id="hud-explore" class="hidden fixed bottom-3 left-3 right-3 z-20 max-w-xl mx-auto">
-        <div class="glass-panel rounded-2xl p-3 sm:p-4">
-            <div class="flex items-center justify-between gap-2 mb-2">
-                <div>
-                    <div class="text-xs font-bold text-amber-300">Recorre tu vida completa</div>
-                    <div id="explore-age-label" class="text-[11px] text-slate-300">Edad: 90 años</div>
+        <div class="hud-panel rounded-2xl p-3 sm:p-4">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="min-w-0">
+                    <div class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400">Recorre tu vida completa</div>
+                    <div id="explore-age-label" class="text-[15px] font-semibold text-[#ffd166] mt-0.5">Edad: 90 años</div>
                 </div>
-                <button id="btn-back-summary" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs active:scale-95 transition">
+                <button id="btn-back-summary" class="shrink-0 min-h-[44px] px-4 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-[13px] active:scale-95 transition">
                     Ver Resumen
                 </button>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="text-[10px] font-mono text-slate-400">0a</span>
+            <div class="flex items-center gap-2.5 font-mono text-[11px]">
+                <span class="text-slate-400">0a</span>
                 <input id="explore-slider" type="range" min="0" max="1000" value="1000" class="flex-1">
-                <span class="text-[10px] font-mono text-amber-300">90a</span>
+                <span class="text-[#ffd166]">90a</span>
             </div>
         </div>
     </div>
 
     <!-- PANTALLA FINAL DE TRASCENDENCIA Y DISPERSIÓN ATÓMICA -->
-    <section id="screen-end" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-md w-full text-center border border-amber-400/40 max-h-[92vh] overflow-y-auto">
-            <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-2">
+    <section id="screen-end" class="hidden fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/70">
+        <!-- Resultado rediseñado: el titular es el hallazgo (tu edad frente al reloj lejano); lo demás baja en orden de importancia -->
+        <div class="cover-panel max-w-md w-full max-h-[96vh] overflow-y-auto px-5 py-5 sm:px-7 sm:py-7 text-left">
+            <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
                 Fin de tu línea de universo
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-white">
-                Tus átomos vuelven al universo
+            <h2 class="mt-3 text-[clamp(26px,8.2vw,38px)] font-extrabold text-[#eef1f6] leading-none">
+                Viviste <span class="text-[#ffd166]"><span id="end-tau-head">0.0</span> años.</span>
             </h2>
-            <p class="selectable text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-                Tu <span class="text-white font-semibold">línea de universo</span> queda trazada en el espacio-tiempo. Tus átomos no se destruyen: por la <span class="text-amber-300 font-semibold">2ª Ley de la Termodinámica</span> se dispersan y se reincorporan a la biosfera. Dentro de miles de millones de años, cuando el Sol se expanda, podrían volver al espacio y formar nuevas estrellas.
+            <p class="text-[16px] text-slate-300 mt-2 leading-snug">
+                El reloj lejano marcó <span class="font-semibold text-[#8fd8ff]">90.0</span>.
             </p>
 
-            <!-- Resultado de las preguntas antes/después -->
-            <div id="quiz-end-box" class="mt-3 p-3 rounded-2xl bg-slate-900/90 border border-sky-400/30 text-left"></div>
-
             <!-- Comparación de relojes: el resultado principal del juego -->
-            <div class="mt-3 p-3 rounded-2xl bg-slate-900/90 border border-purple-400/30 text-left">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-purple-300 mb-1.5">Tu reloj vs. el reloj lejano</div>
-                <div class="flex items-center gap-2 text-[11px]">
-                    <span class="w-16 shrink-0 text-slate-300">Lejano</span>
-                    <div class="flex-1 h-2.5 rounded-full bg-sky-400/80"></div>
-                    <span class="w-12 text-right font-mono text-sky-300">90.0 a</span>
-                </div>
-                <div class="flex items-center gap-2 text-[11px] mt-1">
-                    <span class="w-16 shrink-0 text-slate-300">Tu τ</span>
-                    <div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden"><div id="bar-tau" class="h-full rounded-full bg-gradient-to-r from-purple-400 to-amber-300" style="width:0%"></div></div>
-                    <span id="stat-tau-row" class="w-12 text-right font-mono text-amber-300">0 a</span>
-                </div>
-                <p id="stat-diff" class="selectable text-[11px] text-slate-300 mt-2 leading-snug"></p>
+            <div class="mt-5 font-mono text-[12px]">
+                <div class="flex justify-between"><span class="text-slate-400">Tu reloj τ</span><span id="stat-tau-row" class="font-semibold text-[#ffd166]">0 a</span></div>
+                <div class="h-2.5 rounded-full bg-[#1c2233] overflow-hidden mt-1.5"><div id="bar-tau" class="h-full rounded-full bg-[#ffd166]" style="width:0%"></div></div>
+                <div class="flex justify-between mt-3.5"><span class="text-slate-400">Reloj lejano t</span><span class="font-semibold text-[#8fd8ff]">90.0 a</span></div>
+                <div class="h-2.5 rounded-full bg-[#5cc8ff] mt-1.5"></div>
+            </div>
+            <p id="stat-diff" class="selectable text-[13px] text-slate-300 mt-3 leading-snug"></p>
+
+            <!-- La fórmula con la que el juego calcula la diferencia entre relojes -->
+            <div class="mt-4 p-4 rounded-2xl border border-[#1c2233] bg-[#0b0e17]">
+                <span class="guide-tag tag-fact font-mono">Hecho</span>
+                <div class="selectable font-mono text-[12.5px] text-[#eef1f6] mt-2.5 whitespace-nowrap overflow-x-auto">dτ/dt = √(1 − v²/c²) · √(1 − r<sub>s</sub>/r)</div>
+                <p class="selectable text-[12.5px] text-slate-400 mt-2 leading-snug">La velocidad y la gravedad frenan tu reloj. En el juego ambas están exageradas para que el efecto se vea.</p>
             </div>
 
+            <!-- Resultado de las preguntas antes/después -->
+            <div id="quiz-end-box" class="mt-4 p-4 rounded-2xl border border-[#1c2233] text-left"></div>
+
+            <!-- Texto original de la pantalla final, ahora como sección propia junto al inventario elemental -->
+            <h3 class="mt-6 text-[19px] font-bold text-[#eef1f6] leading-tight">
+                Tus átomos vuelven al universo
+            </h3>
+            <p class="selectable text-[13px] text-slate-300 mt-2 leading-relaxed">
+                Tu <span class="text-white font-semibold">línea de universo</span> queda trazada en el espacio-tiempo. Tus átomos no se destruyen: por la <span class="text-[#ffd166] font-semibold">2ª Ley de la Termodinámica</span> se dispersan y se reincorporan a la biosfera. Dentro de miles de millones de años, cuando el Sol se expanda, podrían volver al espacio y formar nuevas estrellas.
+            </p>
+
             <!-- Inventario Elemental Real -->
-            <div class="mt-3 p-3 rounded-2xl bg-slate-900/90 border border-slate-800 text-left">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-sky-400 mb-2">
+            <div class="mt-3 text-left">
+                <div class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400 mb-1">
                     Composición de tu cuerpo (% en masa)
                 </div>
-                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                    <div class="flex items-center justify-between bg-slate-950/75 px-2.5 py-1 rounded-lg">
-                        <span class="text-sky-300 font-semibold">● Oxígeno (O)</span>
+                <div class="text-[13px] border-t border-[#1c2233]">
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#1c2233]">
+                        <span class="text-[#eef1f6]">Oxígeno (O)</span>
                         <span class="font-mono text-slate-300">65.0%</span>
                     </div>
-                    <div class="flex items-center justify-between bg-slate-950/75 px-2.5 py-1 rounded-lg">
-                        <span class="text-amber-300 font-semibold">● Carbono (C)</span>
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#1c2233]">
+                        <span class="text-[#eef1f6]">Carbono (C)</span>
                         <span class="font-mono text-slate-300">18.5%</span>
                     </div>
-                    <div class="flex items-center justify-between bg-slate-950/75 px-2.5 py-1 rounded-lg">
-                        <span class="text-purple-300 font-semibold">● Hidrógeno (H)</span>
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#1c2233]">
+                        <span class="text-[#eef1f6]">Hidrógeno (H)</span>
                         <span class="font-mono text-slate-300">9.5%</span>
                     </div>
-                    <div class="flex items-center justify-between bg-slate-950/75 px-2.5 py-1 rounded-lg">
-                        <span class="text-emerald-300 font-semibold">● Otros: N, Ca, P, K…</span>
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#1c2233]">
+                        <span class="text-[#eef1f6]">Otros: N, Ca, P, K…</span>
                         <span class="font-mono text-slate-300">7.0%</span>
                     </div>
                 </div>
-                <p class="selectable text-[10px] text-slate-400 mt-2 leading-snug">
+                <p class="selectable text-[11.5px] text-slate-400 mt-2 leading-snug">
                     Origen: el hidrógeno se formó en el Big Bang; el carbono, el oxígeno, el calcio y casi todo lo demás, dentro de estrellas y explosiones estelares. Por número de átomos, el hidrógeno es ~62% de tu cuerpo.
                 </p>
             </div>
 
             <!-- Estadísticas -->
-            <div class="grid grid-cols-3 gap-2 my-3">
-                <div class="p-2 rounded-xl bg-slate-900/85 border border-slate-800">
-                    <div id="stat-time" class="text-sm sm:text-base font-extrabold text-sky-400">0 a</div>
-                    <div class="text-[10px] text-slate-400">Tu edad real (τ)</div>
+            <!-- Las etiquetas van sin mayúsculas forzadas: «τ» en mayúscula se vuelve «Τ» y se lee como una T -->
+            <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-[#1c2233] font-mono">
+                <div>
+                    <div class="text-[10.5px] leading-tight text-slate-400">Tu edad real (τ)</div>
+                    <div id="stat-time" class="text-base font-semibold text-[#ffd166] mt-0.5">0 a</div>
                 </div>
-                <div class="p-2 rounded-xl bg-slate-900/85 border border-slate-800">
-                    <div id="stat-nodes" class="text-sm sm:text-base font-extrabold text-purple-400">25</div>
-                    <div class="text-[10px] text-slate-400">Aciertos</div>
+                <div>
+                    <div class="text-[10.5px] leading-tight text-slate-400">Aciertos</div>
+                    <div id="stat-nodes" class="text-base font-semibold text-[#eef1f6] mt-0.5">25</div>
                 </div>
-                <div class="p-2 rounded-xl bg-slate-900/85 border border-slate-800">
-                    <div id="stat-duration" class="text-sm sm:text-base font-extrabold text-amber-400">0 s</div>
-                    <div class="text-[10px] text-slate-400">Duración partida</div>
+                <div>
+                    <div class="text-[10.5px] leading-tight text-slate-400">Duración partida</div>
+                    <div id="stat-duration" class="text-base font-semibold text-[#eef1f6] mt-0.5">0 s</div>
                 </div>
             </div>
 
-            <div class="flex flex-col gap-2 mt-3">
-                <button id="btn-seed-star" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-sky-400 hover:opacity-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg active:scale-95 transition">
+            <div class="flex flex-col gap-2 mt-5">
+                <button id="btn-seed-star" class="w-full min-h-[54px] px-5 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] py-2 text-[#05060c] font-semibold text-[15px] leading-snug text-left active:scale-[0.98] transition">
                     ✦ Formar una nueva estrella y volver a jugar
                 </button>
-                <button id="btn-explore-4d" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                <button id="btn-explore-4d" class="w-full min-h-[48px] px-5 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[#eef1f6] font-semibold text-sm text-left transition">
                     Ver tu vida completa en 3D
                 </button>
-                <div class="grid grid-cols-2 gap-2">
-                    <button id="btn-share" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 transition">
+                <div class="grid grid-cols-2 gap-x-4 text-[13.5px] text-[#8fd8ff]">
+                    <button id="btn-share" class="min-h-[44px] text-left hover:text-white transition">
                         Copiar Logro
                     </button>
-                    <button id="btn-play-again" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
+                    <button id="btn-play-again" class="min-h-[44px] text-left hover:text-white transition">
                         Jugar de nuevo
                     </button>
+                    <button id="btn-end-menu" class="min-h-[44px] text-left hover:text-white transition">Volver a los niveles</button>
+                    <button id="btn-guide-end" class="min-h-[44px] text-left hover:text-white transition">
+                        Guía científica
+                    </button>
+                    <button data-open-lab class="min-h-[44px] text-left hover:text-white transition">Laboratorio de relojes</button>
+                    <button data-open-teachers class="min-h-[44px] text-left hover:text-white transition">Para docentes</button>
                 </div>
-                <button id="btn-end-menu" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white active:scale-95 transition">Volver a los niveles</button>
-                <button id="btn-guide-end" class="w-full py-2 px-3 rounded-xl text-[11px] font-semibold text-sky-300 hover:text-white transition">
-                    Guía científica: qué es real y qué es metáfora
-                </button>
-                <button data-open-lab class="w-full py-2.5 px-3 rounded-xl bg-purple-500/15 border border-purple-400/40 text-xs font-semibold text-purple-200 active:scale-95 transition">Laboratorio: prueba otras velocidades y distancias</button>
-                <button data-open-teachers class="block w-full text-center text-[11px] font-semibold text-amber-300 underline underline-offset-2">Para docentes: guía didáctica</button>
             </div>
         </div>
     </section>
 
     <!-- GUÍA CIENTÍFICA: separa hechos establecidos, interpretaciones y metáforas del juego -->
-    <section id="modal-guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/70 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col border border-sky-400/30">
-            <div class="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
-                <h2 id="guide-title" class="text-base sm:text-lg font-extrabold text-white">Guía científica</h2>
-                <button id="btn-close-guide" class="w-11 h-11 -mr-2 rounded-xl text-slate-300 hover:text-white text-xl active:scale-95 transition" aria-label="Cerrar guía">✕</button>
+    <section id="modal-guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/80">
+        <!-- Guía rediseñada: panel plano, leyenda de etiquetas en rejilla y entradas separadas por filetes en lugar de tarjetas -->
+        <div class="cover-panel w-full max-w-lg max-h-[94vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 px-5 sm:px-7 pt-5 pb-3">
+                <div class="min-w-0">
+                    <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">Qué es real y qué es metáfora</div>
+                    <h2 id="guide-title" class="mt-2 text-[clamp(20px,5.8vw,30px)] font-extrabold text-[#eef1f6] leading-none">Guía científica</h2>
+                </div>
+                <button id="btn-close-guide" class="w-11 h-11 -mr-2 shrink-0 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-slate-300 hover:text-white text-lg active:scale-95 transition" aria-label="Cerrar guía">✕</button>
             </div>
-            <div class="flex flex-wrap gap-1.5 px-5 pb-2">
-                <span class="guide-tag tag-fact">Hecho</span><span class="text-[10px] text-slate-400 mr-1">física comprobada</span>
-                <span class="guide-tag tag-interp">Interpretación</span><span class="text-[10px] text-slate-400 mr-1">debate abierto</span>
-                <span class="guide-tag tag-meta">Metáfora</span><span class="text-[10px] text-slate-400 mr-1">recurso visual</span>
-                <span class="guide-tag tag-hypo">Hipotético</span><span class="text-[10px] text-slate-400">nunca observado</span>
+            <div class="flex flex-wrap gap-x-4 gap-y-2 px-5 sm:px-7 pb-3 border-b border-[#1c2233]">
+                <div class="flex items-center gap-2 whitespace-nowrap"><span class="guide-tag tag-fact font-mono">Hecho</span><span class="text-[11px] text-slate-400">física comprobada</span></div>
+                <div class="flex items-center gap-2 whitespace-nowrap"><span class="guide-tag tag-interp font-mono">Interpretación</span><span class="text-[11px] text-slate-400">debate abierto</span></div>
+                <div class="flex items-center gap-2 whitespace-nowrap"><span class="guide-tag tag-meta font-mono">Metáfora</span><span class="text-[11px] text-slate-400">recurso visual</span></div>
+                <div class="flex items-center gap-2 whitespace-nowrap"><span class="guide-tag tag-hypo font-mono">Hipotético</span><span class="text-[11px] text-slate-400">nunca observado</span></div>
             </div>
-            <div id="guide-list" class="selectable overflow-y-auto px-5 pb-5 space-y-2.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
+            <div id="guide-list" class="selectable overflow-y-auto px-5 sm:px-7 pb-5 text-[13px] sm:text-[13.5px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
         </div>
     </section>
 
     <!-- GUÍA DIDÁCTICA PARA DOCENTES (integrada; dirección propia: #docentes) -->
     <style>
-        #teachers-body h3 { font-size: 14px; font-weight: 800; color: #fff; margin: 18px 0 6px; }
+        /* Misma dirección que el resto: tarjetas planas con filete #1c2233, enlaces en azul claro y marcadores en ámbar */
+        #teachers-body h3 { font-size: 16px; font-weight: 700; color: #eef1f6; margin: 22px 0 8px; }
         #teachers-body h3:first-child { margin-top: 4px; }
         #teachers-body p { margin: 6px 0; }
         #teachers-body ol { list-style: decimal; padding-left: 20px; margin: 6px 0; }
         #teachers-body ol li { margin: 4px 0; }
-        #teachers-body a { color: #7dd3fc; text-decoration: underline; text-underline-offset: 2px; }
+        #teachers-body a { color: #8fd8ff; text-decoration: underline; text-underline-offset: 2px; }
         #teachers-body b { color: #fff; }
-        #teachers-body .card { padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,.8); border: 1px solid rgb(30,41,59); margin: 6px 0; }
+        #teachers-body .card { padding: 12px 14px; border-radius: 14px; background: #0b0e17; border: 1px solid #1c2233; margin: 8px 0; }
         #teachers-body .kv { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: 4px 10px; }
         #teachers-body .kv dt { color: #94a3b8; }
+        /* Los enlaces largos de la ficha se parten en lugar de salirse de la tarjeta */
+        #teachers-body .kv dd { min-width: 0; overflow-wrap: anywhere; }
         #teachers-body details summary { cursor: pointer; font-weight: 700; color: #fff; list-style: none; }
         #teachers-body details summary::-webkit-details-marker { display: none; }
-        #teachers-body details summary::before { content: '▸ '; color: #fbbf24; }
+        #teachers-body details summary::before { content: '▸ '; color: #ffd166; }
         #teachers-body details[open] summary::before { content: '▾ '; }
         #teachers-body .muted { color: #94a3b8; font-size: 11px; }
     </style>
-    <section id="modal-teachers" role="dialog" aria-modal="true" aria-labelledby="teachers-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-950/75 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[94vh] flex flex-col border border-amber-400/30">
-            <div class="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
+    <section id="modal-teachers" role="dialog" aria-modal="true" aria-labelledby="teachers-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#05060c]/80">
+        <div class="cover-panel w-full max-w-2xl max-h-[96vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 px-5 sm:px-7 pt-5 pb-3 border-b border-[#1c2233]">
                 <div class="min-w-0">
-                    <h2 id="teachers-title" class="text-base sm:text-lg font-extrabold text-white">Guía didáctica para docentes</h2>
-                    <p class="text-[11px] text-amber-300">Secundaria 3.º y bachillerato • sesión de 50 min</p>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-slate-400">Secundaria 3.º y bachillerato • sesión de 50 min</p>
+                    <h2 id="teachers-title" class="mt-2 text-[clamp(20px,5.8vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Guía didáctica para docentes</h2>
                 </div>
-                <button id="btn-close-teachers" class="w-11 h-11 -mr-2 shrink-0 rounded-xl text-slate-300 hover:text-white text-xl active:scale-95 transition" aria-label="Cerrar guía didáctica">✕</button>
+                <button id="btn-close-teachers" class="w-11 h-11 -mr-2 shrink-0 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-slate-300 hover:text-white text-lg active:scale-95 transition" aria-label="Cerrar guía didáctica">✕</button>
             </div>
-            <div id="teachers-body" class="selectable overflow-y-auto px-5 pb-5 text-xs sm:text-[13px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
-            <div class="px-5 pb-4 pt-2 border-t border-slate-800 flex gap-2">
-                <button id="btn-teachers-play" class="flex-1 h-11 rounded-xl bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">Probar el juego</button>
-                <button id="btn-teachers-copy" class="h-11 px-4 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 active:scale-95 transition">Copiar enlace</button>
+            <div id="teachers-body" class="selectable overflow-y-auto px-5 sm:px-7 pt-2 pb-5 text-[13px] sm:text-[13.5px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
+            <div class="px-5 sm:px-7 py-3 border-t border-[#1c2233] flex gap-2">
+                <button id="btn-teachers-play" class="flex-1 min-h-[48px] rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-[15px] active:scale-[0.98] transition">Probar el juego</button>
+                <button id="btn-teachers-copy" class="min-h-[48px] px-4 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[13px] font-semibold text-[#eef1f6] active:scale-95 transition">Copiar enlace</button>
             </div>
         </div>
     </section>
@@ -632,80 +729,88 @@
     </section>
 
     <!-- NIVEL COMPLETADO -->
-    <section id="modal-level" role="dialog" aria-modal="true" aria-labelledby="level-title" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 bg-slate-950/70">
-        <div class="glass-panel rounded-3xl w-full max-w-md max-h-[94vh] overflow-y-auto p-5 text-center">
-            <div class="text-[11px] font-mono text-emerald-300">Nivel completado</div>
-            <h2 id="level-title" class="text-2xl font-extrabold text-white mt-1"></h2>
-            <ul id="level-learned" class="selectable mt-3 space-y-2 text-left text-[13px] text-slate-200"></ul>
-            <div id="quiz-level-box" class="mt-4 p-3 rounded-2xl bg-slate-900/90 border border-sky-400/30 text-left"></div>
-            <button id="btn-level-next" class="w-full h-12 mt-4 rounded-xl bg-white text-slate-950 font-extrabold text-sm active:scale-95 transition"></button>
-            <button id="btn-level-menu" class="w-full h-11 mt-2 rounded-xl border border-slate-700 text-slate-200 font-semibold text-xs active:scale-95 transition">Volver a los niveles</button>
+    <section id="modal-level" role="dialog" aria-modal="true" aria-labelledby="level-title" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/80">
+        <!-- Nivel completado rediseñado: panel plano alineado a la izquierda, lo aprendido como lista con filetes y un solo botón ámbar -->
+        <div class="cover-panel w-full max-w-md max-h-[96vh] overflow-y-auto px-5 py-5 sm:px-7 sm:py-7 text-left">
+            <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-emerald-300">Nivel completado</div>
+            <h2 id="level-title" class="mt-3 text-[clamp(24px,7.4vw,34px)] font-extrabold text-[#eef1f6] leading-none"></h2>
+            <ul id="level-learned" class="selectable mt-4 text-left text-[13.5px] leading-snug text-slate-200"></ul>
+            <div id="quiz-level-box" class="mt-4 p-4 rounded-2xl border border-[#1c2233] text-left"></div>
+            <button id="btn-level-next" class="w-full min-h-[54px] mt-4 px-5 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base text-left active:scale-[0.98] transition"></button>
+            <button id="btn-level-menu" class="min-h-[44px] mt-1 text-[13.5px] text-[#8fd8ff] hover:text-white transition">Volver a los niveles</button>
         </div>
     </section>
 
     <!-- PREGUNTAS ANTES Y DESPUÉS DE JUGAR: mide lo aprendido (sin guardar datos personales) -->
-    <section id="modal-quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/80">
-        <div class="glass-panel rounded-3xl w-full max-w-md max-h-[94vh] overflow-y-auto p-5">
+    <section id="modal-quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/85">
+        <!-- Cuestionario rediseñado: avance por segmentos (como el HUD), opciones planas de 48 px y botón ámbar -->
+        <div class="cover-panel w-full max-w-md max-h-[96vh] overflow-y-auto px-5 pt-3 pb-5 sm:px-7 sm:pb-7">
             <div class="flex items-center justify-between gap-3">
-                <span id="quiz-kicker" class="text-[11px] font-mono text-sky-300"></span>
-                <button id="btn-quiz-skip" class="h-11 px-3 -mr-2 text-xs font-semibold text-slate-400 hover:text-white">Saltar</button>
+                <span id="quiz-kicker" class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400"></span>
+                <button id="btn-quiz-skip" class="h-11 px-3 -mr-3 text-[13px] font-semibold text-slate-400 hover:text-white">Saltar</button>
             </div>
-            <h2 id="quiz-title" class="text-lg font-extrabold text-white mt-1"></h2>
-            <div id="quiz-opts"></div>
-            <p id="quiz-why" class="selectable hidden text-[12px] text-slate-300 mt-3 leading-relaxed"></p>
-            <button id="btn-quiz-next" class="hidden w-full h-11 mt-3 rounded-xl bg-white text-slate-950 font-extrabold text-sm active:scale-95 transition">Siguiente</button>
+            <div id="quiz-progress" class="flex gap-1" role="presentation"></div>
+            <h2 id="quiz-title" class="quiz-q text-[19px] sm:text-[21px] font-semibold text-[#eef1f6] leading-snug mt-4"></h2>
+            <div id="quiz-opts" class="mt-3"></div>
+            <p id="quiz-why" class="selectable hidden text-[13px] text-slate-300 mt-3 pt-3 border-t border-[#1c2233] leading-relaxed"></p>
+            <button id="btn-quiz-next" class="hidden w-full min-h-[52px] mt-3 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base active:scale-[0.98] transition">Siguiente</button>
         </div>
     </section>
 
     <!-- MODO LABORATORIO: el alumno elige velocidad y distancia, predice su tiempo propio y lo comprueba -->
-    <section id="modal-lab" role="dialog" aria-modal="true" aria-labelledby="lab-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-950/75 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl w-full max-w-md max-h-[96vh] flex flex-col border border-purple-400/40">
-            <div class="flex items-center justify-between gap-3 px-5 pt-3 pb-1">
+    <section id="modal-lab" role="dialog" aria-modal="true" aria-labelledby="lab-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#05060c]/80">
+        <!-- Laboratorio rediseñado: mismos dos colores que el resto (ámbar = tú, azul = luz y reloj lejano) y un solo botón ámbar -->
+        <div class="cover-panel w-full max-w-md max-h-[96vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 px-5 sm:px-7 pt-5 pb-2">
                 <div class="min-w-0">
-                    <h2 id="lab-title" class="text-base sm:text-lg font-extrabold text-white">Laboratorio de relojes</h2>
-                    <p class="text-[11px] text-purple-300">El reloj lejano marca 90 años. ¿Y el tuyo?</p>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-slate-400">El reloj lejano marca 90 años. ¿Y el tuyo?</p>
+                    <h2 id="lab-title" class="mt-2 text-[clamp(20px,5.8vw,28px)] font-extrabold text-[#eef1f6] leading-[1.05]">Laboratorio de relojes</h2>
                 </div>
-                <button id="btn-close-lab" class="w-11 h-11 -mr-2 shrink-0 rounded-xl text-slate-300 hover:text-white text-xl active:scale-95 transition" aria-label="Cerrar laboratorio">✕</button>
+                <button id="btn-close-lab" class="w-11 h-11 -mr-2 shrink-0 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-slate-300 hover:text-white text-lg active:scale-95 transition" aria-label="Cerrar laboratorio">✕</button>
             </div>
-            <div class="overflow-y-auto px-5 pb-4 text-xs text-slate-300" style="overscroll-behavior: contain;">
+            <div class="overflow-y-auto px-5 sm:px-7 pb-5 text-[13px] text-slate-300" style="overscroll-behavior: contain;">
                 <!-- Diagrama de espacio-tiempo: cono de luz a 45° y tu línea de universo -->
                 <svg viewBox="0 0 220 120" class="w-full h-28" aria-hidden="true">
-                    <polygon points="110,112 18,20 202,20" fill="rgba(56,189,248,.12)" stroke="#38bdf8" stroke-width="1.5"/>
-                    <line x1="110" y1="112" x2="110" y2="20" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
-                    <line id="lab-line" x1="110" y1="112" x2="110" y2="20" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-                    <circle id="lab-bh" cx="30" cy="100" r="9" fill="#020617" stroke="#f97316" stroke-width="2.5"/>
-                    <circle cx="110" cy="112" r="4.5" fill="#fff"/>
-                    <text x="22" y="14" fill="#7dd3fc" font-size="9">v = c</text><text x="180" y="14" fill="#7dd3fc" font-size="9">v = c</text>
-                    <text x="114" y="30" fill="#64748b" font-size="9">reposo</text>
+                    <polygon points="110,112 18,20 202,20" fill="rgba(92,200,255,.07)" stroke="#5cc8ff" stroke-width="1" stroke-dasharray="3 4"/>
+                    <line x1="110" y1="112" x2="110" y2="20" stroke="#5cc8ff" stroke-width="1.2"/>
+                    <line id="lab-line" x1="110" y1="112" x2="110" y2="20" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+                    <circle id="lab-bh" cx="30" cy="100" r="9" fill="#000000" stroke="#ff7a5c" stroke-width="2"/>
+                    <circle cx="110" cy="112" r="4" fill="#eef1f6"/>
+                    <g class="font-mono" font-size="8.5"><text x="22" y="14" fill="#8fd8ff">v = c</text><text x="176" y="14" fill="#8fd8ff">v = c</text>
+                    <text x="114" y="30" fill="#94a3b8">reposo</text></g>
                 </svg>
 
-                <label for="lab-v" class="flex items-center justify-between font-semibold text-sky-300 mt-1"><span>Velocidad</span><span id="lab-v-out" class="font-mono text-white">0.00 c</span></label>
-                <input id="lab-v" type="range" min="0" max="999" value="0" class="w-full mt-2 mb-3">
+                <label for="lab-v" class="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400 mt-2"><span>Velocidad</span><span id="lab-v-out" class="text-[15px] font-semibold normal-case tracking-normal text-[#ffd166]">0.00 c</span></label>
+                <input id="lab-v" type="range" min="0" max="999" value="0" class="w-full mt-3 mb-4">
 
-                <label for="lab-r" class="flex items-center justify-between font-semibold text-orange-300"><span>Distancia al agujero negro</span><span id="lab-r-out" class="font-mono text-white">100 r_s</span></label>
-                <input id="lab-r" type="range" min="0" max="100" value="100" class="w-full mt-2 mb-2">
-                <p class="text-[10px] text-slate-400">r_s es el radio del horizonte de eventos. Supón que mantienes esa velocidad y esa distancia los 90 años.</p>
+                <label for="lab-r" class="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400"><span>Distancia al agujero negro</span><span id="lab-r-out" class="text-[15px] font-semibold normal-case tracking-normal text-[#ff9d85]">100 r_s</span></label>
+                <input id="lab-r" type="range" min="0" max="100" value="100" class="w-full mt-3 mb-3">
+                <p class="text-[11.5px] text-slate-400 leading-snug">r_s es el radio del horizonte de eventos. Supón que mantienes esa velocidad y esa distancia los 90 años.</p>
 
-                <div class="flex flex-wrap gap-1.5 mt-2">
-                    <button data-lab-preset="0,100" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-200">Reposo, lejos</button>
-                    <button data-lab-preset="866,100" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-200">Nave a 0.866c</button>
-                    <button data-lab-preset="995,100" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-200">Muón cósmico</button>
-                    <button data-lab-preset="0,6" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-200">Junto al horizonte</button>
+                <div class="flex flex-wrap gap-2 mt-3">
+                    <button data-lab-preset="0,100" class="min-h-[40px] px-3 rounded-full border border-[#1c2233] bg-[#0b0e17] hover:border-[#8fd8ff] text-[12px] text-[#eef1f6] transition">Reposo, lejos</button>
+                    <button data-lab-preset="866,100" class="min-h-[40px] px-3 rounded-full border border-[#1c2233] bg-[#0b0e17] hover:border-[#8fd8ff] text-[12px] text-[#eef1f6] transition">Nave a 0.866c</button>
+                    <button data-lab-preset="995,100" class="min-h-[40px] px-3 rounded-full border border-[#1c2233] bg-[#0b0e17] hover:border-[#8fd8ff] text-[12px] text-[#eef1f6] transition">Muón cósmico</button>
+                    <button data-lab-preset="0,6" class="min-h-[40px] px-3 rounded-full border border-[#1c2233] bg-[#0b0e17] hover:border-[#8fd8ff] text-[12px] text-[#eef1f6] transition">Junto al horizonte</button>
                 </div>
 
-                <div class="mt-3 p-3 rounded-2xl bg-slate-900/85 border border-purple-400/30">
-                    <label for="lab-guess" class="flex items-center justify-between font-semibold text-purple-200"><span>Tu predicción: envejeceré…</span><span id="lab-guess-out" class="font-mono text-white">45 años</span></label>
-                    <input id="lab-guess" type="range" min="0" max="90" value="45" class="w-full mt-2">
-                    <button id="btn-lab-check" class="w-full h-11 mt-3 rounded-xl bg-gradient-to-r from-purple-400 to-amber-300 text-slate-950 font-extrabold text-sm active:scale-95 transition">Comprobar</button>
+                <div class="mt-4 pt-4 border-t border-[#1c2233]">
+                    <label for="lab-guess" class="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400"><span>Tu predicción: envejeceré…</span><span id="lab-guess-out" class="text-[15px] font-semibold normal-case tracking-normal text-[#eef1f6]">45 años</span></label>
+                    <input id="lab-guess" type="range" min="0" max="90" value="45" class="w-full mt-3">
+                    <button id="btn-lab-check" class="w-full min-h-[52px] mt-4 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base active:scale-[0.98] transition">Comprobar</button>
                 </div>
 
-                <div id="lab-result" class="hidden mt-3 p-3 rounded-2xl bg-slate-900/85 border border-amber-400/40" role="status" aria-live="polite">
-                    <div class="flex items-center gap-2 text-[11px]"><span class="w-14 shrink-0">Lejano</span><div class="flex-1 h-2.5 rounded-full bg-sky-400/80"></div><span class="w-14 text-right font-mono text-sky-300">90.0 a</span></div>
-                    <div class="flex items-center gap-2 text-[11px] mt-1"><span class="w-14 shrink-0">Tú</span><div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden"><div id="lab-bar" class="h-full rounded-full bg-gradient-to-r from-purple-400 to-amber-300" style="width:0%"></div></div><span id="lab-tau" class="w-14 text-right font-mono text-amber-300"></span></div>
-                    <p id="lab-verdict" class="selectable text-[12px] text-white font-semibold mt-2"></p>
-                    <p id="lab-math" class="selectable text-[11px] font-mono text-slate-300 mt-1 break-words"></p>
+                <div id="lab-result" class="hidden mt-4 p-4 rounded-2xl bg-[#0b0e17] border border-[#1c2233]" role="status" aria-live="polite">
+                    <div class="font-mono text-[12px]">
+                        <div class="flex justify-between"><span class="text-slate-400">Tú</span><span id="lab-tau" class="font-semibold text-[#ffd166]"></span></div>
+                        <div class="h-2.5 rounded-full bg-[#1c2233] overflow-hidden mt-1.5"><div id="lab-bar" class="h-full rounded-full bg-[#ffd166]" style="width:0%"></div></div>
+                        <div class="flex justify-between mt-3"><span class="text-slate-400">Lejano</span><span class="font-semibold text-[#8fd8ff]">90.0 a</span></div>
+                        <div class="h-2.5 rounded-full bg-[#5cc8ff] mt-1.5"></div>
+                    </div>
+                    <p id="lab-verdict" class="selectable text-[13.5px] text-[#eef1f6] font-semibold mt-3 leading-snug"></p>
+                    <p id="lab-math" class="selectable text-[11.5px] font-mono text-slate-300 mt-1.5 break-words"></p>
                 </div>
-                <p class="selectable text-[10px] text-slate-400 mt-3">Fórmula: dτ/dt = √(1 − v²/c²) · √(1 − r_s/r), con v medida por un observador en reposo a esa distancia. Modelo simplificado de un agujero negro sin rotación.</p>
+                <p class="selectable text-[11.5px] text-slate-400 mt-4 leading-snug">Fórmula: dτ/dt = √(1 − v²/c²) · √(1 − r_s/r), con v medida por un observador en reposo a esa distancia. Modelo simplificado de un agujero negro sin rotación.</p>
             </div>
         </div>
     </section>
@@ -1286,7 +1391,11 @@
             const txt = document.getElementById('toast-text');
             if (!box || !txt) return;
             txt.textContent = msg;
-            txt.className = `px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-bold border border-sky-400/40 whitespace-nowrap ${colorClass}`;
+            // Panel plano del HUD; el texto puede partirse en dos líneas en lugar de salirse de la pantalla
+            txt.className = `hud-panel px-4 py-2.5 rounded-[14px] text-[13px] sm:text-sm font-semibold leading-snug text-center ${colorClass}`;
+            // Se coloca justo debajo del HUD superior (que crece con el Modo Taquión) para no taparlo
+            const hud = document.getElementById('hud-top');
+            box.style.top = (hud && !hud.classList.contains('hidden')) ? `${Math.round(hud.getBoundingClientRect().bottom) + 8}px` : '';
             box.style.opacity = '1';
             box.style.transform = 'translate(-50%, 0px)';
             if (toastTimer) clearTimeout(toastTimer);
@@ -2189,7 +2298,8 @@
             const teleTau = document.getElementById('tele-tau');
             const teleDilation = document.getElementById('tele-dilation');
             const teleEntropy = document.getElementById('tele-entropy');
-            if (teleW) teleW.textContent = `${(clamped * WORLD.AGE_MAX).toFixed(1)} a.l.`;
+            // ct en años luz equivale numéricamente a t en años: se muestra como el reloj lejano
+            if (teleW) teleW.textContent = `${(clamped * WORLD.AGE_MAX).toFixed(1)} a`;
             if (teleV) teleV.textContent = reverseFlashUnlocked ? '> 1 ?' : currentVoverC.toFixed(2);
             if (teleTau) teleTau.textContent = `${properTau.toFixed(1)} a`;
             if (teleDilation) {
@@ -2477,7 +2587,12 @@
             const stage = STAGES[currentStageIdx];
             const pct = Math.round((stageProgress / stage.targetCount) * 100);
             document.getElementById('hud-progress-text').textContent = `${stageProgress} / ${stage.targetCount}`;
-            document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+            // Avance por segmentos: uno por evento de la etapa (barra continua si fueran demasiados)
+            const bar = document.getElementById('hud-progress-bar');
+            const n = stage.targetCount;
+            bar.innerHTML = n <= 12
+                ? Array.from({ length: n }, (_, i) => `<span class="hud-seg${i < stageProgress ? ' is-on' : ''}"></span>`).join('')
+                : `<span class="hud-seg"><span class="hud-seg is-on" style="display:block;width:${pct}%"></span></span>`;
         }
 
         function advanceStageProgress(feedbackMsg, colorClass = 'text-sky-300') {
@@ -2539,6 +2654,8 @@
             const diff = WORLD.AGE_MAX - tau;
             const branchName = chosenBranch === 'relativistic' ? 'veloz' : (chosenBranch === 'coherent' ? 'tranquila' : 'base');
             document.getElementById('stat-time').textContent = `${tau.toFixed(1)} a`;
+            // Titular de la pantalla de resultado: el tiempo propio acumulado
+            document.getElementById('end-tau-head').textContent = tau.toFixed(1);
             document.getElementById('stat-tau-row').textContent = `${tau.toFixed(1)} a`;
             document.getElementById('bar-tau').style.width = `${Math.min(100, (tau / WORLD.AGE_MAX) * 100).toFixed(1)}%`;
             document.getElementById('stat-duration').textContent = `${elapsed} s`;
@@ -2643,6 +2760,21 @@
             ctx.font = `${weight} ${size}px "IBM Plex Sans", system-ui, sans-serif`;
             ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
             ctx.fillText(t, x, y);
+        }
+
+        /** Rótulos secundarios en mono, como en el resto de la interfaz */
+        function mMono(ctx, t, x, y, size, color, align = 'center', weight = 400) {
+            ctx.font = `${weight} ${size}px "IBM Plex Mono", ui-monospace, monospace`;
+            ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
+            ctx.fillText(t, x, y);
+        }
+        /** Traza un rectángulo de esquinas redondeadas (con alternativa para navegadores sin roundRect) */
+        function mRound(ctx, x, y, w, h, r) {
+            r = Math.max(0, Math.min(r, w / 2, h / 2));
+            ctx.beginPath();
+            if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+            ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
         }
 
         const MINIS = {
@@ -2846,8 +2978,8 @@
                             mDot(ctx, sp.x, sp.y, 7, '#ffffff');
                             if (mode === 'aim' && !aim) mText(ctx, 'tu nave: arrastra desde aquí', start.x, start.y + 24, 12, '#8fd8ff');
                             // Relojes
-                            mText(ctx, `Reloj lejano  ${far.toFixed(1)} años`, 12, api.H - 34, 13, '#8fd8ff', 'left');
-                            mText(ctx, `Tu reloj      ${mine.toFixed(1)} años`, 12, api.H - 14, 13, '#ffd166', 'left');
+                            mMono(ctx, `Reloj lejano  ${far.toFixed(1)} años`, 16, api.H - 34, 12.5, '#8fd8ff', 'left', 600);
+                            mMono(ctx, `Tu reloj      ${mine.toFixed(1)} años`, 16, api.H - 14, 12.5, '#ffd166', 'left', 600);
                         }
                     };
                 }
@@ -2928,9 +3060,9 @@
                         },
                         draw(ctx) {
                             const amp = Math.min(46, api.H * 0.11), target = targets[Math.min(ti, targets.length - 1)];
-                            mText(ctx, 'Objetivo', api.W * 0.08, api.H * 0.14, 12, '#94a3b8', 'left');
+                            mMono(ctx, 'OBJETIVO', api.W * 0.08, api.H * 0.14, 11, '#94a3b8', 'left');
                             wave(ctx, api.H * 0.3, target, amp, 1, '#94a3b8', [7, 6]); wave(ctx, api.H * 0.3, target, amp, -1, '#94a3b8', [7, 6]);
-                            mText(ctx, `Tu cuerda · ${n} ${n === 1 ? 'onda' : 'ondas'}`, api.W * 0.08, api.H * 0.52, 12, '#ffd166', 'left');
+                            mMono(ctx, `TU CUERDA · ${n} ${n === 1 ? 'ONDA' : 'ONDAS'}`, api.W * 0.08, api.H * 0.52, 11, '#ffd166', 'left');
                             wave(ctx, api.H * 0.68, n, amp, Math.cos(t * 7), n === target || flash ? '#34d399' : '#ffd166');
                         }
                     };
@@ -3095,18 +3227,20 @@
                     up() { if (drag && revealed && !moved) api.msg(`${drag.c.ev.when}. ${drag.c.ev.msg}`); drag = null; },
                     update(dt) { shake = Math.max(0, shake - dt); cards.forEach((c, i) => { if (!drag || drag.c !== c) c.y += (slotY(i) - c.y) * Math.min(1, dt * 14); }); },
                     draw(ctx) {
-                        mText(ctx, '↑ más antiguo', api.W / 2, 18, 12, '#94a3b8');
-                        mText(ctx, '↓ más reciente', api.W / 2, slotY(cards.length) + 8, 12, '#94a3b8');
+                        mMono(ctx, '↑ MÁS ANTIGUO', api.W / 2, 18, 11, '#94a3b8');
+                        mMono(ctx, '↓ MÁS RECIENTE', api.W / 2, slotY(cards.length) + 8, 11, '#94a3b8');
                         cards.slice().sort((a, b) => (drag && drag.c === a) - (drag && drag.c === b)).forEach(c => {
                             const hot = drag && drag.c === c;
                             const dx = c.bad && shake > 0 ? Math.sin(shake * 60) * 5 : 0;
                             ctx.save(); ctx.translate(dx, 0);
-                            ctx.fillStyle = c.bad ? '#2a1414' : hot ? '#1c2233' : '#0f131d'; ctx.strokeStyle = revealed ? '#34d399' : c.bad ? '#ff5a3c' : hot ? '#eef1f6' : 'rgba(238,241,246,.25)'; ctx.lineWidth = hot || c.bad ? 2 : 1.2;
-                            ctx.beginPath(); ctx.rect(X, c.y, CW, CH); ctx.fill(); ctx.stroke();
-                            ctx.fillStyle = '#' + c.ev.color.toString(16).padStart(6, '0'); ctx.fillRect(X, c.y, 5, CH);
-                            mText(ctx, c.ev.label, X + 18, c.y + CH / 2 - (revealed ? 9 : 0), 16, '#eef1f6', 'left', 700);
-                            if (revealed) mText(ctx, c.ev.when, X + 18, c.y + CH / 2 + 12, 12, '#6ee7b7', 'left');
-                            else mText(ctx, '⋮⋮', X + CW - 18, c.y + CH / 2, 16, '#64748b');
+                            // Tarjeta plana de esquinas redondeadas; la que se arrastra se resalta en ámbar
+                            ctx.fillStyle = c.bad ? '#2a1414' : hot ? '#131826' : '#0b0e17'; ctx.strokeStyle = revealed ? '#34d399' : c.bad ? '#ff5a3c' : hot ? '#ffd166' : '#1c2233'; ctx.lineWidth = hot || c.bad ? 2 : 1.2;
+                            mRound(ctx, X, c.y, CW, CH, 14); ctx.fill(); ctx.stroke();
+                            // El color del evento va en un punto, no en una franja lateral
+                            ctx.fillStyle = '#' + c.ev.color.toString(16).padStart(6, '0'); ctx.beginPath(); ctx.arc(X + 20, c.y + CH / 2, 5, 0, 7); ctx.fill();
+                            mText(ctx, c.ev.label, X + 38, c.y + CH / 2 - (revealed ? 9 : 0), 16, '#eef1f6', 'left', 700);
+                            if (revealed) mMono(ctx, c.ev.when, X + 38, c.y + CH / 2 + 12, 11.5, '#6ee7b7', 'left');
+                            else mText(ctx, '⋮⋮', X + CW - 20, c.y + CH / 2, 16, '#94a3b8');
                             ctx.restore();
                         });
                     }
@@ -3144,9 +3278,9 @@
                     },
                     draw(ctx) {
                         // Tiempo
-                        ctx.fillStyle = 'rgba(238,241,246,.12)'; ctx.fillRect(16, 14, api.W - 32, 6);
-                        ctx.fillStyle = '#34d399'; ctx.fillRect(16, 14, (api.W - 32) * Math.min(1, time / T), 6);
-                        mText(ctx, `${Math.max(0, T - time).toFixed(0)} s`, api.W - 16, 34, 12, '#94a3b8', 'right');
+                        ctx.fillStyle = '#1c2233'; mRound(ctx, 16, 14, api.W - 32, 4, 2); ctx.fill();
+                        ctx.fillStyle = '#eef1f6'; mRound(ctx, 16, 14, (api.W - 32) * Math.min(1, time / T), 4, 2); ctx.fill();
+                        mMono(ctx, `${Math.max(0, T - time).toFixed(0)} s`, api.W - 16, 32, 11.5, '#94a3b8', 'right');
                         // Tu cuerpo: una retícula ordenada que se desacomoda cuando baja el orden
                         const cx = api.W / 2, cy = api.H * 0.3, sp = Math.min(26, api.W / 12), mess = (100 - order) / 100;
                         dots.forEach(d => {
@@ -3158,9 +3292,11 @@
                         const bw = Math.min(70, (api.W - 80) / 3), bh = api.H * 0.3, by = api.H * 0.93 - 20;
                         bars.forEach(([name, v, col], i) => {
                             const x = api.W / 2 + (i - 1) * (bw + 20) - bw / 2;
-                            ctx.fillStyle = 'rgba(238,241,246,.08)'; ctx.fillRect(x, by - bh, bw, bh);
-                            ctx.fillStyle = col; ctx.fillRect(x, by - bh * v / 100, bw, bh * v / 100);
-                            if (name === 'Calor') { ctx.strokeStyle = '#eef1f6'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x - 4, by - bh * 0.7); ctx.lineTo(x + bw + 4, by - bh * 0.7); ctx.stroke(); ctx.setLineDash([]); mText(ctx, 'peligro', x + bw / 2, by - bh * 0.7 - 9, 10, '#eef1f6'); }
+                            ctx.fillStyle = '#131826'; mRound(ctx, x, by - bh, bw, bh, 8); ctx.fill();
+                            // El relleno se recorta a la pista para conservar las esquinas redondeadas
+                            ctx.save(); mRound(ctx, x, by - bh, bw, bh, 8); ctx.clip();
+                            ctx.fillStyle = col; ctx.fillRect(x, by - bh * v / 100, bw, bh * v / 100); ctx.restore();
+                            if (name === 'Calor') { ctx.strokeStyle = '#eef1f6'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x - 4, by - bh * 0.7); ctx.lineTo(x + bw + 4, by - bh * 0.7); ctx.stroke(); ctx.setLineDash([]); mMono(ctx, 'PELIGRO', x + bw / 2, by - bh * 0.7 - 9, 9.5, '#eef1f6'); }
                             mText(ctx, name, x + bw / 2, by + 14, 13, '#eef1f6');
                         });
                     }
@@ -3198,10 +3334,10 @@
                     draw(ctx) {
                         deck.forEach(c => {
                             const up = c.open || c.done;
-                            ctx.fillStyle = c.done ? 'rgba(52,211,153,.16)' : up ? '#1c2233' : '#0f131d';
-                            ctx.strokeStyle = c.done ? '#34d399' : up ? '#ffd166' : 'rgba(238,241,246,.25)'; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.rect(c.x, c.y, CW, CH); ctx.fill(); ctx.stroke();
-                            if (!up) { mText(ctx, '?', c.x + CW / 2, c.y + CH / 2, 26, '#475569', 'center', 800); return; }
+                            ctx.fillStyle = c.done ? 'rgba(52,211,153,.16)' : up ? '#131826' : '#0b0e17';
+                            ctx.strokeStyle = c.done ? '#34d399' : up ? '#ffd166' : '#1c2233'; ctx.lineWidth = 1.5;
+                            mRound(ctx, c.x, c.y, CW, CH, 12); ctx.fill(); ctx.stroke();
+                            if (!up) { mMono(ctx, '?', c.x + CW / 2, c.y + CH / 2, 22, '#94a3b8', 'center', 600); return; }
                             const parts = c.w.split(' ');
                             if (parts.length === 1) mText(ctx, c.w, c.x + CW / 2, c.y + CH / 2, 14, '#eef1f6', 'center', 700);
                             else { mText(ctx, parts[0], c.x + CW / 2, c.y + CH / 2 - 9, 14, '#eef1f6', 'center', 700); mText(ctx, parts.slice(1).join(' '), c.x + CW / 2, c.y + CH / 2 + 9, 14, '#eef1f6', 'center', 700); }
@@ -3232,10 +3368,11 @@
             const nextUp = [1, 2, 3, 4].find(n => !levelsDone[n]) || 0;
             box.innerHTML = [1, 2, 3, 4].map(n => {
                 const L = LEVELS[n], done = !!levelsDone[n], hot = n === nextUp;
-                return `<button data-level="${n}" class="w-full flex items-center gap-3 p-3 rounded-2xl text-left active:scale-95 transition ${hot ? 'bg-white text-slate-950' : 'bg-slate-900/80 border border-slate-700 text-white'}">
-                    <span class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-mono font-semibold text-base ${done ? 'bg-emerald-400 text-slate-950' : (hot ? 'bg-slate-950 text-white' : 'bg-slate-800 text-slate-300')}">${done ? '✓' : n}</span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold">${L.title}</span><span class="block text-[11px] ${hot ? 'text-slate-700' : 'text-slate-400'}">${L.desc}</span></span>
-                    <span class="shrink-0 text-[10px] font-mono ${hot ? 'text-slate-700' : 'text-slate-400'}">${L.min} min</span>
+                // Fila plana con filete inferior: número en mono (✓ si está completado) y el siguiente nivel resaltado en ámbar
+                return `<button data-level="${n}" class="cover-row w-full flex items-center gap-3.5 py-2.5 text-left transition">
+                    <span class="shrink-0 w-6 font-mono text-xs ${done ? 'text-emerald-300' : (hot ? 'text-[#ffd166]' : 'text-slate-400')}">${done ? '✓<span class="sr-only"> completado</span>' : '0' + n}</span>
+                    <span class="min-w-0 flex-1"><span class="cover-row-title flex items-center gap-2 flex-wrap text-[17px] font-bold leading-tight text-[#eef1f6]">${L.title}${n === 4 ? '<span class="guide-tag tag-hypo font-mono">Hipótesis</span>' : ''}</span><span class="block text-[12.5px] leading-snug text-slate-400 mt-0.5">${L.desc}</span></span>
+                    <span class="shrink-0 font-mono text-[11px] ${hot ? 'text-[#ffd166]' : 'text-slate-400'}">${L.min} min</span>
                 </button>`;
             }).join('');
             box.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(Number(b.dataset.level))));
@@ -3259,7 +3396,7 @@
             document.getElementById('hud-top').classList.add('hidden');
             document.getElementById('hud-bottom').classList.add('hidden');
             document.getElementById('level-title').textContent = LEVELS[n].title;
-            document.getElementById('level-learned').innerHTML = LEVELS[n].learned.map(t => `<li class="flex gap-2"><span class="text-emerald-300">✓</span><span>${t}</span></li>`).join('');
+            document.getElementById('level-learned').innerHTML = LEVELS[n].learned.map(t => `<li class="flex gap-3 py-2.5 border-b border-[#1c2233]"><span class="font-mono text-emerald-300" aria-hidden="true">✓</span><span>${t}</span></li>`).join('');
             const next = document.getElementById('btn-level-next');
             const hasNext = !!LEVELS[n + 1];
             next.textContent = hasNext ? `Siguiente: nivel ${n + 1} · ${LEVELS[n + 1].title}` : 'Volver a los niveles';
@@ -4044,6 +4181,8 @@
                 const item = items[i];
                 $('quiz-kicker').textContent = `${mode === 'pre' ? 'Antes de jugar' : 'Después de jugar'} · ${i + 1} de ${items.length}`;
                 $('quiz-title').textContent = item.q;
+                // Un segmento por pregunta: encendidos hasta la actual
+                $('quiz-progress').innerHTML = items.map((_, j) => `<span class="hud-seg${j <= i ? ' is-on' : ''}"></span>`).join('');
                 $('quiz-why').classList.add('hidden');
                 $('btn-quiz-next').classList.add('hidden');
                 const box = $('quiz-opts');
@@ -4085,18 +4224,18 @@
                 const box = document.getElementById(id);
                 if (!box) return;
                 if (!('post' in sc)) {
-                    box.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1.5">¿Qué aprendiste?</div>
-                        <button class="js-quiz-post w-full h-11 rounded-xl bg-white text-slate-950 font-extrabold text-xs sm:text-sm active:scale-95 transition">Responder ${n} preguntas</button>`;
+                    box.innerHTML = `<div class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400 mb-2">¿Qué aprendiste?</div>
+                        <button class="js-quiz-post w-full min-h-[48px] rounded-[14px] border border-[#ffd166] hover:bg-[#ffd166] hover:text-[#05060c] text-[#ffd166] font-semibold text-sm active:scale-[0.98] transition">Responder ${n} preguntas</button>`;
                     box.querySelector('.js-quiz-post').addEventListener('click', () => openQuiz('post', null, lvl));
                 } else {
                     const hasPre = 'pre' in sc;
                     const gain = !hasPre ? '' : (sc.post > sc.pre ? ` Mejoraste ${sc.post - sc.pre}.` : (sc.post === sc.pre ? ' Mismo resultado que al inicio.' : ''));
-                    box.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1.5">Lo que aprendiste</div>
+                    box.innerHTML = `<div class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400 mb-2">Lo que aprendiste</div>
                         <div class="flex items-end gap-4 font-mono">
-                            ${hasPre ? `<div><div class="text-2xl font-semibold text-slate-400">${sc.pre}/${n}</div><div class="text-[10px] text-slate-400">antes</div></div><div class="text-xl text-slate-500 pb-3">→</div>` : ''}
-                            <div><div class="text-2xl font-semibold text-white">${sc.post}/${n}</div><div class="text-[10px] text-slate-400">después</div></div>
+                            ${hasPre ? `<div><div class="text-[10px] text-slate-400">antes</div><div class="text-2xl font-semibold text-slate-400">${sc.pre}/${n}</div></div><div class="text-xl text-slate-400 pb-0.5" aria-hidden="true">→</div>` : ''}
+                            <div><div class="text-[10px] text-slate-400">después</div><div class="text-2xl font-semibold text-[#ffd166]">${sc.post}/${n}</div></div>
                         </div>
-                        <p class="text-[11px] text-slate-300 mt-1">Aciertos en las mismas ${n} preguntas.${gain}</p>`;
+                        <p class="text-[12px] text-slate-300 mt-2">Aciertos en las mismas ${n} preguntas.${gain}</p>`;
                 }
             });
         }
@@ -4181,10 +4320,10 @@
             const tagClass = { fact: 'tag-fact', interp: 'tag-interp', meta: 'tag-meta', hypo: 'tag-hypo' };
             const tagLabel = { fact: 'Hecho', interp: 'Interpretación', meta: 'Metáfora', hypo: 'Hipotético' };
             document.getElementById('guide-list').innerHTML = GUIDE.map(g => `
-                <article class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-                    <div class="flex items-center gap-2 mb-1">
-                        <h3 class="text-[13px] font-bold text-white">${g.title}</h3>
-                        <span class="guide-tag ${tagClass[g.tag]}">${tagLabel[g.tag]}</span>
+                <article class="py-3.5 border-b border-[#1c2233]">
+                    <div class="flex items-center flex-wrap gap-x-2.5 gap-y-1 mb-1.5">
+                        <h3 class="text-[15px] font-bold text-[#eef1f6] leading-tight">${g.title}</h3>
+                        <span class="guide-tag ${tagClass[g.tag]} font-mono">${tagLabel[g.tag]}</span>
                     </div>
                     <p>${g.body}</p>
                 </article>`).join('');

@@ -423,7 +423,7 @@
                 </span>
             </div>
             <p id="challenge-instruction" class="text-[12px] sm:text-sm text-slate-100 font-medium leading-snug">
-                Toca las 5 esferas azules que giran a tu alrededor. Cada una es algo nuevo que aprendes.
+                Minijuego: conecta neuronas para que la señal llegue de A a B.
             </p>
             <button id="btn-sci-toggle" aria-expanded="false" aria-controls="science-fact" class="sm:hidden mt-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-sky-400/30 text-[11px] font-semibold text-sky-300 active:scale-95 transition">
                 Ver dato científico ▾
@@ -863,13 +863,15 @@
                 short: "La Tierra y la vida",
                 badge: "Historia de la Tierra",
                 formula: "4 600 millones de años → hoy",
-                instruction: "Sigue la línea del tiempo: toca el punto que pulsa, del nacimiento del Sol hasta nuestra especie.",
+                instruction: "Minijuego: ordena las tarjetas de la historia de la Tierra, de lo más antiguo a lo más reciente.",
                 scienceFact: "Geología y biología: las fechas se obtienen midiendo átomos radiactivos en rocas y meteoritos, y con fósiles. La vida fue microscópica durante casi 3 000 millones de años.",
                 startW: 0.0,
                 endW: 0.0,
-                targetCount: TL_EARTH.length,
+                targetCount: 1,
                 events: TL_EARTH,
-                mode: "timeline",
+                mode: "mini",
+                mini: "order",
+                doneMsg: "De una nube de polvo a nuestra especie",
                 useActionBtn: false
             },
             {
@@ -878,13 +880,15 @@
                 short: "Infancia",
                 badge: "Tu cerebro se conecta",
                 formula: "Δw ∝ x·y (Hebb)",
-                instruction: "Toca las 5 esferas azules que giran a tu alrededor. Cada una es algo nuevo que aprendes.",
+                instruction: "Minijuego: conecta neuronas para que la señal llegue de A a B.",
                 scienceFact: "Tu cerebro: de bebé formas más de un millón de conexiones nuevas cada segundo. Las que usas se hacen fuertes; las que no usas se borran.",
                 // Rangos W alineados con las edades del nombre de etapa (W = edad / 90)
                 startW: 0.0,
                 endW: 12.5 / 90,
-                targetCount: 5,
-                mode: "orbs",
+                targetCount: 1,
+                mode: "mini",
+                mini: "neurons",
+                doneMsg: "Tu cerebro quedó conectado",
                 useActionBtn: false
             },
             {
@@ -924,12 +928,14 @@
                 bifurcation: true,
                 badge: "La vida pone orden",
                 formula: "dS = dᵢS + dₑS,  dᵢS ≥ 0",
-                instruction: "Toca los 6 fragmentos rojos antes de que te alcancen. Son el desorden que tu cuerpo combate todos los días.",
+                instruction: "Minijuego: come, repara y suelta calor para mantener tu cuerpo en orden.",
                 scienceFact: "Todo tiende al desorden (los físicos lo llaman entropía). Tu cuerpo se mantiene ordenado porque gasta energía y saca el desorden hacia afuera, como calor y desechos.",
                 startW: 28.5 / 90,
                 endW: 50.5 / 90,
-                targetCount: 6,
-                mode: "transmute_shards",
+                targetCount: 1,
+                mode: "mini",
+                mini: "balance",
+                doneMsg: "Mantuviste el orden gastando energía",
                 useActionBtn: false
             },
             {
@@ -938,12 +944,14 @@
                 short: "Madurez",
                 badge: "Tu pasado sigue ahí",
                 formula: "Δt′ = γ(Δt − vΔx/c²)",
-                instruction: "Toca las 5 esferas doradas sobre el camino que ya recorriste. Son tus recuerdos.",
+                instruction: "Minijuego: memorama de tus recuerdos. Encuentra las 6 parejas.",
                 scienceFact: "Dos personas que se mueven distinto no coinciden en qué está pasando «ahora». Por eso algunos piensan que el pasado y el futuro existen igual que el presente. Es una idea en debate, no un hecho.",
                 startW: 50.5 / 90,
                 endW: 78.5 / 90,
-                targetCount: 5,
-                mode: "memory_nodes",
+                targetCount: 1,
+                mode: "mini",
+                mini: "memory",
+                doneMsg: "Tus recuerdos, iluminados",
                 useActionBtn: false
             },
             {
@@ -2216,6 +2224,7 @@
             }
             interactiveTargets = [];
             closeMini();
+            pendingMini = null;
             bbFx = null;
             pulseRingMesh = null;
             targetRingMesh = null;
@@ -2263,7 +2272,9 @@
 
             if (stage.mode === 'mini') {
                 // Minijuego 2D a pantalla completa; al completarlo avanza la etapa
-                openMini(stage.mini, () => advanceStageProgress(stage.doneMsg || '¡Logrado!', 'text-emerald-300'));
+                const launch = () => openMini(stage.mini, () => advanceStageProgress(stage.doneMsg || '¡Logrado!', 'text-emerald-300'));
+                if (stage.bifurcation && chosenBranch === 'balanced') pendingMini = launch;
+                else setTimeout(() => { if (gameState === 'PLAYING' && currentStageIdx === stageIdx && !miniState) launch(); }, 1400);
             } else if (stage.mode === 'timeline') {
                 // Hitos en una espiral ascendente (el tiempo avanza hacia arriba, como en todo el juego)
                 const pts = [];
@@ -2502,7 +2513,7 @@
                     } else {
                         finishGame();
                     }
-                }, stage.mode === 'timeline' ? 3200 : 480);
+                }, stage.mode === 'timeline' ? 3200 : (stage.mode === 'mini' ? 1500 : 480));
             }
         }
 
@@ -2549,6 +2560,7 @@
          * Cada minijuego recibe una "api" para mostrar objetivo, mensajes y botones, y avisa con api.win() al completarse.
          */
         let miniState = null;
+        let pendingMini = null;   // Minijuego en espera (p. ej. hasta elegir camino a los 29 años)
         function closeMini() {
             if (!miniState) return;
             cancelAnimationFrame(miniState.raf);
@@ -2968,6 +2980,229 @@
             }
         };
 
+        /* ---------- 6. NEURONAS: aprender es conectar (regla de Hebb y poda) ---------- */
+        MINIS.neurons = {
+            kicker: 'Minijuego · tu cerebro aprende',
+            title: 'Conecta neuronas',
+            create(api) {
+                const COLS = 3, ROWS = 4, TOP = 30;
+                const nodes = [];
+                for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+                    nodes.push({ c, r, x: api.W * (0.2 + 0.3 * c) + (Math.random() - 0.5) * 26, y: TOP + (api.H - TOP - 40) * (0.1 + 0.8 * r / (ROWS - 1)) + (Math.random() - 0.5) * 22 });
+                }
+                const ROUNDS = [{ a: 0, b: 11, t: 'Ves una pelota (A) y la atrapas (B).' }, { a: 2, b: 9, t: 'Oyes tu nombre (A) y volteas (B).' }, { a: 1, b: 10, t: 'Hueles comida (A) y te da hambre (B).' }];
+                let links = [], round = 0, drag = null, pulse = null, wait = 0, t = 0;
+                const adjacent = (i, j) => i !== j && Math.abs(nodes[i].c - nodes[j].c) <= 1 && Math.abs(nodes[i].r - nodes[j].r) <= 1;
+                const linkOf = (i, j) => links.find(l => (l.a === i && l.b === j) || (l.a === j && l.b === i));
+                const near = (x, y) => { let best = -1, bd = 34; nodes.forEach((n, i) => { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = i; } }); return best; };
+                const path = () => {
+                    const { a, b } = ROUNDS[round], prev = { [a]: -1 }, q = [a];
+                    while (q.length) { const u = q.shift(); if (u === b) break; links.forEach(l => { const v = l.a === u ? l.b : l.b === u ? l.a : -1; if (v >= 0 && !(v in prev)) { prev[v] = u; q.push(v); } }); }
+                    if (!(b in prev)) return null;
+                    const p = []; for (let u = b; u !== -1; u = prev[u]) p.unshift(u); return p;
+                };
+                const setGoal = () => api.goal(`${ROUNDS[round].t} Arrastra de una neurona a su vecina para conectarlas. Aprendizaje ${round + 1} de 3.`);
+                const tryFire = () => { const p = path(); if (p) { pulse = { p, s: 0 }; api.msg('¡La señal encontró un camino!'); sfx.playTone(660, 0.2, 'sine', 0.12); } };
+                setGoal();
+                api.msg('A es lo que sientes. B es lo que haces.');
+                return {
+                    get nodes() { return nodes; }, get round() { return round; }, get pair() { return ROUNDS[Math.min(round, 2)]; }, adjacent, get busy() { return !!pulse || wait > 0; },
+                    down(x, y) { if (pulse || wait > 0) return; const i = near(x, y); if (i >= 0) drag = { from: i, x, y }; },
+                    move(x, y) { if (drag) { drag.x = x; drag.y = y; } },
+                    up(x, y) {
+                        if (!drag) return;
+                        const from = drag.from, to = near(x, y); drag = null;
+                        if (to < 0 || to === from) return;
+                        if (!adjacent(from, to)) { api.msg('Solo puedes conectar neuronas vecinas.', true); return; }
+                        if (!linkOf(from, to)) { links.push({ a: from, b: to, w: 1 }); sfx.playTone(420, 0.1, 'triangle', 0.09); }
+                        tryFire();
+                    },
+                    update(dt) {
+                        t += dt;
+                        if (wait > 0) { wait -= dt; if (wait <= 0 && round < 3) { setGoal(); tryFire(); if (pulse) api.msg('¡Ya sabías hacerlo! Usaste conexiones que ya tenías.'); } return; }
+                        if (!pulse) return;
+                        pulse.s += dt * 4;
+                        if (pulse.s >= pulse.p.length - 1) {
+                            // Lo usado se refuerza; lo no usado se debilita y se poda
+                            const used = new Set(); for (let i = 0; i < pulse.p.length - 1; i++) used.add(linkOf(pulse.p[i], pulse.p[i + 1]));
+                            links.forEach(l => { l.w = used.has(l) ? Math.min(4, l.w + 1.5) : l.w - 0.6; });
+                            const before = links.length; links = links.filter(l => l.w > 0.2);
+                            pulse = null; round++;
+                            if (round >= 3) { api.win('Aprender es conectar neuronas. Las conexiones que usas se vuelven gruesas y rápidas; las que no usas se podan. Por eso practicar funciona.'); return; }
+                            api.msg(before > links.length ? 'Las conexiones usadas se reforzaron y las que no usaste se podaron.' : 'Las conexiones que usaste se hicieron más gruesas.');
+                            wait = 1.1;
+                        }
+                    },
+                    draw(ctx) {
+                        links.forEach(l => { const a = nodes[l.a], b = nodes[l.b]; ctx.strokeStyle = l.w > 2 ? '#ffd166' : '#5cc8ff'; ctx.globalAlpha = Math.min(1, 0.35 + l.w * 0.25); ctx.lineWidth = 1.5 + l.w * 2; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.globalAlpha = 1; });
+                        if (drag) { const a = nodes[drag.from]; ctx.setLineDash([5, 5]); ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(drag.x, drag.y); ctx.stroke(); ctx.setLineDash([]); }
+                        const pr = ROUNDS[Math.min(round, 2)];
+                        nodes.forEach((n, i) => {
+                            const isA = i === pr.a, isB = i === pr.b;
+                            mDot(ctx, n.x, n.y, isA || isB ? 17 + Math.sin(t * 5) * 1.5 : 12, isA ? '#5cc8ff' : isB ? '#ffd166' : '#64748b');
+                            if (isA || isB) mText(ctx, isA ? 'A' : 'B', n.x, n.y + 1, 15, '#05060c', 'center', 800);
+                        });
+                        if (pulse) { const i = Math.min(pulse.p.length - 2, Math.floor(pulse.s)), f = pulse.s - i, a = nodes[pulse.p[i]], b = nodes[pulse.p[i + 1]]; mDot(ctx, a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, 9, '#ffffff'); }
+                    }
+                };
+            }
+        };
+
+        /* ---------- 7. ORDENA LA HISTORIA de la Tierra y la vida ---------- */
+        MINIS.order = {
+            kicker: 'Minijuego · 4 600 millones de años',
+            title: 'Ordena la historia',
+            create(api) {
+                const ROUNDS = [[0, 4, 8], [1, 2, 3, 5], [6, 7, 9]];
+                const CH = Math.min(70, (api.H - 70) / 4 - 10), X = 16, CW = api.W - 32;
+                const slotY = i => 38 + i * (CH + 10);
+                let r = 0, cards = [], drag = null, revealed = false, moved = false;
+                const deal = () => {
+                    revealed = false;
+                    let ids = ROUNDS[r].slice();
+                    do { ids.sort(() => Math.random() - 0.5); } while (ids.every((v, i) => v === ROUNDS[r][i]));
+                    cards = ids.map((id, i) => ({ id, ev: TL_EARTH[id], y: slotY(i) }));
+                    api.goal(`Arrastra las tarjetas: lo más antiguo va arriba. Ronda ${r + 1} de 3.`);
+                    api.msg('Cuando termines, pulsa «Comprobar».');
+                    api.buttons([{ label: 'Comprobar', primary: true, fn: check }]);
+                };
+                const check = () => {
+                    if (cards.every((c, i) => i === 0 || cards[i - 1].id < c.id)) {
+                        revealed = true; sfx.playChord([523.25, 659.25], 0.3);
+                        api.msg('¡Correcto! Toca una tarjeta para leer más.');
+                        api.buttons([{ label: r === 2 ? 'Terminar' : 'Siguiente ronda', primary: true, fn: () => { r++; if (r > 2) { api.buttons([]); api.win('Ordenaste 4 600 millones de años de historia. La vida fue microscópica casi todo ese tiempo, y nuestra especie llegó al final.'); } else deal(); } }]);
+                    } else {
+                        const first = cards.slice().sort((a, b) => a.id - b.id)[0];
+                        api.msg(`Todavía no. Pista: lo más antiguo de estas es «${first.ev.label}».`, true);
+                        sfx.playTone(180, 0.2, 'sawtooth', 0.09);
+                    }
+                };
+                deal();
+                return {
+                    get cards() { return cards.map((c, i) => ({ id: c.id, y: slotY(i) + CH / 2 })); }, get round() { return r; }, get revealed() { return revealed; }, slotCenter: i => slotY(i) + CH / 2, midX: api.W / 2,
+                    down(x, y) { const i = cards.findIndex((c, k) => y >= slotY(k) && y <= slotY(k) + CH); if (i >= 0) { drag = { c: cards[i], dy: y - slotY(i) }; moved = false; } },
+                    move(x, y) {
+                        if (!drag || revealed) return;
+                        moved = true; drag.c.y = y - drag.dy;
+                        const from = cards.indexOf(drag.c), to = Math.max(0, Math.min(cards.length - 1, Math.round((drag.c.y - 38) / (CH + 10))));
+                        if (to !== from) { cards.splice(from, 1); cards.splice(to, 0, drag.c); sfx.playTone(300, 0.05, 'triangle', 0.05); }
+                    },
+                    up() { if (drag && revealed && !moved) api.msg(`${drag.c.ev.when}. ${drag.c.ev.msg}`); drag = null; },
+                    update(dt) { cards.forEach((c, i) => { if (!drag || drag.c !== c) c.y += (slotY(i) - c.y) * Math.min(1, dt * 14); }); },
+                    draw(ctx) {
+                        mText(ctx, '↑ más antiguo', api.W / 2, 18, 12, '#94a3b8');
+                        mText(ctx, '↓ más reciente', api.W / 2, slotY(cards.length) + 8, 12, '#94a3b8');
+                        cards.slice().sort((a, b) => (drag && drag.c === a) - (drag && drag.c === b)).forEach(c => {
+                            const hot = drag && drag.c === c;
+                            ctx.fillStyle = hot ? '#1c2233' : '#0f131d'; ctx.strokeStyle = revealed ? '#34d399' : hot ? '#eef1f6' : 'rgba(238,241,246,.25)'; ctx.lineWidth = hot ? 2 : 1.2;
+                            ctx.beginPath(); ctx.rect(X, c.y, CW, CH); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#' + c.ev.color.toString(16).padStart(6, '0'); ctx.fillRect(X, c.y, 5, CH);
+                            mText(ctx, c.ev.label, X + 18, c.y + CH / 2 - (revealed ? 9 : 0), 16, '#eef1f6', 'left', 700);
+                            if (revealed) mText(ctx, c.ev.when, X + 18, c.y + CH / 2 + 12, 12, '#6ee7b7', 'left');
+                            else mText(ctx, '⋮⋮', X + CW - 18, c.y + CH / 2, 16, '#64748b');
+                        });
+                    }
+                };
+            }
+        };
+
+        /* ---------- 8. MANTÉN EL ORDEN: un ser vivo como sistema abierto ---------- */
+        MINIS.balance = {
+            kicker: 'Minijuego · la vida contra el desorden',
+            title: 'Mantén el orden',
+            create(api) {
+                const T = 25;
+                let order, energy, heat, time, cool = 0, tt = 0;
+                const dots = Array.from({ length: 25 }, (_, i) => ({ gx: i % 5, gy: (i / 5) | 0, a: Math.random() * 7, s: 0.5 + Math.random() }));
+                const reset = () => { order = 70; energy = 50; heat = 20; time = 0; };
+                reset();
+                api.goal(`Mantén tu orden arriba de cero durante ${T} segundos.`);
+                api.msg('Reparar cuesta energía y produce calor. Si el calor sube mucho, te desordenas más rápido.');
+                api.buttons([
+                    { label: 'Comer', fn: () => { energy = Math.min(100, energy + 25); sfx.playTone(392, 0.1, 'triangle', 0.09); } },
+                    { label: 'Reparar', primary: true, fn: () => { if (energy < 15) { api.msg('Sin energía: primero come.', true); return; } energy -= 15; order = Math.min(100, order + 14); heat = Math.min(100, heat + 18); sfx.playTone(587, 0.1, 'triangle', 0.09); } },
+                    { label: 'Soltar calor', fn: () => { heat = Math.max(0, heat - 30); sfx.playTone(262, 0.1, 'sine', 0.09); } }
+                ]);
+                return {
+                    get state() { return { order, energy, heat, time }; },
+                    update(dt) {
+                        tt += dt;
+                        if (cool > 0) { cool -= dt; if (cool <= 0) { reset(); api.msg('Otra vez: come, repara y suelta calor a tiempo.'); } return; }
+                        if (time >= T) return;
+                        time += dt; heat = Math.min(100, heat + 1.5 * dt);
+                        order -= (4 + (heat > 70 ? 6 : 0)) * dt;
+                        if (order <= 0) { order = 0; cool = 1.8; api.msg('El desorden ganó esta vez.', true); sfx.playTone(150, 0.4, 'sawtooth', 0.1); }
+                        else if (time >= T) api.win('Un ser vivo no rompe las leyes de la física: gasta energía para mantenerse ordenado y expulsa el desorden como calor. Por eso necesitas comer, y por eso tu cuerpo está tibio.');
+                    },
+                    draw(ctx) {
+                        // Tiempo
+                        ctx.fillStyle = 'rgba(238,241,246,.12)'; ctx.fillRect(16, 14, api.W - 32, 6);
+                        ctx.fillStyle = '#34d399'; ctx.fillRect(16, 14, (api.W - 32) * Math.min(1, time / T), 6);
+                        mText(ctx, `${Math.max(0, T - time).toFixed(0)} s`, api.W - 16, 34, 12, '#94a3b8', 'right');
+                        // Tu cuerpo: una retícula ordenada que se desacomoda cuando baja el orden
+                        const cx = api.W / 2, cy = api.H * 0.3, sp = Math.min(26, api.W / 12), mess = (100 - order) / 100;
+                        dots.forEach(d => {
+                            const jx = Math.cos(d.a + tt * d.s) * mess * 44, jy = Math.sin(d.a * 1.7 + tt * d.s) * mess * 44;
+                            mDot(ctx, cx + (d.gx - 2) * sp + jx, cy + (d.gy - 2) * sp + jy, 6, heat > 70 ? '#ff7a5c' : '#5cc8ff');
+                        });
+                        // Barras
+                        const bars = [['Orden', order, '#5cc8ff'], ['Energía', energy, '#ffd166'], ['Calor', heat, '#ff5a3c']];
+                        const bw = Math.min(70, (api.W - 80) / 3), bh = api.H * 0.3, by = api.H * 0.93 - 20;
+                        bars.forEach(([name, v, col], i) => {
+                            const x = api.W / 2 + (i - 1) * (bw + 20) - bw / 2;
+                            ctx.fillStyle = 'rgba(238,241,246,.08)'; ctx.fillRect(x, by - bh, bw, bh);
+                            ctx.fillStyle = col; ctx.fillRect(x, by - bh * v / 100, bw, bh * v / 100);
+                            if (name === 'Calor') { ctx.strokeStyle = '#eef1f6'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x - 4, by - bh * 0.7); ctx.lineTo(x + bw + 4, by - bh * 0.7); ctx.stroke(); ctx.setLineDash([]); mText(ctx, 'peligro', x + bw / 2, by - bh * 0.7 - 9, 10, '#eef1f6'); }
+                            mText(ctx, name, x + bw / 2, by + 14, 13, '#eef1f6');
+                        });
+                    }
+                };
+            }
+        };
+
+        /* ---------- 9. MEMORAMA de recuerdos ---------- */
+        MINIS.memory = {
+            kicker: 'Minijuego · tu pasado sigue ahí',
+            title: 'Memorama de recuerdos',
+            create(api) {
+                const WORDS = ['Primer paso', 'Bicicleta', 'Mejor amigo', 'Graduación', 'Primer amor', 'Un viaje'];
+                const COLS = 3, ROWS = 4, G = 10, CW = (api.W - 32 - G * (COLS - 1)) / COLS, CH = Math.min(110, (api.H - 24 - G * (ROWS - 1)) / ROWS);
+                const y0 = (api.H - (CH * ROWS + G * (ROWS - 1))) / 2;
+                const deck = WORDS.concat(WORDS).sort(() => Math.random() - 0.5).map((w, i) => ({ w, i, x: 16 + (i % COLS) * (CW + G), y: y0 + ((i / COLS) | 0) * (CH + G), open: false, done: false }));
+                let first = null, lock = 0, back = null, found = 0;
+                api.goal('Encuentra las 6 parejas de recuerdos. Toca dos tarjetas para voltearlas.');
+                api.msg('Parejas: 0 de 6');
+                return {
+                    get deck() { return deck.map(c => ({ w: c.w, x: c.x + CW / 2, y: c.y + CH / 2, done: c.done })); }, get busy() { return lock > 0; },
+                    down(x, y) {
+                        if (lock > 0) return;
+                        const c = deck.find(k => !k.open && !k.done && x >= k.x && x <= k.x + CW && y >= k.y && y <= k.y + CH);
+                        if (!c) return;
+                        c.open = true; sfx.playTone(440, 0.08, 'triangle', 0.08);
+                        if (!first) { first = c; return; }
+                        if (first.w === c.w) {
+                            first.done = c.done = true; first = null; found++;
+                            api.msg(`Parejas: ${found} de 6`); sfx.playChord([523.25, 659.25], 0.25);
+                            if (found === 6) api.win('Recordar es volver a tu pasado sin moverte. En relatividad, dos personas que se mueven distinto no coinciden en qué pasa «ahora»; por eso algunos piensan que tu pasado sigue existiendo, igual que el presente. Es una idea en debate, no un hecho.');
+                        } else { back = [first, c]; first = null; lock = 0.8; }
+                    },
+                    update(dt) { if (lock > 0 && (lock -= dt) <= 0 && back) { back.forEach(c => { c.open = false; }); back = null; } },
+                    draw(ctx) {
+                        deck.forEach(c => {
+                            const up = c.open || c.done;
+                            ctx.fillStyle = c.done ? 'rgba(52,211,153,.16)' : up ? '#1c2233' : '#0f131d';
+                            ctx.strokeStyle = c.done ? '#34d399' : up ? '#ffd166' : 'rgba(238,241,246,.25)'; ctx.lineWidth = 1.5;
+                            ctx.beginPath(); ctx.rect(c.x, c.y, CW, CH); ctx.fill(); ctx.stroke();
+                            if (!up) { mText(ctx, '?', c.x + CW / 2, c.y + CH / 2, 26, '#475569', 'center', 800); return; }
+                            const parts = c.w.split(' ');
+                            if (parts.length === 1) mText(ctx, c.w, c.x + CW / 2, c.y + CH / 2, 14, '#eef1f6', 'center', 700);
+                            else { mText(ctx, parts[0], c.x + CW / 2, c.y + CH / 2 - 9, 14, '#eef1f6', 'center', 700); mText(ctx, parts.slice(1).join(' '), c.x + CW / 2, c.y + CH / 2 + 9, 14, '#eef1f6', 'center', 700); }
+                        });
+                    }
+                };
+            }
+        };
+
         /**
          * NIVELES: progreso, menú y pantalla de nivel completado
          */
@@ -3327,6 +3562,7 @@
             document.getElementById('btn-branch-relativistic').addEventListener('click', () => {
                 chosenBranch = 'relativistic';
                 isPaused = false;
+                if (pendingMini) { const f = pendingMini; pendingMini = null; setTimeout(f, 1200); }
                 document.getElementById('modal-bifurcation').classList.add('hidden');
                 rebuildWorldlineTubes();
                 updatePlayerPosition(currentW);
@@ -3337,6 +3573,7 @@
             document.getElementById('btn-branch-coherent').addEventListener('click', () => {
                 chosenBranch = 'coherent';
                 isPaused = false;
+                if (pendingMini) { const f = pendingMini; pendingMini = null; setTimeout(f, 1200); }
                 document.getElementById('modal-bifurcation').classList.add('hidden');
                 rebuildWorldlineTubes();
                 updatePlayerPosition(currentW);

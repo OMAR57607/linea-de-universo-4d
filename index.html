@@ -644,53 +644,60 @@
     </section>
 
     <!-- GUÍA CIENTÍFICA: separa hechos establecidos, interpretaciones y metáforas del juego -->
-    <section id="modal-guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/70 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col border border-sky-400/30">
-            <div class="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
-                <h2 id="guide-title" class="text-base sm:text-lg font-extrabold text-white">Guía científica</h2>
-                <button id="btn-close-guide" class="w-11 h-11 -mr-2 rounded-xl text-slate-300 hover:text-white text-xl active:scale-95 transition" aria-label="Cerrar guía">✕</button>
+    <section id="modal-guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/80">
+        <!-- Guía rediseñada: panel plano, leyenda de etiquetas en rejilla y entradas separadas por filetes en lugar de tarjetas -->
+        <div class="cover-panel w-full max-w-lg max-h-[94vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 px-5 sm:px-7 pt-5 pb-3">
+                <div class="min-w-0">
+                    <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">Qué es real y qué es metáfora</div>
+                    <h2 id="guide-title" class="mt-2 text-[clamp(20px,5.8vw,30px)] font-extrabold text-[#eef1f6] leading-none">Guía científica</h2>
+                </div>
+                <button id="btn-close-guide" class="w-11 h-11 -mr-2 shrink-0 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-slate-300 hover:text-white text-lg active:scale-95 transition" aria-label="Cerrar guía">✕</button>
             </div>
-            <div class="flex flex-wrap gap-1.5 px-5 pb-2">
-                <span class="guide-tag tag-fact">Hecho</span><span class="text-[10px] text-slate-400 mr-1">física comprobada</span>
-                <span class="guide-tag tag-interp">Interpretación</span><span class="text-[10px] text-slate-400 mr-1">debate abierto</span>
-                <span class="guide-tag tag-meta">Metáfora</span><span class="text-[10px] text-slate-400 mr-1">recurso visual</span>
-                <span class="guide-tag tag-hypo">Hipotético</span><span class="text-[10px] text-slate-400">nunca observado</span>
+            <div class="flex flex-wrap gap-x-4 gap-y-2 px-5 sm:px-7 pb-3 border-b border-[#1c2233]">
+                <div class="flex items-center gap-2 whitespace-nowrap"><span class="guide-tag tag-fact font-mono">Hecho</span><span class="text-[11px] text-slate-400">física comprobada</span></div>
+                <div class="flex items-center gap-2 whitespace-nowrap"><span class="guide-tag tag-interp font-mono">Interpretación</span><span class="text-[11px] text-slate-400">debate abierto</span></div>
+                <div class="flex items-center gap-2 whitespace-nowrap"><span class="guide-tag tag-meta font-mono">Metáfora</span><span class="text-[11px] text-slate-400">recurso visual</span></div>
+                <div class="flex items-center gap-2 whitespace-nowrap"><span class="guide-tag tag-hypo font-mono">Hipotético</span><span class="text-[11px] text-slate-400">nunca observado</span></div>
             </div>
-            <div id="guide-list" class="selectable overflow-y-auto px-5 pb-5 space-y-2.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
+            <div id="guide-list" class="selectable overflow-y-auto px-5 sm:px-7 pb-5 text-[13px] sm:text-[13.5px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
         </div>
     </section>
 
     <!-- GUÍA DIDÁCTICA PARA DOCENTES (integrada; dirección propia: #docentes) -->
     <style>
-        #teachers-body h3 { font-size: 14px; font-weight: 800; color: #fff; margin: 18px 0 6px; }
+        /* Misma dirección que el resto: tarjetas planas con filete #1c2233, enlaces en azul claro y marcadores en ámbar */
+        #teachers-body h3 { font-size: 16px; font-weight: 700; color: #eef1f6; margin: 22px 0 8px; }
         #teachers-body h3:first-child { margin-top: 4px; }
         #teachers-body p { margin: 6px 0; }
         #teachers-body ol { list-style: decimal; padding-left: 20px; margin: 6px 0; }
         #teachers-body ol li { margin: 4px 0; }
-        #teachers-body a { color: #7dd3fc; text-decoration: underline; text-underline-offset: 2px; }
+        #teachers-body a { color: #8fd8ff; text-decoration: underline; text-underline-offset: 2px; }
         #teachers-body b { color: #fff; }
-        #teachers-body .card { padding: 10px 12px; border-radius: 14px; background: rgba(15,23,42,.8); border: 1px solid rgb(30,41,59); margin: 6px 0; }
+        #teachers-body .card { padding: 12px 14px; border-radius: 14px; background: #0b0e17; border: 1px solid #1c2233; margin: 8px 0; }
         #teachers-body .kv { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: 4px 10px; }
         #teachers-body .kv dt { color: #94a3b8; }
+        /* Los enlaces largos de la ficha se parten en lugar de salirse de la tarjeta */
+        #teachers-body .kv dd { min-width: 0; overflow-wrap: anywhere; }
         #teachers-body details summary { cursor: pointer; font-weight: 700; color: #fff; list-style: none; }
         #teachers-body details summary::-webkit-details-marker { display: none; }
-        #teachers-body details summary::before { content: '▸ '; color: #fbbf24; }
+        #teachers-body details summary::before { content: '▸ '; color: #ffd166; }
         #teachers-body details[open] summary::before { content: '▾ '; }
         #teachers-body .muted { color: #94a3b8; font-size: 11px; }
     </style>
-    <section id="modal-teachers" role="dialog" aria-modal="true" aria-labelledby="teachers-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-950/75 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[94vh] flex flex-col border border-amber-400/30">
-            <div class="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
+    <section id="modal-teachers" role="dialog" aria-modal="true" aria-labelledby="teachers-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#05060c]/80">
+        <div class="cover-panel w-full max-w-2xl max-h-[96vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 px-5 sm:px-7 pt-5 pb-3 border-b border-[#1c2233]">
                 <div class="min-w-0">
-                    <h2 id="teachers-title" class="text-base sm:text-lg font-extrabold text-white">Guía didáctica para docentes</h2>
-                    <p class="text-[11px] text-amber-300">Secundaria 3.º y bachillerato • sesión de 50 min</p>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-slate-400">Secundaria 3.º y bachillerato • sesión de 50 min</p>
+                    <h2 id="teachers-title" class="mt-2 text-[clamp(20px,5.8vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Guía didáctica para docentes</h2>
                 </div>
-                <button id="btn-close-teachers" class="w-11 h-11 -mr-2 shrink-0 rounded-xl text-slate-300 hover:text-white text-xl active:scale-95 transition" aria-label="Cerrar guía didáctica">✕</button>
+                <button id="btn-close-teachers" class="w-11 h-11 -mr-2 shrink-0 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-slate-300 hover:text-white text-lg active:scale-95 transition" aria-label="Cerrar guía didáctica">✕</button>
             </div>
-            <div id="teachers-body" class="selectable overflow-y-auto px-5 pb-5 text-xs sm:text-[13px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
-            <div class="px-5 pb-4 pt-2 border-t border-slate-800 flex gap-2">
-                <button id="btn-teachers-play" class="flex-1 h-11 rounded-xl bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">Probar el juego</button>
-                <button id="btn-teachers-copy" class="h-11 px-4 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 active:scale-95 transition">Copiar enlace</button>
+            <div id="teachers-body" class="selectable overflow-y-auto px-5 sm:px-7 pt-2 pb-5 text-[13px] sm:text-[13.5px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
+            <div class="px-5 sm:px-7 py-3 border-t border-[#1c2233] flex gap-2">
+                <button id="btn-teachers-play" class="flex-1 min-h-[48px] rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-[15px] active:scale-[0.98] transition">Probar el juego</button>
+                <button id="btn-teachers-copy" class="min-h-[48px] px-4 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[13px] font-semibold text-[#eef1f6] active:scale-95 transition">Copiar enlace</button>
             </div>
         </div>
     </section>
@@ -740,54 +747,59 @@
     </section>
 
     <!-- MODO LABORATORIO: el alumno elige velocidad y distancia, predice su tiempo propio y lo comprueba -->
-    <section id="modal-lab" role="dialog" aria-modal="true" aria-labelledby="lab-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-950/75 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl w-full max-w-md max-h-[96vh] flex flex-col border border-purple-400/40">
-            <div class="flex items-center justify-between gap-3 px-5 pt-3 pb-1">
+    <section id="modal-lab" role="dialog" aria-modal="true" aria-labelledby="lab-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#05060c]/80">
+        <!-- Laboratorio rediseñado: mismos dos colores que el resto (ámbar = tú, azul = luz y reloj lejano) y un solo botón ámbar -->
+        <div class="cover-panel w-full max-w-md max-h-[96vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 px-5 sm:px-7 pt-5 pb-2">
                 <div class="min-w-0">
-                    <h2 id="lab-title" class="text-base sm:text-lg font-extrabold text-white">Laboratorio de relojes</h2>
-                    <p class="text-[11px] text-purple-300">El reloj lejano marca 90 años. ¿Y el tuyo?</p>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-slate-400">El reloj lejano marca 90 años. ¿Y el tuyo?</p>
+                    <h2 id="lab-title" class="mt-2 text-[clamp(20px,5.8vw,28px)] font-extrabold text-[#eef1f6] leading-[1.05]">Laboratorio de relojes</h2>
                 </div>
-                <button id="btn-close-lab" class="w-11 h-11 -mr-2 shrink-0 rounded-xl text-slate-300 hover:text-white text-xl active:scale-95 transition" aria-label="Cerrar laboratorio">✕</button>
+                <button id="btn-close-lab" class="w-11 h-11 -mr-2 shrink-0 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-slate-300 hover:text-white text-lg active:scale-95 transition" aria-label="Cerrar laboratorio">✕</button>
             </div>
-            <div class="overflow-y-auto px-5 pb-4 text-xs text-slate-300" style="overscroll-behavior: contain;">
+            <div class="overflow-y-auto px-5 sm:px-7 pb-5 text-[13px] text-slate-300" style="overscroll-behavior: contain;">
                 <!-- Diagrama de espacio-tiempo: cono de luz a 45° y tu línea de universo -->
                 <svg viewBox="0 0 220 120" class="w-full h-28" aria-hidden="true">
-                    <polygon points="110,112 18,20 202,20" fill="rgba(56,189,248,.12)" stroke="#38bdf8" stroke-width="1.5"/>
-                    <line x1="110" y1="112" x2="110" y2="20" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
-                    <line id="lab-line" x1="110" y1="112" x2="110" y2="20" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
-                    <circle id="lab-bh" cx="30" cy="100" r="9" fill="#020617" stroke="#f97316" stroke-width="2.5"/>
-                    <circle cx="110" cy="112" r="4.5" fill="#fff"/>
-                    <text x="22" y="14" fill="#7dd3fc" font-size="9">v = c</text><text x="180" y="14" fill="#7dd3fc" font-size="9">v = c</text>
-                    <text x="114" y="30" fill="#64748b" font-size="9">reposo</text>
+                    <polygon points="110,112 18,20 202,20" fill="rgba(92,200,255,.07)" stroke="#5cc8ff" stroke-width="1" stroke-dasharray="3 4"/>
+                    <line x1="110" y1="112" x2="110" y2="20" stroke="#5cc8ff" stroke-width="1.2"/>
+                    <line id="lab-line" x1="110" y1="112" x2="110" y2="20" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+                    <circle id="lab-bh" cx="30" cy="100" r="9" fill="#000000" stroke="#ff7a5c" stroke-width="2"/>
+                    <circle cx="110" cy="112" r="4" fill="#eef1f6"/>
+                    <g class="font-mono" font-size="8.5"><text x="22" y="14" fill="#8fd8ff">v = c</text><text x="176" y="14" fill="#8fd8ff">v = c</text>
+                    <text x="114" y="30" fill="#94a3b8">reposo</text></g>
                 </svg>
 
-                <label for="lab-v" class="flex items-center justify-between font-semibold text-sky-300 mt-1"><span>Velocidad</span><span id="lab-v-out" class="font-mono text-white">0.00 c</span></label>
-                <input id="lab-v" type="range" min="0" max="999" value="0" class="w-full mt-2 mb-3">
+                <label for="lab-v" class="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400 mt-2"><span>Velocidad</span><span id="lab-v-out" class="text-[15px] font-semibold normal-case tracking-normal text-[#ffd166]">0.00 c</span></label>
+                <input id="lab-v" type="range" min="0" max="999" value="0" class="w-full mt-3 mb-4">
 
-                <label for="lab-r" class="flex items-center justify-between font-semibold text-orange-300"><span>Distancia al agujero negro</span><span id="lab-r-out" class="font-mono text-white">100 r_s</span></label>
-                <input id="lab-r" type="range" min="0" max="100" value="100" class="w-full mt-2 mb-2">
-                <p class="text-[10px] text-slate-400">r_s es el radio del horizonte de eventos. Supón que mantienes esa velocidad y esa distancia los 90 años.</p>
+                <label for="lab-r" class="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400"><span>Distancia al agujero negro</span><span id="lab-r-out" class="text-[15px] font-semibold normal-case tracking-normal text-[#ff9d85]">100 r_s</span></label>
+                <input id="lab-r" type="range" min="0" max="100" value="100" class="w-full mt-3 mb-3">
+                <p class="text-[11.5px] text-slate-400 leading-snug">r_s es el radio del horizonte de eventos. Supón que mantienes esa velocidad y esa distancia los 90 años.</p>
 
-                <div class="flex flex-wrap gap-1.5 mt-2">
-                    <button data-lab-preset="0,100" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-200">Reposo, lejos</button>
-                    <button data-lab-preset="866,100" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-200">Nave a 0.866c</button>
-                    <button data-lab-preset="995,100" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-200">Muón cósmico</button>
-                    <button data-lab-preset="0,6" class="px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-200">Junto al horizonte</button>
+                <div class="flex flex-wrap gap-2 mt-3">
+                    <button data-lab-preset="0,100" class="min-h-[40px] px-3 rounded-full border border-[#1c2233] bg-[#0b0e17] hover:border-[#8fd8ff] text-[12px] text-[#eef1f6] transition">Reposo, lejos</button>
+                    <button data-lab-preset="866,100" class="min-h-[40px] px-3 rounded-full border border-[#1c2233] bg-[#0b0e17] hover:border-[#8fd8ff] text-[12px] text-[#eef1f6] transition">Nave a 0.866c</button>
+                    <button data-lab-preset="995,100" class="min-h-[40px] px-3 rounded-full border border-[#1c2233] bg-[#0b0e17] hover:border-[#8fd8ff] text-[12px] text-[#eef1f6] transition">Muón cósmico</button>
+                    <button data-lab-preset="0,6" class="min-h-[40px] px-3 rounded-full border border-[#1c2233] bg-[#0b0e17] hover:border-[#8fd8ff] text-[12px] text-[#eef1f6] transition">Junto al horizonte</button>
                 </div>
 
-                <div class="mt-3 p-3 rounded-2xl bg-slate-900/85 border border-purple-400/30">
-                    <label for="lab-guess" class="flex items-center justify-between font-semibold text-purple-200"><span>Tu predicción: envejeceré…</span><span id="lab-guess-out" class="font-mono text-white">45 años</span></label>
-                    <input id="lab-guess" type="range" min="0" max="90" value="45" class="w-full mt-2">
-                    <button id="btn-lab-check" class="w-full h-11 mt-3 rounded-xl bg-gradient-to-r from-purple-400 to-amber-300 text-slate-950 font-extrabold text-sm active:scale-95 transition">Comprobar</button>
+                <div class="mt-4 pt-4 border-t border-[#1c2233]">
+                    <label for="lab-guess" class="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-slate-400"><span>Tu predicción: envejeceré…</span><span id="lab-guess-out" class="text-[15px] font-semibold normal-case tracking-normal text-[#eef1f6]">45 años</span></label>
+                    <input id="lab-guess" type="range" min="0" max="90" value="45" class="w-full mt-3">
+                    <button id="btn-lab-check" class="w-full min-h-[52px] mt-4 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base active:scale-[0.98] transition">Comprobar</button>
                 </div>
 
-                <div id="lab-result" class="hidden mt-3 p-3 rounded-2xl bg-slate-900/85 border border-amber-400/40" role="status" aria-live="polite">
-                    <div class="flex items-center gap-2 text-[11px]"><span class="w-14 shrink-0">Lejano</span><div class="flex-1 h-2.5 rounded-full bg-sky-400/80"></div><span class="w-14 text-right font-mono text-sky-300">90.0 a</span></div>
-                    <div class="flex items-center gap-2 text-[11px] mt-1"><span class="w-14 shrink-0">Tú</span><div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden"><div id="lab-bar" class="h-full rounded-full bg-gradient-to-r from-purple-400 to-amber-300" style="width:0%"></div></div><span id="lab-tau" class="w-14 text-right font-mono text-amber-300"></span></div>
-                    <p id="lab-verdict" class="selectable text-[12px] text-white font-semibold mt-2"></p>
-                    <p id="lab-math" class="selectable text-[11px] font-mono text-slate-300 mt-1 break-words"></p>
+                <div id="lab-result" class="hidden mt-4 p-4 rounded-2xl bg-[#0b0e17] border border-[#1c2233]" role="status" aria-live="polite">
+                    <div class="font-mono text-[12px]">
+                        <div class="flex justify-between"><span class="text-slate-400">Tú</span><span id="lab-tau" class="font-semibold text-[#ffd166]"></span></div>
+                        <div class="h-2.5 rounded-full bg-[#1c2233] overflow-hidden mt-1.5"><div id="lab-bar" class="h-full rounded-full bg-[#ffd166]" style="width:0%"></div></div>
+                        <div class="flex justify-between mt-3"><span class="text-slate-400">Lejano</span><span class="font-semibold text-[#8fd8ff]">90.0 a</span></div>
+                        <div class="h-2.5 rounded-full bg-[#5cc8ff] mt-1.5"></div>
+                    </div>
+                    <p id="lab-verdict" class="selectable text-[13.5px] text-[#eef1f6] font-semibold mt-3 leading-snug"></p>
+                    <p id="lab-math" class="selectable text-[11.5px] font-mono text-slate-300 mt-1.5 break-words"></p>
                 </div>
-                <p class="selectable text-[10px] text-slate-400 mt-3">Fórmula: dτ/dt = √(1 − v²/c²) · √(1 − r_s/r), con v medida por un observador en reposo a esa distancia. Modelo simplificado de un agujero negro sin rotación.</p>
+                <p class="selectable text-[11.5px] text-slate-400 mt-4 leading-snug">Fórmula: dτ/dt = √(1 − v²/c²) · √(1 − r_s/r), con v medida por un observador en reposo a esa distancia. Modelo simplificado de un agujero negro sin rotación.</p>
             </div>
         </div>
     </section>
@@ -4274,10 +4286,10 @@
             const tagClass = { fact: 'tag-fact', interp: 'tag-interp', meta: 'tag-meta', hypo: 'tag-hypo' };
             const tagLabel = { fact: 'Hecho', interp: 'Interpretación', meta: 'Metáfora', hypo: 'Hipotético' };
             document.getElementById('guide-list').innerHTML = GUIDE.map(g => `
-                <article class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-                    <div class="flex items-center gap-2 mb-1">
-                        <h3 class="text-[13px] font-bold text-white">${g.title}</h3>
-                        <span class="guide-tag ${tagClass[g.tag]}">${tagLabel[g.tag]}</span>
+                <article class="py-3.5 border-b border-[#1c2233]">
+                    <div class="flex items-center flex-wrap gap-x-2.5 gap-y-1 mb-1.5">
+                        <h3 class="text-[15px] font-bold text-[#eef1f6] leading-tight">${g.title}</h3>
+                        <span class="guide-tag ${tagClass[g.tag]} font-mono">${tagLabel[g.tag]}</span>
                     </div>
                     <p>${g.body}</p>
                 </article>`).join('');

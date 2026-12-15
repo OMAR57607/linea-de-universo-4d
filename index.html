@@ -8,13 +8,26 @@
     <meta name="claude:search" content="Juego educativo 3D en español sobre relatividad y termodinámica. El jugador recorre su línea de universo de 0 a 90 años en un diagrama de espacio-tiempo con conos de luz, pasa cerca de un agujero negro, elige una rama de vida y compara su tiempo propio con el de un reloj lejano. Estética espacial oscura con un teseracto giratorio, similar a un simulador de la paradoja de los gemelos.">
     <!-- Metadatos para buscadores y vista previa al compartir -->
     <meta name="description" content="Juego educativo gratuito: recorre tu línea de universo de 0 a 90 años, descubre la dilatación del tiempo, los conos de luz, la entropía y el origen estelar de tus átomos.">
-    <meta name="theme-color" content="#030712">
+    <meta name="theme-color" content="#05060c">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Línea de Universo 4D: Del Origen a los Átomos">
     <meta property="og:description" content="Juega la paradoja de los gemelos: ¿cuánto tiempo propio acumulas en 90 años? Relatividad, entropía y nucleosíntesis en 3D.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030712'/%3E%3Cpath d='M20 54 C 26 40 38 30 32 10' stroke='%2338bdf8' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='10' r='5' fill='%23fbbf24'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Identidad propia: paleta Doppler (azul = corrimiento al azul, coral = corrimiento al rojo), esquinas rectas y tipografía de instrumento -->
+    <script>
+        window.tailwind = window.tailwind || {}; // por si el CDN no cargó
+        tailwind.config = { theme: { extend: {
+            fontFamily: { sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'], mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'] },
+            borderRadius: { lg: '4px', xl: '6px', '2xl': '8px', '3xl': '10px' },
+            colors: {
+                sky: { 200: '#c9ecff', 300: '#8fd8ff', 400: '#5cc8ff', 500: '#2fa8ea', 900: '#0c3a57', 950: '#07263a' },
+                indigo: { 400: '#ffd166' },
+                purple: { 200: '#ffd0c4', 300: '#ff9d85', 400: '#ff7a5c', 500: '#ff5a3c' }
+            }
+        } } };
+    </script>
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- Posprocesado de brillo (bloom) de la misma versión r128; si no carga, el juego se dibuja sin él -->
@@ -25,7 +38,7 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
     <!-- Google Fonts: Inter y JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
@@ -39,7 +52,7 @@
             height: 100%;
             overflow: hidden;
             background-color: #030712;
-            font-family: 'Inter', sans-serif;
+            font-family: 'IBM Plex Sans', system-ui, sans-serif;
             color: #f8fafc;
             /* touch-action: none se movió a #canvas-container para que los paneles con scroll (guía, resumen) funcionen en móvil */
         }
@@ -58,7 +71,7 @@
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
         .font-mono {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'IBM Plex Mono', ui-monospace, monospace;
         }
         #canvas-container {
             position: fixed;
@@ -82,7 +95,7 @@
         }
         @keyframes pulseGlow {
             0%, 100% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); }
-            50% { box-shadow: 0 0 28px rgba(192, 132, 252, 0.75); }
+            50% { box-shadow: 0 0 28px rgba(255, 122, 92, 0.75); }
         }
         .glow-cta {
             animation: pulseGlow 2.6s infinite ease-in-out;
@@ -112,7 +125,35 @@
             border: 2px solid #ffffff;
             cursor: pointer;
         }
+
+        /* ===== Identidad visual propia (sustituye el estilo "vidrio + degradado morado") ===== */
+        html, body { background-color: #05060c; color: #eef1f6; }
+        h1, h2, h3, #stage-card-title { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; }
+        .glass-panel {
+            /* Panel sólido con filete fino y una línea espectral (rojo → oro → azul) como firma */
+            background: linear-gradient(90deg, #ff5a3c, #ffd166 50%, #5cc8ff) top / 100% 2px no-repeat, rgba(9, 11, 18, 0.95);
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+            border: 1px solid rgba(238, 241, 246, 0.14);
+            box-shadow: none;
+        }
+        button.glass-panel, #toast-text.glass-panel { background: rgba(9, 11, 18, 0.95); }
+        .glow-cta { animation: none; box-shadow: none; }
+        #stage-card-title { text-shadow: 0 0 28px rgba(92, 200, 255, .5), 0 0 70px rgba(255, 90, 60, .35) !important; }
+        input[type="range"]::-webkit-slider-thumb { background: #eef1f6; border: 2px solid #05060c; border-radius: 3px; width: 16px; height: 22px; }
+        input[type="range"] { height: 3px; border-radius: 0; }
+        .quiz-opt { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-top: 8px; border-radius: 6px; border: 1px solid rgba(238,241,246,.2); background: rgba(238,241,246,.04); color: #eef1f6; font-size: 13px; }
+        .quiz-opt:not(:disabled):active { background: rgba(92,200,255,.18); }
+        .quiz-opt.ok { border-color: #34d399; background: rgba(52,211,153,.16); }
+        .quiz-opt.bad { border-color: #ff5a3c; background: rgba(255,90,60,.14); }
     </style>
+    <!-- Vista previa al compartir (la imagen vive en GitHub Pages) -->
+    <meta property="og:url" content="https://omar57607.github.io/linea-de-universo-4d/">
+    <meta property="og:image" content="https://omar57607.github.io/linea-de-universo-4d/social.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="es_MX">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://omar57607.github.io/linea-de-universo-4d/social.png">
 </head>
 <body>
 
@@ -175,7 +216,7 @@
                 <article class="intro-slide text-center">
                     <svg viewBox="0 0 220 130" class="w-full h-32 sm:h-36" aria-hidden="true">
                         <polygon points="110,65 50,5 170,5" fill="rgba(56,189,248,.16)" stroke="#38bdf8" stroke-width="2"/>
-                        <polygon points="110,65 50,125 170,125" fill="rgba(192,132,252,.14)" stroke="#c084fc" stroke-width="2"/>
+                        <polygon points="110,65 50,125 170,125" fill="rgba(255,122,92,.14)" stroke="#c084fc" stroke-width="2"/>
                         <path d="M104 125 C 98 100, 118 85, 110 65 S 100 30, 118 5" stroke="#fbbf24" stroke-width="4" fill="none" stroke-linecap="round"/>
                         <circle cx="110" cy="65" r="6" fill="#ffffff"/>
                         <text x="176" y="22" fill="#7dd3fc" font-size="10">futuro</text><text x="176" y="118" fill="#d8b4fe" font-size="10">pasado</text>
@@ -430,6 +471,9 @@
                 Tu <span class="text-white font-semibold">línea de universo</span> queda trazada en el espacio-tiempo. Tus átomos no se destruyen: por la <span class="text-amber-300 font-semibold">2ª Ley de la Termodinámica</span> se dispersan y se reincorporan a la biosfera. Dentro de miles de millones de años, cuando el Sol se expanda, podrían volver al espacio y formar nuevas estrellas.
             </p>
 
+            <!-- Resultado de las preguntas antes/después -->
+            <div id="quiz-end-box" class="mt-3 p-3 rounded-2xl bg-slate-900/90 border border-sky-400/30 text-left"></div>
+
             <!-- Comparación de relojes: el resultado principal del juego -->
             <div class="mt-3 p-3 rounded-2xl bg-slate-900/90 border border-purple-400/30 text-left">
                 <div class="text-[10px] uppercase tracking-wider font-bold text-purple-300 mb-1.5">Tu reloj vs. el reloj lejano</div>
@@ -563,6 +607,20 @@
                 <button id="btn-teachers-play" class="flex-1 h-11 rounded-xl bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-500 text-slate-950 font-extrabold text-sm active:scale-95 transition">Probar el juego</button>
                 <button id="btn-teachers-copy" class="h-11 px-4 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 active:scale-95 transition">Copiar enlace</button>
             </div>
+        </div>
+    </section>
+
+    <!-- PREGUNTAS ANTES Y DESPUÉS DE JUGAR: mide lo aprendido (sin guardar datos personales) -->
+    <section id="modal-quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/80">
+        <div class="glass-panel rounded-3xl w-full max-w-md max-h-[94vh] overflow-y-auto p-5">
+            <div class="flex items-center justify-between gap-3">
+                <span id="quiz-kicker" class="text-[11px] font-mono text-sky-300"></span>
+                <button id="btn-quiz-skip" class="h-11 px-3 -mr-2 text-xs font-semibold text-slate-400 hover:text-white">Saltar</button>
+            </div>
+            <h2 id="quiz-title" class="text-lg font-extrabold text-white mt-1"></h2>
+            <div id="quiz-opts"></div>
+            <p id="quiz-why" class="selectable hidden text-[12px] text-slate-300 mt-3 leading-relaxed"></p>
+            <button id="btn-quiz-next" class="hidden w-full h-11 mt-3 rounded-xl bg-white text-slate-950 font-extrabold text-sm active:scale-95 transition">Siguiente</button>
         </div>
     </section>
 
@@ -970,7 +1028,7 @@
             if (texCache[key]) return texCache[key];
             const c = document.createElement('canvas'); c.width = 128; c.height = 128;
             const g = c.getContext('2d');
-            g.font = '800 64px Inter, system-ui, sans-serif';
+            g.font = '800 64px Syne, "IBM Plex Sans", system-ui, sans-serif';
             g.textAlign = 'center'; g.textBaseline = 'middle';
             g.shadowColor = color; g.shadowBlur = 18;
             g.fillStyle = '#ffffff';
@@ -1064,7 +1122,7 @@
 
             clock = new THREE.Clock();
             scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0x030712, 0.018);
+            scene.fog = new THREE.FogExp2(0x05060c, 0.018);
 
             camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 200);
             camRadius = w < h ? 21.0 : 18.5;
@@ -1073,7 +1131,7 @@
             renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
             renderer.setSize(w, h);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-            renderer.setClearColor(0x030712, 1);
+            renderer.setClearColor(0x05060c, 1);
             container.innerHTML = '';
             container.appendChild(renderer.domElement);
 
@@ -1090,7 +1148,7 @@
             pLight1.position.set(10, 12, 10);
             scene.add(pLight1);
 
-            const pLight2 = new THREE.PointLight(0xc084fc, 1.4, 45);
+            const pLight2 = new THREE.PointLight(0xff7a5c, 1.4, 45);
             pLight2.position.set(-10, -8, -10);
             scene.add(pLight2);
 
@@ -1180,9 +1238,9 @@
 
             // Nebulosas de fondo: grandes halos de color muy tenues
             const nebulae = [
-                [0x7c3aed, 0.22, 46, [-38, 18, -30]], [0x0ea5e9, 0.18, 52, [36, -12, -34]],
-                [0xdb2777, 0.14, 40, [10, 30, 40]], [0x14b8a6, 0.12, 44, [-30, -26, 32]],
-                [0xf59e0b, 0.08, 34, [44, 22, 18]], [0x6366f1, 0.16, 60, [0, -40, -10]]
+                [0x1d4ed8, 0.22, 46, [-38, 18, -30]], [0x0ea5e9, 0.18, 52, [36, -12, -34]],
+                [0xb4321e, 0.14, 40, [10, 30, 40]], [0x14b8a6, 0.12, 44, [-30, -26, 32]],
+                [0xf59e0b, 0.08, 34, [44, 22, 18]], [0x0b3d91, 0.16, 60, [0, -40, -10]]
             ];
             nebulae.forEach(([color, op, scale, pos]) => {
                 const n = makeGlow(color, scale, op);
@@ -1200,7 +1258,7 @@
 
             const baseCyl = new THREE.CylinderGeometry(1, 1, 1, 6, 1);
             const mat3D = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28 });
-            const mat4D = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.38 });
+            const mat4D = new THREE.MeshBasicMaterial({ color: 0xff7a5c, transparent: true, opacity: 0.38 });
 
             tesseractCylinders = TESSERACT_EDGES.map(edge => {
                 const mesh = new THREE.Mesh(baseCyl, edge.isW ? mat4D : mat3D);
@@ -1211,7 +1269,7 @@
             const vertexGeo = new THREE.SphereGeometry(0.085, 10, 10);
             tesseractVertexMeshes = TESSERACT_VERTICES.map(v => {
                 const vMat = new THREE.MeshBasicMaterial({
-                    color: v[3] > 0 ? 0xc084fc : 0x38bdf8,
+                    color: v[3] > 0 ? 0xff7a5c : 0x38bdf8,
                     transparent: true,
                     opacity: 0.72
                 });
@@ -1420,7 +1478,7 @@
             if (t > 0.72) bodyScale -= (t - 0.72) * 0.35;
 
             const cStart = new THREE.Color(0x38bdf8);
-            const cMid = new THREE.Color(0xa855f7);
+            const cMid = new THREE.Color(0xff5a3c);
             const cEnd = new THREE.Color(0xfbbf24);
             const col = new THREE.Color();
             if (t < 0.5) col.lerpColors(cStart, cMid, t * 2);
@@ -1529,7 +1587,7 @@
                     group.add(futureCone);
 
                     const pastMat = new THREE.MeshBasicMaterial({
-                        color: 0xc084fc,
+                        color: 0xff7a5c,
                         transparent: true,
                         opacity: 0.12,
                         side: THREE.DoubleSide,
@@ -1599,7 +1657,7 @@
             const coneGeo = new THREE.ConeGeometry(WORLD.CONE, WORLD.CONE, 32, 1, true);
             const futureCone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }));
             futureCone.rotation.x = Math.PI;
-            const pastCone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }));
+            const pastCone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0xff7a5c, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }));
             root.add(futureCone, pastCone);
 
             // Halo luminoso del jugador
@@ -1825,7 +1883,7 @@
 
             const cOxygen = new THREE.Color(0x38bdf8);   // 65.0%
             const cCarbon = new THREE.Color(0xfbbf24);   // 18.5%
-            const cHydrogen = new THREE.Color(0xc084fc); // 9.5%
+            const cHydrogen = new THREE.Color(0xff7a5c); // 9.5%
             const cNitrogen = new THREE.Color(0x34d399); // 7.0%
 
             for (let i = 0; i < atomCount; i++) {
@@ -2024,7 +2082,7 @@
 
             if (stage.mode === 'forge_stars') {
                 // Prólogo: 5 estrellas que forjan los elementos del cuerpo, girando alrededor de tu origen
-                const neb = makeGlow(0xa855f7, 4.2, 0.7);
+                const neb = makeGlow(0xff5a3c, 4.2, 0.7);
                 neb.position.copy(centerPos);
                 neb.userData = { type: 'deco_nebula' };
                 challengeGroup.add(neb);
@@ -2089,7 +2147,7 @@
                 // Etapa 2: Aro objetivo violeta y anillo expansivo cian
                 targetRingMesh = new THREE.Mesh(
                     new THREE.RingGeometry(1.55, 1.75, 48),
-                    new THREE.MeshBasicMaterial({ color: 0xc084fc, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+                    new THREE.MeshBasicMaterial({ color: 0xff7a5c, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
                 );
                 targetRingMesh.rotation.x = Math.PI / 2;
                 targetRingMesh.position.copy(centerPos);
@@ -2224,6 +2282,7 @@
             document.getElementById('hud-bottom').classList.add('hidden');
             document.getElementById('screen-end').classList.remove('hidden');
             loadPastLives();
+            renderQuizEndBox();
         }
 
         function startNewGame() {
@@ -2449,8 +2508,9 @@
 
             // Botones de pantallas
             document.getElementById('btn-start-game').addEventListener('click', () => {
-                chosenBranch = 'balanced';
-                startNewGame();
+                const go = () => { chosenBranch = 'balanced'; startNewGame(); };
+                // Primera partida: 3 preguntas previas (se pueden saltar)
+                if (quizPre === null && !quizSkipped) openQuiz('pre', go); else go();
             });
             document.getElementById('btn-play-again').addEventListener('click', () => {
                 chosenBranch = 'balanced';
@@ -2768,7 +2828,7 @@
                 <li>Regresa a la pregunta detonadora: ¿cambió alguna respuesta?</li>
                 <li>Cierre: el efecto es real pero exagerado; en la Tierra la gravedad resta unos 2 segundos en 90 años.</li>
             </ol>
-            <p><b>Evidencia:</b> un párrafo que explique, con sus datos, por qué su τ fue menor que 90 años.</p>
+            <p><b>Evidencia:</b> el juego hace 3 preguntas antes de la primera partida y las repite al final; la pantalla final muestra los aciertos «antes → después». Complementa con un párrafo que explique, con sus datos, por qué su τ fue menor que 90 años.</p>
 
             <h3>Preguntas de reflexión</h3>
             <p class="muted">Toca cada pregunta para ver la respuesta esperada. Valores aproximados: rama coherente ≈ 78 años, relativista ≈ 58.</p>
@@ -2879,6 +2939,91 @@
             };
             window.addEventListener('hashchange', route);
             route();
+        }
+
+        /**
+         * PREGUNTAS ANTES / DESPUÉS
+         * Antes de jugar no se revela la respuesta (para no enseñarla); al final sí, con explicación.
+         * Los aciertos viven solo en memoria durante la sesión: no se guarda ni se envía nada.
+         */
+        const QUIZ = [
+            { q: 'Dos gemelos se separan: uno viaja por el espacio casi a la velocidad de la luz y regresa. Al reencontrarse…',
+              opts: ['Tienen exactamente la misma edad', 'El que viajó es más joven', 'El que viajó es más viejo'], ok: 1,
+              why: 'El reloj de quien se mueve rápido acumula menos tiempo propio: dτ = dt·√(1 − v²/c²).' },
+            { q: 'Si pasas un tiempo muy cerca de un agujero negro, tu reloj, comparado con uno lejano…',
+              opts: ['Avanza más lento', 'Avanza igual', 'Avanza más rápido'], ok: 0,
+              why: 'Cerca de una gran masa el tiempo corre más lento (dilatación gravitacional). Los satélites GPS corrigen este efecto.' },
+            { q: '¿De dónde viene el carbono de tu cuerpo?',
+              opts: ['Se formó en el Big Bang', 'Se forjó dentro de estrellas', 'Se forma dentro de la Tierra'], ok: 1,
+              why: 'En el Big Bang se formó sobre todo hidrógeno y helio. El carbono se fusiona en el interior de las estrellas.' }
+        ];
+        let quizPre = null, quizPost = null, quizSkipped = false;
+
+        function openQuiz(mode, onDone) {
+            const modal = document.getElementById('modal-quiz');
+            const $ = id => document.getElementById(id);
+            let i = 0, score = 0;
+            const finish = (skipped) => {
+                modal.classList.add('hidden');
+                if (skipped) { if (mode === 'pre') quizSkipped = true; }
+                else if (mode === 'pre') quizPre = score; else quizPost = score;
+                renderQuizEndBox();
+                if (onDone) onDone();
+            };
+            const show = () => {
+                const item = QUIZ[i];
+                $('quiz-kicker').textContent = `${mode === 'pre' ? 'Antes de jugar' : 'Después de jugar'} · ${i + 1} de ${QUIZ.length}`;
+                $('quiz-title').textContent = item.q;
+                $('quiz-why').classList.add('hidden');
+                $('btn-quiz-next').classList.add('hidden');
+                const box = $('quiz-opts');
+                box.innerHTML = '';
+                item.opts.forEach((text, idx) => {
+                    const b = document.createElement('button');
+                    b.className = 'quiz-opt';
+                    b.textContent = text;
+                    b.addEventListener('click', () => {
+                        if (idx === item.ok) score++;
+                        if (mode === 'pre') { next(); return; }
+                        // Después de jugar: retroalimentación inmediata
+                        Array.from(box.children).forEach((el, j) => {
+                            el.disabled = true;
+                            if (j === item.ok) el.classList.add('ok'); else if (j === idx) el.classList.add('bad');
+                        });
+                        $('quiz-why').textContent = (idx === item.ok ? 'Correcto. ' : 'No exactamente. ') + item.why;
+                        $('quiz-why').classList.remove('hidden');
+                        $('btn-quiz-next').textContent = i === QUIZ.length - 1 ? 'Ver mi resultado' : 'Siguiente';
+                        $('btn-quiz-next').classList.remove('hidden');
+                        $('btn-quiz-next').focus();
+                    });
+                    box.appendChild(b);
+                });
+            };
+            const next = () => { i++; if (i >= QUIZ.length) finish(false); else show(); };
+            $('btn-quiz-next').onclick = next;
+            $('btn-quiz-skip').onclick = () => finish(true);
+            modal.classList.remove('hidden');
+            show();
+            $('btn-quiz-skip').focus();
+        }
+
+        function renderQuizEndBox() {
+            const box = document.getElementById('quiz-end-box');
+            if (!box) return;
+            const n = QUIZ.length;
+            if (quizPost === null) {
+                box.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1.5">¿Qué aprendiste?</div>
+                    <button id="btn-quiz-post" class="w-full h-11 rounded-xl bg-white text-slate-950 font-extrabold text-xs sm:text-sm active:scale-95 transition">Responder ${n} preguntas</button>`;
+                document.getElementById('btn-quiz-post').addEventListener('click', () => openQuiz('post', null));
+            } else {
+                const gain = quizPre === null ? '' : (quizPost > quizPre ? ` Mejoraste ${quizPost - quizPre}.` : (quizPost === quizPre ? ' Mismo resultado que al inicio.' : ''));
+                box.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1.5">Lo que aprendiste</div>
+                    <div class="flex items-end gap-4 font-mono">
+                        ${quizPre === null ? '' : `<div><div class="text-2xl font-semibold text-slate-400">${quizPre}/${n}</div><div class="text-[10px] text-slate-400">antes</div></div><div class="text-xl text-slate-500 pb-3">→</div>`}
+                        <div><div class="text-2xl font-semibold text-white">${quizPost}/${n}</div><div class="text-[10px] text-slate-400">después</div></div>
+                    </div>
+                    <p class="text-[11px] text-slate-300 mt-1">Aciertos en las mismas ${n} preguntas.${gain}</p>`;
+            }
         }
 
         /**
@@ -3177,6 +3322,14 @@
             setupIntro(location.hash !== '#docentes');
             setupTeachers();
             setupLab();
+            if (ON_PAGES) {
+                try {
+                    const link = document.createElement('link');
+                    link.rel = 'manifest'; link.href = 'manifest.webmanifest';
+                    document.head.appendChild(link);
+                    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+                } catch (e) { /* sin soporte: el juego sigue funcionando en línea */ }
+            }
             try {
                 if (typeof THREE === 'undefined') {
                     if (++bootAttempts > 80) {

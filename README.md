@@ -11,12 +11,15 @@ Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar 
 - Prólogo (nucleosíntesis estelar) y 6 etapas de vida, con una bifurcación a los 29 años.
 - Dilatación del tiempo calculada con fórmulas reales: `dτ/dt = √(1 − v²/c²) · √(1 − r_s/r)`.
 - Modo laboratorio: eliges velocidad y distancia a un agujero negro, predices tu edad y la compruebas.
+- Tres preguntas antes y después de jugar, para ver cuánto se aprendió.
 - Guía científica que separa hechos, interpretaciones y metáforas.
 - Guía didáctica con secuencia de clase de 50 minutos y vinculación con programas de la SEP.
 
 ## Cómo usarlo
 
-Es un solo archivo: abre `index.html` en un navegador moderno. Necesita conexión para cargar Three.js r128, Tailwind y las fuentes desde sus CDN.
+El juego es un solo archivo: `index.html`. La primera vez necesita conexión para cargar Three.js r128, Tailwind y las fuentes desde sus CDN.
+
+En GitHub Pages funciona además como aplicación instalable: después de la primera visita se puede jugar sin conexión (`sw.js` y `manifest.webmanifest`). `social.png` es la imagen de vista previa al compartir el enlace.
 
 ## Limitaciones conocidas
 

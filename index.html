@@ -138,6 +138,11 @@
         }
         button.glass-panel, #toast-text.glass-panel { background: rgba(9, 11, 18, 0.95); }
         .glow-cta { animation: none; box-shadow: none; }
+        /* Portada: panel plano con filete fino y filas de nivel separadas por líneas */
+        .cover-panel { background: #05060c; border: 1px solid #1c2233; border-radius: 20px; }
+        .cover-row { min-height: 54px; border-bottom: 1px solid #1c2233; }
+        .cover-row:hover .cover-row-title, .cover-row:active .cover-row-title { color: #ffffff; }
+        .cover-row-title { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; }
         #stage-card-title { text-shadow: 0 0 28px rgba(92, 200, 255, .5), 0 0 70px rgba(255, 90, 60, .35) !important; }
         input[type="range"]::-webkit-slider-thumb { background: #eef1f6; border: 2px solid #05060c; border-radius: 3px; width: 16px; height: 22px; }
         input[type="range"] { height: 3px; border-radius: 0; }
@@ -264,51 +269,75 @@
     </section>
 
     <!-- PANTALLA DE INICIO -->
-    <section id="screen-start" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm">
-        <div class="glass-panel rounded-3xl p-5 sm:p-8 max-w-md w-full text-center border border-sky-400/30 max-h-[96vh] overflow-y-auto">
-            <div id="easter-egg-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-semibold uppercase tracking-wider text-sky-300 mb-3 cursor-pointer active:scale-95 transition">
-                <span id="easter-egg-dot" class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
-                <span>Simulación Relativista • 4D</span>
+    <section id="screen-start" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/70">
+        <!-- Portada rediseñada: alineada a la izquierda, diagrama de espacio-tiempo como imagen principal y un solo botón dominante -->
+        <div class="cover-panel max-w-md w-full max-h-[96vh] overflow-y-auto px-5 py-5 sm:px-7 sm:py-7 text-left">
+            <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
+                <div id="easter-egg-badge" class="inline-flex items-center gap-2 py-1 px-1 -mx-1 rounded cursor-pointer active:scale-95 transition">
+                    <span id="easter-egg-dot" class="w-1.5 h-1.5 rounded-full bg-[#5cc8ff]"></span>
+                    <span>Simulación relativista</span>
+                </div>
+                <span class="text-[#ffd166]">4D</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+            <h1 class="mt-3 text-[clamp(26px,8.2vw,40px)] font-extrabold text-[#eef1f6] leading-none">
                 Línea de Universo 4D
             </h1>
-            <p class="text-xs sm:text-sm text-sky-300 font-medium mt-1">
+            <p class="text-[15px] text-slate-400 mt-2">
                 Del Big Bang a tus átomos
             </p>
-            <p class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
-                Traza tu <span class="text-white font-semibold">línea de universo</span> de 0 a 90 años en un diagrama de espacio-tiempo, pasa junto a un agujero negro, elige una rama de vida y descubre <span class="text-white font-semibold">cuánto tiempo propio acumulas</span> frente a un reloj lejano.
-            </p>
+
+            <!-- Diagrama de espacio-tiempo: tu línea (ámbar) se curva junto al agujero negro; el reloj lejano (azul) sigue recto -->
+            <svg role="img" aria-label="Diagrama de espacio-tiempo: tu línea de universo se curva junto a un agujero negro mientras el reloj lejano sigue recto" viewBox="0 4 342 140" class="block w-full h-auto mt-4">
+                <line x1="0" y1="140.5" x2="342" y2="140.5" stroke="#1c2233" stroke-width="1"/>
+                <line x1="96" y1="140" x2="226" y2="10" stroke="#5cc8ff" stroke-width="1" stroke-dasharray="3 5" opacity="0.6"/>
+                <line x1="96" y1="140" x2="0" y2="44" stroke="#5cc8ff" stroke-width="1" stroke-dasharray="3 5" opacity="0.6"/>
+                <line x1="96" y1="140" x2="96" y2="12" stroke="#5cc8ff" stroke-width="1.5"/>
+                <path d="M96 140 C 130 122, 214 104, 206 76 S 122 40, 96 12" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="290" cy="78" r="22" fill="none" stroke="#ff7a5c" stroke-width="1" opacity="0.5"/>
+                <circle cx="290" cy="78" r="13" fill="#000000" stroke="#ff7a5c" stroke-width="1.5"/>
+                <circle cx="96" cy="140" r="4" fill="#eef1f6"/>
+                <circle cx="96" cy="12" r="4" fill="#ffd166"/>
+                <circle cx="206" cy="78" r="3.5" fill="#ffd166"/>
+                <g class="font-mono" font-size="10">
+                    <text x="88" y="24" fill="#8fd8ff" text-anchor="end">reloj lejano</text>
+                    <text x="216" y="81" fill="#ffd166">tú</text>
+                    <text x="14" y="84" fill="#8fd8ff">luz</text>
+                    <text x="338" y="122" fill="#ff9d85" text-anchor="end">agujero negro</text>
+                </g>
+            </svg>
 
             <!-- Se retiraron las tres fichas de fórmulas: la portada ahora muestra los niveles -->
-            <div id="level-list" class="my-4 space-y-2 text-left"></div>
+            <!-- El eje del diagrama hace de filete superior de la lista -->
+            <div id="level-list"></div>
 
-            <div id="past-lives-banner" class="hidden mb-3 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-[11px] text-amber-200 font-medium">
+            <div id="past-lives-banner" class="hidden mt-3 font-mono text-[11px] text-[#ffd166]">
                 ✦ <span id="past-lives-count">0</span> partidas anteriores guardadas en este dispositivo
             </div>
 
-            <button id="btn-start-game" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-sky-400/60 text-slate-100 font-semibold text-xs sm:text-sm active:scale-95 transition">
-                Jugar todo de corrido (unos 20 min)
+            <button id="btn-start-game" class="w-full mt-4 min-h-[54px] px-5 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base flex items-center justify-between gap-3 active:scale-[0.98] transition">
+                <span>Jugar todo de corrido</span>
+                <span class="font-mono text-xs">unos 20 min</span>
             </button>
-            <div class="grid grid-cols-2 gap-2 mt-2">
-                <button id="btn-open-intro" class="py-2.5 px-3 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-sky-400/60 text-sky-200 font-semibold text-xs active:scale-95 transition">
+            <div class="grid grid-cols-2 gap-x-4 mt-2 text-[13.5px] text-[#8fd8ff]">
+                <button id="btn-open-intro" class="min-h-[44px] text-left hover:text-white transition">
                     Ver presentación
                 </button>
-                <button id="btn-open-guide" class="py-2.5 px-3 rounded-2xl bg-slate-900/80 border border-slate-700 hover:border-sky-400/60 text-sky-200 font-semibold text-xs active:scale-95 transition">
+                <button id="btn-open-guide" class="min-h-[44px] text-left hover:text-white transition">
                     Guía científica
                 </button>
-            </div>
-            <button data-open-lab class="w-full mt-2 py-2.5 px-3 rounded-2xl bg-purple-500/15 border border-purple-400/40 hover:border-purple-300 text-purple-200 font-semibold text-xs active:scale-95 transition">
-                Laboratorio: diseña tu trayectoria y predice tu edad
-            </button>
-            <!-- Guía didáctica integrada en el juego: dirección propia #docentes, sin cuenta de Claude -->
-            <div class="mt-3 p-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-left">
-                <button data-open-teachers class="w-full text-left text-[12px] font-bold text-amber-300 hover:text-amber-200">
-                    Para docentes: guía didáctica →
+                <button data-open-lab class="min-h-[44px] text-left hover:text-white transition">
+                    Laboratorio de relojes
                 </button>
-                <div class="flex items-center gap-2 mt-1.5">
-                    <code id="teachers-url" class="selectable flex-1 min-w-0 text-[10.5px] font-mono text-amber-100/90 break-all">https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk#docentes</code>
-                    <button id="btn-copy-teachers-url" class="shrink-0 h-9 px-3 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-bold active:scale-95 transition" aria-label="Copiar la dirección de la guía para docentes">Copiar</button>
+                <button data-open-teachers class="min-h-[44px] text-left hover:text-white transition">
+                    Para docentes
+                </button>
+            </div>
+            <!-- Guía didáctica integrada en el juego: dirección propia #docentes, sin cuenta de Claude -->
+            <div class="mt-2 pt-3 border-t border-[#1c2233]">
+                <div class="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400">Dirección de la guía para docentes</div>
+                <div class="flex items-center gap-3 mt-1.5">
+                    <code id="teachers-url" class="selectable flex-1 min-w-0 text-[11px] font-mono text-slate-300 break-all">https://claude.ai/artifact/7h3a2YswLznr2no7zcsXZk#docentes</code>
+                    <button id="btn-copy-teachers-url" class="shrink-0 min-h-[44px] px-4 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-[#eef1f6] text-xs font-semibold active:scale-95 transition" aria-label="Copiar la dirección de la guía para docentes">Copiar</button>
                 </div>
             </div>
             <!-- Mensaje si WebGL o Three.js no cargan -->
@@ -3232,10 +3261,11 @@
             const nextUp = [1, 2, 3, 4].find(n => !levelsDone[n]) || 0;
             box.innerHTML = [1, 2, 3, 4].map(n => {
                 const L = LEVELS[n], done = !!levelsDone[n], hot = n === nextUp;
-                return `<button data-level="${n}" class="w-full flex items-center gap-3 p-3 rounded-2xl text-left active:scale-95 transition ${hot ? 'bg-white text-slate-950' : 'bg-slate-900/80 border border-slate-700 text-white'}">
-                    <span class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-mono font-semibold text-base ${done ? 'bg-emerald-400 text-slate-950' : (hot ? 'bg-slate-950 text-white' : 'bg-slate-800 text-slate-300')}">${done ? '✓' : n}</span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-extrabold">${L.title}</span><span class="block text-[11px] ${hot ? 'text-slate-700' : 'text-slate-400'}">${L.desc}</span></span>
-                    <span class="shrink-0 text-[10px] font-mono ${hot ? 'text-slate-700' : 'text-slate-400'}">${L.min} min</span>
+                // Fila plana con filete inferior: número en mono (✓ si está completado) y el siguiente nivel resaltado en ámbar
+                return `<button data-level="${n}" class="cover-row w-full flex items-center gap-3.5 py-2.5 text-left transition">
+                    <span class="shrink-0 w-6 font-mono text-xs ${done ? 'text-emerald-300' : (hot ? 'text-[#ffd166]' : 'text-slate-400')}">${done ? '✓<span class="sr-only"> completado</span>' : '0' + n}</span>
+                    <span class="min-w-0 flex-1"><span class="cover-row-title flex items-center gap-2 flex-wrap text-[17px] font-bold leading-tight text-[#eef1f6]">${L.title}${n === 4 ? '<span class="guide-tag tag-hypo font-mono">Hipótesis</span>' : ''}</span><span class="block text-[12.5px] leading-snug text-slate-400 mt-0.5">${L.desc}</span></span>
+                    <span class="shrink-0 font-mono text-[11px] ${hot ? 'text-[#ffd166]' : 'text-slate-400'}">${L.min} min</span>
                 </button>`;
             }).join('');
             box.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(Number(b.dataset.level))));

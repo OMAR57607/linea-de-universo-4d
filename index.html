@@ -1099,6 +1099,8 @@
         let targetW = 0.0;
         // Cámara que sigue al jugador en el eje del tiempo y compensa los paneles (HUD)
         let camTargetY = 0;
+        let camTargetX = 0, camTargetZ = 0;   // La cámara también sigue al jugador en horizontal (con zoom cercano se salía de cuadro)
+        let camTmp = null;
         let uiOffsetPx = 0;
         let sciOpen = false;
         let pulsePhase = 0;
@@ -1487,11 +1489,11 @@
             singularityRing.scale.set(0.62, 0.62, 0.4);
             const disk = new THREE.Mesh(
                 new THREE.RingGeometry(WORLD.RS * 1.25, 1.55, 72),
-                new THREE.MeshBasicMaterial({ map: diskTexture(), transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+                new THREE.MeshBasicMaterial({ map: diskTexture(), transparent: true, opacity: 0.6, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
             );
             disk.scale.set(1 / 0.62, 1 / 0.62, 1);
             singularityRing.add(disk);
-            singularityGroup.add(makeGlow(0xf97316, 3.2, 0.55));
+            singularityGroup.add(makeGlow(0xf97316, 2.4, 0.35));
             horizonHalo.material.opacity = 0.18;
 
             // Línea de universo del agujero negro: se mueve en el espacio con el paso del tiempo → hélice
@@ -2151,6 +2153,8 @@
             const inPrologue = gameState === 'PLAYING' && !!STAGES[currentStageIdx].prologue;
             if (hudAge) hudAge.textContent = inPrologue ? '★' : age;
             activePlayerGroup.visible = !inPrologue; // Aún no has nacido
+            if (singularityGroup) singularityGroup.visible = !inPrologue;
+            if (singularityTrailMesh) singularityTrailMesh.visible = !inPrologue;
 
             // Calcular dilatación temporal por cercanía a la singularidad gravitacional
             // Antes: factor lineal inventado max(0.42, d/3.4) con distancia 3D (mezclaba tiempo y espacio).
@@ -2356,9 +2360,9 @@
                     specs.push({ inside: false, angle: (i / 4) * Math.PI * 2 + 0.6, r: dy + 0.75 + Math.random() * 0.4, dy });
                 }
                 specs.forEach(sp => {
-                    const ev = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
-                    ev.add(makeGlow(0x7dd3fc, 0.9, 0.85));
-                    addHitProxy(ev, 0.28);
+                    const ev = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+                    ev.add(makeGlow(0x7dd3fc, 1.2, 0.85));
+                    addHitProxy(ev, 0.32);
                     ev.userData = { type: sp.inside ? 'event_in' : 'event_out', angle: sp.angle, r: sp.r, dy: sp.dy, collected: false };
                     challengeGroup.add(ev);
                     interactiveTargets.push(ev);
@@ -2510,6 +2514,7 @@
             }
             targetW = 1.0;
             gameState = 'END';
+            setCamDistance(false);
             clearChallengeObjects();
             atomExpansion = 1.0;
             saveCurrentLifeToMultiverse();
@@ -2994,6 +2999,7 @@
         }
         function showLevelMenu() {
             gameState = 'START';
+            setCamDistance(false);
             clearChallengeObjects();
             atomExpansion = 0;
             if (entropyAtomSystem) entropyAtomSystem.material.opacity = 0;
@@ -3049,6 +3055,7 @@
             document.getElementById('hud-top').classList.remove('hidden');
             document.getElementById('hud-bottom').classList.remove('hidden');
 
+            setCamDistance(true);
             setupStageChallenge(currentStageIdx);
             updatePlayerPosition(0.0);
             setTimeout(measureUiOffset, 60);
@@ -3171,6 +3178,13 @@
             uiOffsetPx = (bottomPx - topPx) / 2;
         }
 
+        /** Distancia de cámara: cerca durante el juego (objetos más grandes y fáciles de tocar), lejos en menús y resumen */
+        function setCamDistance(close) {
+            const portrait = window.innerWidth < window.innerHeight;
+            camRadius = close ? (portrait ? 13.5 : 12) : (portrait ? 21 : 18.5);
+            updateCameraPosition();
+        }
+
         function updateCameraPosition() {
             if (!camera) return;
             camPhi = Math.max(0.25, Math.min(Math.PI - 0.25, camPhi));
@@ -3180,7 +3194,9 @@
             camera.position.z = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
             // La órbita se centra en la altura (tiempo) del jugador en lugar del origen
             camera.position.y += camTargetY;
-            camera.lookAt(0, camTargetY, 0);
+            camera.position.x += camTargetX;
+            camera.position.z += camTargetZ;
+            camera.lookAt(camTargetX, camTargetY, camTargetZ);
         }
 
         function onWindowResize() {
@@ -3942,8 +3958,14 @@
             const h = renderer.domElement.clientHeight || window.innerHeight;
             const worldPerPx = (2 * camRadius * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / h;
             const goalY = playerY - (following ? uiOffsetPx * worldPerPx : 0);
-            if (Math.abs(goalY - camTargetY) > 0.001) {
-                camTargetY += (goalY - camTargetY) * (1 - Math.pow(0.92, k));
+            if (!camTmp) camTmp = new THREE.Vector3();
+            let goalX = 0, goalZ = 0;
+            if (following && activePlayerGroup) { activePlayerGroup.getWorldPosition(camTmp); goalX = camTmp.x * 0.75; goalZ = camTmp.z * 0.75; }
+            if (Math.abs(goalY - camTargetY) > 0.001 || Math.abs(goalX - camTargetX) > 0.001 || Math.abs(goalZ - camTargetZ) > 0.001) {
+                const f = 1 - Math.pow(0.92, k);
+                camTargetY += (goalY - camTargetY) * f;
+                camTargetX += (goalX - camTargetX) * f;
+                camTargetZ += (goalZ - camTargetZ) * f;
                 updateCameraPosition();
             }
 

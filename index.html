@@ -174,7 +174,7 @@
         #mini-kicker { font: 400 11px 'IBM Plex Mono', monospace; color: #94a3b8; text-transform: uppercase; letter-spacing: .12em; }
         #mini-title { font: 800 clamp(18px, 5.2vw, 26px)/1.05 'Syne', 'IBM Plex Sans', sans-serif; margin: 6px 0 6px; }
         #mini-goal { font-size: 13px; color: #cbd5e1; min-height: 2.6em; line-height: 1.3; margin: 0; }
-        #mini .mini-stage { flex: 1; min-height: 0; position: relative; }
+        #mini .mini-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
         #mini-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
         #mini .mini-foot { padding: 12px 16px 8px; border-top: 1px solid #1c2233; }
         #mini-msg { font-size: 13px; line-height: 1.4; min-height: 1.4em; margin: 0; user-select: text; }
@@ -182,6 +182,8 @@
         .mini-btn { flex: 1 1 30%; min-height: 48px; padding: 8px 14px; border-radius: 14px; border: 1px solid #1c2233; background: #0b0e17; color: #eef1f6; font-weight: 600; font-size: 14px; }
         .mini-btn:hover { border-color: #8fd8ff; }
         .mini-btn.primary { background: #ffd166; color: #05060c; border-color: #ffd166; font-weight: 600; }
+        .mini-btn:disabled { opacity: .42; cursor: default; }
+        .mini-btn:disabled:hover { border-color: #1c2233; }
         .mini-btn.primary:hover { background: #ffdc85; border-color: #ffdc85; }
         /* Área táctil de 44 px para el enlace de saltar */
         #mini-skip { background: none; border: 0; color: #94a3b8; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; min-height: 44px; padding: 0; }
@@ -346,6 +348,11 @@
             <button id="btn-start-game" class="w-full mt-4 min-h-[54px] px-5 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base flex items-center justify-between gap-3 active:scale-[0.98] transition">
                 <span>Jugar todo de corrido</span>
                 <span class="font-mono text-xs">unos 20 min</span>
+            </button>
+            <!-- Modo adicional (prototipo): no altera el recorrido ni el avance de los niveles -->
+            <button id="btn-battle" class="w-full mt-2 min-h-[48px] px-5 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[#eef1f6] font-semibold text-[15px] flex items-center justify-between gap-3 active:scale-[0.98] transition">
+                <span>Modo batalla</span>
+                <span class="font-mono text-xs text-slate-400">prototipo · nivel 1</span>
             </button>
             <div class="grid grid-cols-2 gap-x-4 mt-2 text-[13.5px] text-[#8fd8ff]">
                 <button id="btn-open-intro" class="min-h-[44px] text-left hover:text-white transition">
@@ -2699,10 +2706,15 @@
             $('mini-msg').textContent = '';
             $('mini-btns').innerHTML = '';
             root.classList.remove('hidden');
+            // Altura reservada para los botones (modo batalla): se aplica antes de medir el lienzo
+            $('mini-btns').style.minHeight = def.footMin ? def.footMin + 'px' : '';
+            cv.style.width = cv.style.height = '';
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const rect = cv.getBoundingClientRect();
             const W = Math.max(200, rect.width), H = Math.max(200, rect.height);
             cv.width = W * dpr; cv.height = H * dpr;
+            // Lienzo de tamaño fijo: si el pie crece (p. ej. con una pregunta), se recorta en vez de deformarse
+            if (def.fixedCanvas) { cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
             let finished = false;
             const done = () => { closeMini(); onDone(); };
             const api = {
@@ -2711,10 +2723,12 @@
                 msg: (t, bad) => { const el = $('mini-msg'); el.textContent = t; el.style.color = bad ? '#ff9d85' : '#eef1f6'; },
                 buttons: list => {
                     const box = $('mini-btns'); box.innerHTML = '';
-                    list.forEach(b => {
+                    // Devuelve los botones creados: el modo batalla los actualiza (costo, espera, bloqueo)
+                    return list.map(b => {
                         const e = document.createElement('button');
                         e.className = 'mini-btn' + (b.primary ? ' primary' : '');
                         e.textContent = b.label; e.onclick = b.fn; box.appendChild(e);
+                        return e;
                     });
                 },
                 win: (text, skipped) => {
@@ -2727,6 +2741,7 @@
                 }
             };
             const game = def.create(api);
+            $('mini-skip').textContent = def.skipLabel || 'Saltar este minijuego';
             $('mini-skip').onclick = () => api.win('', true);
             const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
             cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ } const p = pt(e); if (game.down) game.down(p.x, p.y); };
@@ -3348,6 +3363,338 @@
         };
 
         /**
+         * MODO BATALLA (prototipo, nivel 1): defensa en un carril sobre el mismo motor de minijuegos.
+         * Hechos convertidos en reglas: la fusión da energía hasta el hierro y, visto desde lejos,
+         * el tiempo corre más lento cerca del agujero negro: dτ/dt = √(1 − r_s/r).
+         * Metáfora: el desorden (entropía) no es un ejército; aquí se dibuja como enemigos para poder jugarlo.
+         */
+        const BATTLE_QS = [
+            { q: '¿Por qué todo se mueve más lento cerca del agujero negro?', opts: ['Porque las unidades se cansan', 'Porque junto a una gran masa el tiempo corre más lento', 'Porque ahí el espacio está más frío'], ok: 1,
+              why: 'Visto desde lejos, junto a una gran masa todo ocurre más despacio. Es un efecto real: los satélites GPS lo corrigen todos los días.' },
+            { q: '¿De dónde sale la energía de una estrella?', opts: ['De quemar gas, como una fogata', 'Del agujero negro más cercano', 'De fusionar núcleos ligeros en otros más pesados'], ok: 2,
+              why: 'En el centro de la estrella los núcleos ligeros se fusionan y liberan energía. No es fuego: no necesita oxígeno.' },
+            { q: '¿Qué pasa cuando el núcleo de una estrella grande llega al hierro?', opts: ['Fusionar hierro ya no da energía: colapsa y estalla', 'Brilla más que nunca durante millones de años', 'Se convierte en un planeta'], ok: 0,
+              why: 'Hasta el hierro, fusionar libera energía. Fusionar hierro la consume: la estrella deja de sostenerse y estalla como supernova.' },
+            { q: 'Para fabricar carbono, una estrella junta…', opts: ['Dos hidrógenos', 'Tres helios', 'Un oxígeno y un hierro'], ok: 1,
+              why: 'Tres núcleos de helio se unen casi a la vez. El paso intermedio, el berilio, se deshace en un instante.' },
+            { q: '¿Se puede eliminar el desorden (entropía) para siempre?', opts: ['Sí, con suficiente energía', 'Sí, enfriándolo todo', 'No: solo se mantiene el orden en un lugar gastando energía'], ok: 2,
+              why: 'El desorden total nunca baja. Una estrella, una célula o tú mantienen su orden gastando energía y soltando calor.' },
+            { q: 'El hidrógeno del universo se formó…', opts: ['En los primeros minutos tras el Big Bang', 'Dentro de la Tierra', 'En las supernovas'], ok: 0,
+              why: 'El hidrógeno y casi todo el helio vienen del Big Bang. Los elementos más pesados se fabricaron después, en las estrellas.' },
+            { q: 'Dos relojes iguales: uno lejos y otro junto a un agujero negro. ¿Cuál marca menos tiempo?', opts: ['El lejano', 'El cercano al agujero negro', 'Marcan lo mismo'], ok: 1,
+              why: 'El reloj cercano avanza más lento. Si después se comparan, el cercano habrá contado menos tiempo.' }
+        ];
+        MINIS.battle = {
+            kicker: 'Modo batalla · prototipo · nivel 1',
+            title: 'Estrella contra el desorden',
+            skipLabel: 'Salir de la batalla',
+            footMin: 104, fixedCanvas: true,
+            create(api) {
+                // Unidades: los elementos que tu estrella ya sabe fabricar. Más pesado = más lento y más resistente.
+                const U = {
+                    H:  { n: 'hidrógeno', c: '#8fd8ff', r: 9,  cost: 15,  hp: 40,  dmg: 8,  per: 0.7, sp: 0.085, rng: 0.035, cd: 1.2 },
+                    He: { n: 'helio',     c: '#ffd166', r: 11, cost: 35,  hp: 120, dmg: 13, per: 0.8, sp: 0.070, rng: 0.035, cd: 2.5 },
+                    C:  { n: 'carbono',   c: '#eef1f6', r: 12, cost: 70,  hp: 110, dmg: 26, per: 1.1, sp: 0.060, rng: 0.14,  cd: 4 },
+                    O:  { n: 'oxígeno',   c: '#5cc8ff', r: 14, cost: 120, hp: 460, dmg: 20, per: 0.9, sp: 0.050, rng: 0.035, cd: 7 },
+                    Si: { n: 'silicio',   c: '#b8c0d0', r: 16, cost: 200, hp: 420, dmg: 75, per: 1.6, sp: 0.042, rng: 0.05,  cd: 11, area: 0.06 }
+                };
+                const ORDER = ['H', 'He', 'C', 'O', 'Si', 'Fe'];
+                const FE_COLOR = '#ff5a3c';
+                // Enemigos (metáfora del desorden)
+                const E = {
+                    calor: { n: 'calor',       c: '#ff9d85', r: 8,  hp: 34,  dmg: 6,  per: 0.7, sp: 0.065, rng: 0.035 },
+                    ruido: { n: 'ruido',       c: '#ff5a3c', r: 12, hp: 130, dmg: 13, per: 0.9, sp: 0.050, rng: 0.035 },
+                    turb:  { n: 'turbulencia', c: '#c2331c', r: 18, hp: 520, dmg: 34, per: 1.5, sp: 0.032, rng: 0.045, area: 0.05 }
+                };
+                // Economía por nivel del núcleo (H, He, C, O, Si): cada fusión nueva da más energía por segundo
+                const RATE = [6, 8, 10, 12.5, 15], CAP = [100, 150, 200, 260, 320];
+                const FUSE_COST = [60, 110, 170, 240, 150];   // pasar a He, C, O, Si y, al final, a Fe (supernova)
+                const STAR_HP = 700, FOCUS_HP = 1400, Q_CD = 22;
+                const TOP = 62;
+                const laneY = TOP + (api.H - TOP) * 0.6;
+                const px = x => 38 + x * (api.W - 76);
+                /** Dilatación gravitacional real: r va de 6.15 r_s (junto a tu estrella) a 1.15 r_s (junto al agujero negro) */
+                const dil = x => { const r = 1.15 + (1 - Math.max(0, Math.min(1, x))) * 5; return Math.sqrt(1 - 1 / r); };
+
+                let S, btnEls = {}, lastBtnKey = '';
+                const qOrder = BATTLE_QS.map((_, i) => i).sort(() => Math.random() - 0.5);
+                let qIdx = 0, best = 0;
+                try { best = +localStorage.getItem('lu4d_battle_best') || 0; } catch (e) { best = 0; }
+                const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+                function reset() {
+                    S = { mode: 'intro', T: 0, energy: 50, tier: 0, nova: false, novaT: -1, starHp: STAR_HP, focusHp: FOCUS_HP,
+                          units: [], foes: [], fx: [], cds: { H: 0, He: 0, C: 0, O: 0, Si: 0 }, qcd: 8, spawnT: 5, boss: false, asked: 0, right: 0 };
+                    api.goal('Envía átomos por el carril y apaga el foco de desorden antes de que alcance tu estrella.');
+                    api.msg('Hecho: la fusión y el tiempo lento junto al agujero negro son reales. Metáfora: el desorden dibujado como enemigos.');
+                    api.buttons([{ label: 'Empezar batalla', primary: true, fn: () => { S.mode = 'play'; battleButtons(); api.msg('Toca un átomo para enviarlo. «Fusionar» mejora el núcleo de tu estrella.'); } }]);
+                    btnEls = {}; lastBtnKey = '';
+                }
+
+                function battleButtons() {
+                    const list = Object.keys(U).map(k => ({ label: k, fn: () => deploy(k) }));
+                    list.push({ label: 'Fusionar', fn: fuse });
+                    list.push({ label: 'Pregunta', fn: ask });
+                    const els = api.buttons(list);
+                    btnEls = {};
+                    Object.keys(U).forEach((k, i) => {
+                        const e = els[i]; btnEls[k] = e;
+                        e.style.flex = '1 1 16%'; e.style.padding = '4px 2px'; e.style.lineHeight = '1.15';
+                        e.setAttribute('aria-label', `Enviar ${U[k].n}, cuesta ${U[k].cost} de energía`);
+                    });
+                    btnEls.fuse = els[5]; btnEls.ask = els[6];
+                    els[5].style.flex = els[6].style.flex = '1 1 45%';
+                    lastBtnKey = '';
+                    syncButtons();
+                }
+
+                /** Actualiza textos y estado de los botones solo cuando algo cambia (no en cada cuadro) */
+                function syncButtons() {
+                    if (S.mode !== 'play' || !btnEls.fuse) return;
+                    const st = {};
+                    Object.keys(U).forEach((k, i) => {
+                        const locked = i > Math.min(S.tier, 4);
+                        st[k] = locked ? 'L' : S.cds[k] > 0 ? 'C' : S.energy < U[k].cost ? 'E' : 'ok';
+                    });
+                    const fCost = FUSE_COST[S.tier];
+                    st.fuse = S.nova ? 'N' : S.energy >= fCost ? 'ok' : 'E';
+                    st.ask = S.qcd > 0 ? Math.ceil(S.qcd) : 'ok';
+                    const key = JSON.stringify(st) + S.tier;
+                    if (key === lastBtnKey) return;
+                    lastBtnKey = key;
+                    Object.keys(U).forEach(k => {
+                        const e = btnEls[k], u = U[k], s = st[k];
+                        e.disabled = s !== 'ok';
+                        e.innerHTML = s === 'L'
+                            ? `<span style="display:block;font-weight:800">${k}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#94a3b8">fusiona</span>`
+                            : `<span style="display:block;font-weight:800;color:${u.c}">${k}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#cbd5e1">${u.cost}</span>`;
+                    });
+                    const f = btnEls.fuse;
+                    f.disabled = st.fuse !== 'ok';
+                    f.className = 'mini-btn' + (st.fuse === 'ok' ? ' primary' : '');
+                    f.textContent = S.nova ? 'Estrella apagada' : S.tier < 4 ? `Fusionar → ${ORDER[S.tier + 1]} · ${fCost}` : `Hierro: supernova · ${fCost}`;
+                    const a = btnEls.ask;
+                    a.disabled = st.ask !== 'ok';
+                    a.textContent = st.ask === 'ok' ? 'Pregunta: destello' : `Pregunta en ${st.ask} s`;
+                }
+
+                function deploy(k) {
+                    const u = U[k];
+                    if (S.mode !== 'play' || S.cds[k] > 0 || S.energy < u.cost || ORDER.indexOf(k) > S.tier) return;
+                    S.energy -= u.cost; S.cds[k] = u.cd;
+                    S.units.push({ k, x: 0.03, hp: u.hp, at: 0, oy: (Math.random() - 0.5) * 22, ph: Math.random() * 7 });
+                    sfx.playTone(360 + ORDER.indexOf(k) * 70, 0.12, 'triangle', 0.08);
+                }
+
+                function fuse() {
+                    if (S.mode !== 'play' || S.nova) return;
+                    const cost = FUSE_COST[S.tier];
+                    if (S.energy < cost) return;
+                    S.energy -= cost;
+                    if (S.tier < 4) {
+                        S.tier++;
+                        const el = ORDER[S.tier];
+                        S.fx.push({ t: 0, x: 0, ring: true, c: U[el].c });
+                        api.msg(`Tu estrella ya fusiona ${U[el].n}: más energía por segundo y una unidad nueva (${el}).` + (S.tier === 4 ? ' El siguiente paso es el hierro: piénsalo bien.' : ''));
+                        sfx.playTone(300 + S.tier * 90, 0.25, 'triangle', 0.13);
+                    } else {
+                        // Hierro: fusionarlo no da energía. La estrella colapsa y estalla.
+                        S.tier = 5; S.nova = true; S.novaT = 0;
+                        S.foes.forEach(f => { f.hp -= 400; });
+                        S.focusHp -= FOCUS_HP * 0.35;
+                        api.msg('¡Supernova! Fusionar hierro no da energía: tu estrella estalló. Ya no produce más; usa bien la que te queda.');
+                        sfx.playChord([196, 261.63, 392], 1.0);
+                    }
+                }
+
+                function ask() {
+                    if (S.mode !== 'play' || S.qcd > 0) return;
+                    const Q = BATTLE_QS[qOrder[qIdx++ % qOrder.length]];
+                    S.mode = 'quiz'; S.asked++;
+                    api.goal(Q.q);
+                    api.msg('La batalla está en pausa. Si aciertas, un destello de luz golpea al desorden.');
+                    const resume = () => {
+                        S.mode = 'play';
+                        api.goal('Apaga el foco de desorden antes de que alcance tu estrella.');
+                        battleButtons();
+                    };
+                    const answer = i => {
+                        const ok = i === Q.ok;
+                        if (ok) {
+                            S.right++; S.qcd = Q_CD; S.energy = Math.min(CAP[Math.min(S.tier, 4)], S.energy + 40);
+                            S.foes.forEach(f => { f.hp -= 120; f.x = Math.min(0.97, f.x + 0.12); });
+                            S.fx.push({ t: 0, x: 0, flash: true });
+                            sfx.playChord([523.25, 659.25, 783.99]);
+                        } else S.qcd = Q_CD / 2;
+                        api.goal((ok ? 'Correcto. ' : i < 0 ? '' : 'No es esa. ') + Q.why);
+                        api.msg(ok ? 'Destello de luz: daño a todo el desorden y +40 de energía.' : `La respuesta era: «${Q.opts[Q.ok]}». Habrá otra pregunta en ${Q_CD / 2} s.`, !ok);
+                        api.buttons([{ label: 'Seguir la batalla', primary: true, fn: resume }]);
+                    };
+                    const els = api.buttons(Q.opts.map((o, i) => ({ label: o, fn: () => answer(i) })).concat([{ label: DONT_KNOW, fn: () => answer(-1) }]));
+                    els.forEach(e => { e.style.flex = '1 1 100%'; e.style.textAlign = 'left'; });
+                    btnEls = {};
+                }
+
+                function spawnFoe(kind) {
+                    S.foes.push({ k: kind, x: 0.97, hp: E[kind].hp, at: 0, oy: (Math.random() - 0.5) * 22, ph: Math.random() * 7 });
+                }
+
+                /** Un combatiente avanza o ataca; su reloj propio corre a dil(x) respecto al reloj lejano */
+                function step(a, def, dir, enemies, dt) {
+                    const d = dt * dil(a.x);
+                    let target = null, bd = 1e9;
+                    enemies.forEach(e => { const gap = (e.x - a.x) * dir; if (gap > -0.02 && gap < bd) { bd = gap; target = e; } });
+                    const baseGap = dir > 0 ? 1 - a.x : a.x;
+                    const hitBase = baseGap <= def.rng && (!target || bd > def.rng);
+                    if (target && bd <= def.rng || hitBase) {
+                        a.at += d;
+                        if (a.at >= def.per) {
+                            a.at = 0;
+                            if (hitBase) { if (dir > 0) S.focusHp -= def.dmg; else S.starHp -= def.dmg; }
+                            else if (def.area) enemies.forEach(e => { if (Math.abs(e.x - target.x) <= def.area) e.hp -= def.dmg; });
+                            else target.hp -= def.dmg;
+                            S.fx.push({ t: 0, x: hitBase ? (dir > 0 ? 1 : 0) : target.x, c: def.c, oy: hitBase ? 0 : target.oy });
+                        }
+                    } else a.x += def.sp * dir * d;
+                }
+
+                function end(won) {
+                    S.mode = 'over';
+                    btnEls = {};
+                    const score = `Acertaste ${S.right} de ${S.asked} preguntas.`;
+                    if (won) {
+                        const t = S.T;
+                        if (!best || t < best) { best = t; try { localStorage.setItem('lu4d_battle_best', String(Math.round(t))); } catch (e) { /* sin almacenamiento */ } }
+                        api.goal(`Foco de desorden apagado en ${fmt(t)}. ${score}`);
+                        api.win('Mantuviste el orden gastando energía, como hace una estrella. Recuerda: el desorden como enemigo es una metáfora; la fusión y el tiempo lento junto al agujero negro son hechos.');
+                    } else {
+                        api.goal(`El desorden alcanzó tu estrella. ${score}`);
+                        api.msg('Pista: mejora el núcleo pronto para ganar más energía, y guarda la supernova para el golpe final.', true);
+                        api.buttons([{ label: 'Reintentar', primary: true, fn: reset }]);
+                        sfx.playTone(140, 0.5, 'sawtooth', 0.08);
+                    }
+                }
+
+                reset();
+                return {
+                    get state() { return S; },
+                    dil,
+                    update(dt) {
+                        S.fx = S.fx.filter(f => (f.t += dt) < (f.flash ? 0.6 : f.ring ? 0.7 : 0.25));
+                        if (S.novaT >= 0) S.novaT += dt;
+                        if (S.mode !== 'play') return;
+                        S.T += dt;
+                        if (!S.nova) S.energy = Math.min(CAP[S.tier], S.energy + RATE[S.tier] * dt);
+                        for (const k in S.cds) S.cds[k] = Math.max(0, S.cds[k] - dt);
+                        S.qcd = Math.max(0, S.qcd - dt);
+                        // Oleadas: cada vez más seguidas y con enemigos más pesados
+                        S.spawnT -= dt;
+                        if (S.spawnT <= 0) {
+                            S.spawnT = Math.max(2.2, 5.2 - S.T * 0.015);
+                            const r = Math.random();
+                            spawnFoe(S.T > 70 && r < Math.min(0.18, 0.05 + S.T * 0.0006) ? 'turb' : S.T > 14 && r < 0.45 ? 'ruido' : 'calor');
+                        }
+                        if (!S.boss && S.focusHp < FOCUS_HP * 0.5) {
+                            S.boss = true; spawnFoe('turb'); spawnFoe('calor');
+                            api.msg('El foco de desorden reacciona: ¡llega una turbulencia!', true);
+                        }
+                        S.units.forEach(u => step(u, U[u.k], 1, S.foes, dt));
+                        S.foes.forEach(f => step(f, E[f.k], -1, S.units, dt));
+                        S.units = S.units.filter(u => u.hp > 0);
+                        S.foes = S.foes.filter(f => f.hp > 0);
+                        if (S.focusHp <= 0) { S.focusHp = 0; end(true); }
+                        else if (S.starHp <= 0) { S.starHp = 0; end(false); }
+                        else syncButtons();
+                    },
+                    draw(ctx) {
+                        const W = api.W, H = api.H, tier = Math.min(S.tier, 4);
+                        const t = performance.now() / 1000;
+                        // --- Marcador: energía y cadena del núcleo ---
+                        mMono(ctx, 'ENERGÍA', 12, 12, 9, '#94a3b8', 'left');
+                        const bw = Math.min(150, W * 0.36);
+                        ctx.fillStyle = '#1c2233'; mRound(ctx, 12, 22, bw, 8, 4); ctx.fill();
+                        ctx.fillStyle = S.nova ? '#94a3b8' : '#ffd166'; mRound(ctx, 12, 22, bw * Math.min(1, S.energy / CAP[tier]), 8, 4); ctx.fill();
+                        mMono(ctx, `${Math.floor(S.energy)} / ${CAP[tier]}` + (S.nova ? '  +0/s' : `  +${RATE[tier]}/s`), 12, 42, 10, '#eef1f6', 'left');
+                        mMono(ctx, fmt(S.T) + (best ? `  mejor ${fmt(best)}` : ''), W - 12, 42, 10, '#94a3b8', 'right');
+                        const stepX = Math.min(26, (W - bw - 40) / ORDER.length), cx0 = W - 12 - stepX * (ORDER.length - 0.5);
+                        mMono(ctx, 'NÚCLEO', cx0 - stepX / 2 + 2, 12, 9, '#94a3b8', 'left');
+                        ORDER.forEach((el, i) => {
+                            const x = cx0 + i * stepX + stepX / 2 - 2, on = i <= S.tier;
+                            ctx.globalAlpha = on ? 1 : 0.28;
+                            ctx.fillStyle = el === 'Fe' ? FE_COLOR : U[el].c; ctx.beginPath(); ctx.arc(x, 27, 9, 0, 7); ctx.fill();
+                            mText(ctx, el, x, 27.5, 9, '#05060c', 'center', 800);
+                            ctx.globalAlpha = 1;
+                        });
+                        ctx.fillStyle = '#1c2233'; ctx.fillRect(0, TOP - 6, W, 1);
+
+                        // --- Zona de tiempo lento: más roja cuanto más despacio corre el reloj ---
+                        const g = ctx.createLinearGradient(px(0.35), 0, px(1), 0);
+                        g.addColorStop(0, 'rgba(255,90,60,0)'); g.addColorStop(1, 'rgba(255,90,60,0.22)');
+                        ctx.fillStyle = g; ctx.fillRect(px(0.35), TOP, px(1) - px(0.35) + 38, H - TOP);
+                        ctx.fillStyle = '#1c2233'; ctx.fillRect(px(0), laneY + 26, px(1) - px(0), 1);
+                        // Regla del reloj: cuánto avanza el tiempo en cada punto respecto al reloj lejano
+                        mMono(ctx, 'RELOJ', px(0), H - 12, 9, '#94a3b8', 'left');
+                        [0.25, 0.5, 0.75, 0.95].forEach(x => {
+                            ctx.fillStyle = '#334155'; ctx.fillRect(px(x), laneY + 26, 1, 6);
+                            mMono(ctx, '×' + dil(x).toFixed(2), px(x), H - 12, 10, x > 0.7 ? '#ff9d85' : '#8fd8ff');
+                        });
+
+                        // --- Agujero negro y foco de desorden ---
+                        const hx = px(1) + 22;
+                        ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
+                        ctx.beginPath(); ctx.arc(hx, laneY - 8, 46, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+                        ctx.fillStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, laneY - 8, 30, 0, 7); ctx.fill(); ctx.stroke();
+                        if (S.focusHp > 0) {
+                            ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 2;
+                            for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.9 - i * 0.25; ctx.beginPath(); ctx.arc(px(1), laneY - 8, 9 + i * 5 + Math.sin(t * 3 + i) * 1.5, t * (1.2 + i * 0.4) * dil(1), t * (1.2 + i * 0.4) * dil(1) + 4.2); ctx.stroke(); }
+                            ctx.globalAlpha = 1;
+                        }
+                        // --- Tu estrella (o lo que queda de ella) ---
+                        const sx = px(0) - 6, sc = S.nova ? '#eef1f6' : U[ORDER[tier]].c;
+                        mDot(ctx, sx, laneY - 8, S.nova ? 7 : 17 + Math.sin(t * 2) * 1.2, sc, S.nova ? 0.7 : 1);
+                        if (S.novaT >= 0 && S.novaT < 1.4) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.globalAlpha = 1 - S.novaT / 1.4; ctx.beginPath(); ctx.arc(sx, laneY - 8, S.novaT * W * 0.8, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+                        // Barras de vida de las dos bases
+                        const hpBar = (x, frac, col, label, align) => {
+                            const w = 64, x0 = align === 'left' ? x : x - w;
+                            mMono(ctx, label, align === 'left' ? x0 : x0 + w, TOP + 8, 9, '#94a3b8', align);
+                            ctx.fillStyle = '#1c2233'; mRound(ctx, x0, TOP + 16, w, 6, 3); ctx.fill();
+                            ctx.fillStyle = col; mRound(ctx, x0, TOP + 16, w * Math.max(0, frac), 6, 3); ctx.fill();
+                        };
+                        hpBar(10, S.starHp / STAR_HP, '#ffd166', 'TU ESTRELLA', 'left');
+                        hpBar(W - 10, S.focusHp / FOCUS_HP, '#ff5a3c', 'DESORDEN', 'right');
+
+                        // --- Combatientes: el vaivén también se frena con la dilatación ---
+                        const body = (o, def, foe) => {
+                            const f = dil(o.x), x = px(o.x), y = laneY + o.oy + Math.sin(t * 6 * f + o.ph) * 2;
+                            if (foe) {
+                                ctx.fillStyle = def.c; ctx.beginPath();
+                                for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + t * 2 * f + o.ph, r = def.r * (i % 2 ? 0.62 : 1.1); ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); }
+                                ctx.closePath(); ctx.fill();
+                            } else {
+                                mDot(ctx, x, y, def.r, def.c);
+                                mText(ctx, o.k, x, y + 0.5, def.r * 0.95, '#05060c', 'center', 800);
+                            }
+                            if (o.hp < def.hp) { ctx.fillStyle = '#1c2233'; ctx.fillRect(x - def.r, y - def.r - 6, def.r * 2, 2.5); ctx.fillStyle = foe ? '#ff9d85' : '#34d399'; ctx.fillRect(x - def.r, y - def.r - 6, def.r * 2 * Math.max(0, o.hp / def.hp), 2.5); }
+                        };
+                        S.foes.forEach(f => body(f, E[f.k], true));
+                        S.units.forEach(u => body(u, U[u.k], false));
+                        // Reloj de tu unidad más adelantada: así se ve cuánto la frena el agujero negro
+                        const lead = S.units.reduce((m, u) => (!m || u.x > m.x ? u : m), null);
+                        if (lead) mMono(ctx, `su reloj ×${dil(lead.x).toFixed(2)}`, Math.min(W - 52, Math.max(52, px(lead.x))), laneY - 42, 10, '#ffd166');
+                        // Efectos
+                        S.fx.forEach(f => {
+                            if (f.flash) { ctx.fillStyle = '#8fd8ff'; ctx.globalAlpha = 0.35 * (1 - f.t / 0.6); ctx.fillRect(0, TOP, W, H - TOP); }
+                            else if (f.ring) { ctx.strokeStyle = f.c; ctx.lineWidth = 3; ctx.globalAlpha = 1 - f.t / 0.7; ctx.beginPath(); ctx.arc(sx, laneY - 8, 18 + f.t * 90, 0, 7); ctx.stroke(); }
+                            else mDot(ctx, px(f.x), laneY + (f.oy || -8), 3 + f.t * 26, f.c, 0.6 * (1 - f.t / 0.25));
+                            ctx.globalAlpha = 1;
+                        });
+                        if (S.mode === 'quiz') { ctx.fillStyle = 'rgba(5,6,12,.72)'; ctx.fillRect(0, TOP - 5, W, H - TOP + 5); mMono(ctx, 'PAUSA · RESPONDE ABAJO', W / 2, laneY - 8, 11, '#8fd8ff'); }
+                    }
+                };
+            }
+        };
+
+        /**
          * NIVELES: progreso, menú y pantalla de nivel completado
          */
         function loadLevels() {
@@ -3664,6 +4011,11 @@
             });
 
             // Botones de pantallas
+            // Modo batalla: se abre sobre la portada y, al terminar o salir, vuelve a ella
+            document.getElementById('btn-battle').addEventListener('click', () => {
+                sfx.init && sfx.init();
+                openMini('battle', () => document.getElementById('btn-battle').focus());
+            });
             document.getElementById('btn-start-game').addEventListener('click', () => {
                 const go = () => { currentLevel = 0; chosenBranch = 'balanced'; startNewGame(); };
                 // Primera partida: 3 preguntas previas (se pueden saltar)

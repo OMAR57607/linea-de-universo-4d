@@ -1,7 +1,7 @@
 {
   "name": "Línea de Universo 4D",
   "short_name": "Universo 4D",
-  "description": "Juego educativo sobre relatividad, entropía y el origen estelar de los átomos.",
+  "description": "Juego educativo: cuatro batallas donde la física es la regla, sobre fusión, vida, relatividad e ideas sin comprobar.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

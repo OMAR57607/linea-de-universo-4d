@@ -11,6 +11,7 @@ Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar 
 - Cuatro niveles que se juegan por separado: 1 El universo, 2 La Tierra y la vida, 3 Tu vida, 4 Ideas en la frontera (la nave de Teseo, cuerdas y multiverso, siempre etiquetadas como filosofía o hipótesis). El avance se guarda en el dispositivo.
 - Cada etapa tiene su propia mecánica: fábrica de estrellas (fusión nuclear), ordenar la historia de la Tierra, conectar neuronas, cono de luz, honda gravitacional, mantener el orden (energía y calor), memorama de recuerdos y más.
 - Cuatro prólogos en orden cronológico (el Big Bang, el cosmos, el origen estelar de los átomos y la historia de la Tierra y la vida) y 6 etapas de vida, con una decisión a los 29 años.
+- **Modo batalla (prototipo, nivel 1):** defensa en un carril. Tu estrella fusiona H → He → C → O → Si para ganar energía y enviar átomos contra un foco de desorden; cerca del agujero negro todo va más lento con la fórmula real `√(1 − r_s/r)`; llegar al hierro provoca la supernova y apaga la producción; contestar bien una pregunta lanza un destello. El desorden como enemigo es una metáfora y así se indica en pantalla. No altera el recorrido ni el avance de los niveles.
 - Textos en lenguaje sencillo, pensados para todas las edades.
 - Cada idea se etiqueta como hecho, interpretación, metáfora o hipótesis (por ejemplo, el «universo de la nada» y la teoría de cuerdas aparecen como hipótesis sin confirmar).
 - Dilatación del tiempo calculada con fórmulas reales: `dτ/dt = √(1 − v²/c²) · √(1 − r_s/r)`.

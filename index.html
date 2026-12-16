@@ -352,7 +352,7 @@
             <!-- Modo adicional (prototipo): no altera el recorrido ni el avance de los niveles -->
             <button id="btn-battle" class="w-full mt-2 min-h-[48px] px-5 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[#eef1f6] font-semibold text-[15px] flex items-center justify-between gap-3 active:scale-[0.98] transition">
                 <span>Modo batalla</span>
-                <span class="font-mono text-xs text-slate-400">prototipo · nivel 1</span>
+                <span class="font-mono text-xs text-slate-400">prototipo · niveles 1 y 2</span>
             </button>
             <div class="grid grid-cols-2 gap-x-4 mt-2 text-[13.5px] text-[#8fd8ff]">
                 <button id="btn-open-intro" class="min-h-[44px] text-left hover:text-white transition">
@@ -2731,6 +2731,8 @@
                         return e;
                     });
                 },
+                // Cambia a otro minijuego conservando el mismo regreso (niveles del modo batalla)
+                switchTo: k => openMini(k, onDone),
                 win: (text, skipped) => {
                     if (finished) return;
                     finished = true;
@@ -3384,65 +3386,145 @@
             { q: 'Dos relojes iguales: uno lejos y otro junto a un agujero negro. ¿Cuál marca menos tiempo?', opts: ['El lejano', 'El cercano al agujero negro', 'Marcan lo mismo'], ok: 1,
               why: 'El reloj cercano avanza más lento. Si después se comparan, el cercano habrá contado menos tiempo.' }
         ];
-        MINIS.battle = {
-            kicker: 'Modo batalla · prototipo · nivel 1',
-            title: 'Estrella contra el desorden',
-            skipLabel: 'Salir de la batalla',
-            footMin: 104, fixedCanvas: true,
-            create(api) {
+        const BATTLE_QS2 = [
+            { q: '¿Qué apareció primero en la Tierra?', opts: ['Las bacterias', 'Las células con núcleo', 'Los trilobites'], ok: 0,
+              why: 'Las bacterias llevan aquí al menos 3 500 millones de años. Las células con núcleo tardaron unos 1 500 millones de años más.' },
+            { q: '¿Convivieron los humanos con los dinosaurios?', opts: ['Sí, durante miles de años', 'No: nos separan unos 66 millones de años', 'Solo con los más pequeños'], ok: 1,
+              why: 'Los dinosaurios (salvo las aves) se extinguieron hace 66 millones de años. Nuestra especie tiene unos 300 000 años.' },
+            { q: '¿Qué acabó con casi todos los dinosaurios?', opts: ['Una glaciación lenta', 'Los cazaron los mamíferos', 'El impacto de un asteroide'], ok: 2,
+              why: 'Un asteroide cayó hace 66 millones de años en lo que hoy es Yucatán (cráter de Chicxulub). Las aves son los dinosaurios que sobrevivieron.' },
+            { q: 'Los trilobites vivieron…', opts: ['En el mar, mucho antes que los dinosaurios', 'En la selva, junto a los dinosaurios', 'En el hielo, hace 10 000 años'], ok: 0,
+              why: 'Fueron animales marinos que aparecieron hace unos 520 millones de años y se extinguieron antes de que existieran los dinosaurios.' }
+        ];
+        /** Enemigos: mismas reglas en todos los niveles; cada nivel solo les cambia el nombre */
+        const BATTLE_FOES = names => ({
+            calor: { n: names[0], c: '#ff9d85', r: 8,  hp: 34,  dmg: 6,  per: 0.7, sp: 0.065, rng: 0.035 },
+            ruido: { n: names[1], c: '#ff5a3c', r: 12, hp: 130, dmg: 13, per: 0.9, sp: 0.050, rng: 0.035 },
+            turb:  { n: names[2], c: '#c2331c', r: 18, hp: 520, dmg: 34, per: 1.5, sp: 0.032, rng: 0.045, area: 0.05 }
+        });
+        /**
+         * Niveles del modo batalla. Cada uno define sus unidades (en el orden en que se desbloquean),
+         * su paso final y sus textos; el motor (makeBattle) es el mismo.
+         */
+        const BATTLE_LEVELS = {
+            battle: {
+                kicker: 'Modo batalla · prototipo · nivel 1',
+                title: 'Estrella contra el desorden',
                 // Unidades: los elementos que tu estrella ya sabe fabricar. Más pesado = más lento y más resistente.
-                const U = {
+                U: {
                     H:  { n: 'hidrógeno', c: '#8fd8ff', r: 9,  cost: 15,  hp: 40,  dmg: 8,  per: 0.7, sp: 0.085, rng: 0.035, cd: 1.2 },
                     He: { n: 'helio',     c: '#ffd166', r: 11, cost: 35,  hp: 120, dmg: 13, per: 0.8, sp: 0.070, rng: 0.035, cd: 2.5 },
                     C:  { n: 'carbono',   c: '#eef1f6', r: 12, cost: 70,  hp: 110, dmg: 26, per: 1.1, sp: 0.060, rng: 0.14,  cd: 4 },
                     O:  { n: 'oxígeno',   c: '#5cc8ff', r: 14, cost: 120, hp: 460, dmg: 20, per: 0.9, sp: 0.050, rng: 0.035, cd: 7 },
                     Si: { n: 'silicio',   c: '#b8c0d0', r: 16, cost: 200, hp: 420, dmg: 75, per: 1.6, sp: 0.042, rng: 0.05,  cd: 11, area: 0.06 }
-                };
-                const ORDER = ['H', 'He', 'C', 'O', 'Si', 'Fe'];
-                const FE_COLOR = '#ff5a3c';
-                // Enemigos (metáfora del desorden)
-                const E = {
-                    calor: { n: 'calor',       c: '#ff9d85', r: 8,  hp: 34,  dmg: 6,  per: 0.7, sp: 0.065, rng: 0.035 },
-                    ruido: { n: 'ruido',       c: '#ff5a3c', r: 12, hp: 130, dmg: 13, per: 0.9, sp: 0.050, rng: 0.035 },
-                    turb:  { n: 'turbulencia', c: '#c2331c', r: 18, hp: 520, dmg: 34, per: 1.5, sp: 0.032, rng: 0.045, area: 0.05 }
-                };
-                // Economía por nivel del núcleo (H, He, C, O, Si): cada fusión nueva da más energía por segundo
+                },
+                ORDER: ['H', 'He', 'C', 'O', 'Si', 'Fe'], finalColor: '#ff5a3c',
+                E: BATTLE_FOES(['calor', 'ruido', 'turbulencia']),   // metáfora del desorden
+                QS: BATTLE_QS, bestKey: 'lu4d_battle_best',
+                hole: true,                    // agujero negro: el tiempo corre más lento cerca de él
+                focusHp: 1400, finalCost: 150, finalFocusDmg: 0.35, stopIncome: true,
+                L: { chain: 'NÚCLEO', home: 'TU ESTRELLA', foe: 'DESORDEN', locked: 'fusiona', done: 'Estrella apagada' },
+                goal: 'Envía átomos por el carril y apaga el foco de desorden antes de que alcance tu estrella.',
+                introMsg: 'Hecho: la fusión y el tiempo lento junto al agujero negro son reales. Metáfora: el desorden dibujado como enemigos.',
+                startMsg: 'Toca un átomo para enviarlo. «Fusionar» mejora el núcleo de tu estrella.',
+                upLabel: (el, cost) => `Fusionar → ${el} · ${cost}`,
+                finalLabel: cost => `Hierro: supernova · ${cost}`,
+                upMsg: (el, u, last) => `Tu estrella ya fusiona ${u.n}: más energía por segundo y una unidad nueva (${el}).` + (last ? ' El siguiente paso es el hierro: piénsalo bien.' : ''),
+                finalMsg: '¡Supernova! Fusionar hierro no da energía: tu estrella estalló. Ya no produce más; usa bien la que te queda.',
+                bossMsg: 'El foco de desorden reacciona: ¡llega una turbulencia!',
+                pauseMsg: 'La batalla está en pausa. Si aciertas, un destello de luz golpea al desorden.',
+                flashMsg: 'Destello de luz: daño a todo el desorden y +40 de energía.',
+                winGoal: 'Foco de desorden apagado en',
+                winText: 'Mantuviste el orden gastando energía, como hace una estrella. Recuerda: el desorden como enemigo es una metáfora; la fusión y el tiempo lento junto al agujero negro son hechos.',
+                loseGoal: 'El desorden alcanzó tu estrella.',
+                loseHint: 'Pista: mejora el núcleo pronto para ganar más energía, y guarda la supernova para el golpe final.',
+                other: { kind: 'battle2', label: 'Ir al nivel 2: la vida' }
+            },
+            battle2: {
+                kicker: 'Modo batalla · prototipo · nivel 2',
+                title: 'La vida contra la extinción',
+                // Unidades: seres vivos en el orden en que aparecieron. Las fechas coinciden con la línea de tiempo del nivel 2.
+                U: {
+                    Ba: { n: 'bacterias',                   when: 'Hace al menos 3 500 millones de años', c: '#34d399', r: 10, cost: 15,  hp: 40,  dmg: 8,  per: 0.7, sp: 0.085, rng: 0.035, cd: 1.2 },
+                    Eu: { n: 'células con núcleo',          when: 'Hace unos 2 000 millones de años',     c: '#6ee7b7', r: 11, cost: 35,  hp: 120, dmg: 13, per: 0.8, sp: 0.070, rng: 0.035, cd: 2.5 },
+                    Tr: { n: 'trilobites',                  when: 'Hace unos 520 millones de años',       c: '#ffd166', r: 12, cost: 70,  hp: 110, dmg: 26, per: 1.1, sp: 0.060, rng: 0.14,  cd: 4 },
+                    An: { n: 'anfibios',                    when: 'Hace unos 370 millones de años',       c: '#5cc8ff', r: 14, cost: 120, hp: 460, dmg: 20, per: 0.9, sp: 0.050, rng: 0.035, cd: 7 },
+                    Di: { n: 'dinosaurios',                 when: 'Hace 230 millones de años',            c: '#ff9d85', r: 16, cost: 200, hp: 420, dmg: 75, per: 1.6, sp: 0.042, rng: 0.05,  cd: 11, area: 0.06 },
+                    Ma: { n: 'mamíferos grandes',           when: 'Hace 66 millones de años',             c: '#eef1f6', r: 15, cost: 130, hp: 400, dmg: 55, per: 1.2, sp: 0.055, rng: 0.05,  cd: 6,  area: 0.05 }
+                },
+                ORDER: ['Ba', 'Eu', 'Tr', 'An', 'Di', 'Ma'], finalColor: '#eef1f6',
+                E: BATTLE_FOES(['frío', 'ceniza', 'gran extinción']),   // metáfora: las extinciones no son un ejército
+                QS: BATTLE_QS2, quizLevel: 2, bestKey: 'lu4d_battle2_best',
+                hole: false,
+                pace: 1.4,                     // sin agujero negro los enemigos no se frenan al salir: sus oleadas van más espaciadas
+                focusHp: 1500, finalCost: 120, finalFocusDmg: 0.15, stopIncome: false,
+                finalKills: 'Di', finalSwap: { Di: 'Ma' },   // el asteroide acaba con los dinosaurios; su lugar lo ocupan los mamíferos
+                L: { chain: 'ERA', home: 'LA VIDA', foe: 'EXTINCIÓN', locked: 'avanza', done: 'Era de los mamíferos' },
+                goal: 'Envía seres vivos por el carril y apaga el foco de extinción antes de que acabe con la vida.',
+                introMsg: 'Hecho: el orden y las fechas en que apareció cada grupo. Metáfora: las extinciones dibujadas como enemigos.',
+                startMsg: 'Toca un ser vivo para enviarlo. «Avanzar» te lleva a la siguiente era de la historia de la vida.',
+                upLabel: (el, cost) => `Avanzar → ${el} · ${cost}`,
+                finalLabel: cost => `Hace 66 Ma: asteroide · ${cost}`,
+                upMsg: (el, u, last) => `${u.when}: aparecen ${u.n} (${el}).` + (last ? ' Lo siguiente es el asteroide: perderás a los dinosaurios.' : ''),
+                finalMsg: 'Hace 66 millones de años cayó un asteroide: se extinguen los dinosaurios (menos las aves) y los mamíferos ocupan su lugar.',
+                bossMsg: 'El foco reacciona: ¡llega una gran extinción!',
+                pauseMsg: 'La batalla está en pausa. Si aciertas, un destello golpea a todas las amenazas.',
+                flashMsg: 'Destello: daño a todas las amenazas y +40 de energía.',
+                winGoal: 'Foco de extinción apagado en',
+                winText: 'La vida lleva más de 3 500 millones de años sin interrumpirse, aunque ha pasado por varias grandes extinciones. Recuerda: aquí son enemigos solo como metáfora; el orden y las fechas son hechos.',
+                loseGoal: 'La extinción alcanzó a la vida.',
+                loseHint: 'Pista: avanza de era pronto para tener seres más resistentes; el asteroide elimina a tus dinosaurios, pero trae a los mamíferos.',
+                other: { kind: 'battle', label: 'Ir al nivel 1: la estrella' }
+            }
+        };
+        function makeBattle(kind) {
+          const cfg = BATTLE_LEVELS[kind];
+          return {
+            kicker: cfg.kicker,
+            title: cfg.title,
+            skipLabel: 'Salir de la batalla',
+            footMin: 104, fixedCanvas: true,
+            create(api) {
+                const { U, ORDER, E, L } = cfg, FOCUS_HP = cfg.focusHp;
+                const FE_COLOR = cfg.finalColor;
+                const SLOTS = ORDER.slice(0, 5);     // los cinco botones de unidad
+                // Economía por paso (0 a 4): cada mejora da más energía por segundo
                 const RATE = [6, 8, 10, 12.5, 15], CAP = [100, 150, 200, 260, 320];
-                const FUSE_COST = [60, 110, 170, 240, 150];   // pasar a He, C, O, Si y, al final, a Fe (supernova)
-                const STAR_HP = 700, FOCUS_HP = 1400, Q_CD = 22;
+                const FUSE_COST = [60, 110, 170, 240, cfg.finalCost];   // cuatro mejoras y, al final, el paso que cambia las reglas
+                const STAR_HP = 700, Q_CD = 22;
                 const TOP = 62;
                 const laneY = TOP + (api.H - TOP) * 0.6;
                 const px = x => 38 + x * (api.W - 76);
-                /** Dilatación gravitacional real: r va de 6.15 r_s (junto a tu estrella) a 1.15 r_s (junto al agujero negro) */
-                const dil = x => { const r = 1.15 + (1 - Math.max(0, Math.min(1, x))) * 5; return Math.sqrt(1 - 1 / r); };
+                /** Dilatación gravitacional real: r va de 6.15 r_s (junto a tu estrella) a 1.15 r_s (junto al agujero negro). Sin agujero negro no hay efecto. */
+                const dil = x => { if (!cfg.hole) return 1; const r = 1.15 + (1 - Math.max(0, Math.min(1, x))) * 5; return Math.sqrt(1 - 1 / r); };
 
                 let S, btnEls = {}, lastBtnKey = '';
-                const qOrder = BATTLE_QS.map((_, i) => i).sort(() => Math.random() - 0.5);
+                const QS = cfg.QS.concat(cfg.quizLevel ? QUIZ_BANK[cfg.quizLevel] : []);   // preguntas propias más, si se indica, las del cuestionario del nivel
+                const qOrder = QS.map((_, i) => i).sort(() => Math.random() - 0.5);
                 let qIdx = 0, best = 0;
-                try { best = +localStorage.getItem('lu4d_battle_best') || 0; } catch (e) { best = 0; }
+                try { best = +localStorage.getItem(cfg.bestKey) || 0; } catch (e) { best = 0; }
                 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
                 function reset() {
                     S = { mode: 'intro', T: 0, energy: 50, tier: 0, nova: false, novaT: -1, starHp: STAR_HP, focusHp: FOCUS_HP,
-                          units: [], foes: [], fx: [], cds: { H: 0, He: 0, C: 0, O: 0, Si: 0 }, qcd: 8, spawnT: 5, boss: false, asked: 0, right: 0 };
-                    api.goal('Envía átomos por el carril y apaga el foco de desorden antes de que alcance tu estrella.');
-                    api.msg('Hecho: la fusión y el tiempo lento junto al agujero negro son reales. Metáfora: el desorden dibujado como enemigos.');
-                    api.buttons([{ label: 'Empezar batalla', primary: true, fn: () => { S.mode = 'play'; battleButtons(); api.msg('Toca un átomo para enviarlo. «Fusionar» mejora el núcleo de tu estrella.'); } }]);
+                          units: [], foes: [], fx: [], cds: Object.fromEntries(Object.keys(U).map(k => [k, 0])), qcd: 8, spawnT: 5, boss: false, asked: 0, right: 0 };
+                    api.goal(cfg.goal);
+                    api.msg(cfg.introMsg);
+                    api.buttons([{ label: 'Empezar batalla', primary: true, fn: () => { S.mode = 'play'; battleButtons(); api.msg(cfg.startMsg); } },
+                                 { label: cfg.other.label, fn: () => api.switchTo(cfg.other.kind) }]);
                     btnEls = {}; lastBtnKey = '';
                 }
 
+                /** Unidad de cada botón: tras el paso final, un nivel puede sustituir una por otra (dinosaurios → mamíferos) */
+                const slotKey = i => (S.nova && cfg.finalSwap && cfg.finalSwap[SLOTS[i]]) || SLOTS[i];
+
                 function battleButtons() {
-                    const list = Object.keys(U).map(k => ({ label: k, fn: () => deploy(k) }));
-                    list.push({ label: 'Fusionar', fn: fuse });
+                    const list = SLOTS.map((_, i) => ({ label: slotKey(i), fn: () => deploy(slotKey(i)) }));
+                    list.push({ label: 'Mejorar', fn: fuse });
                     list.push({ label: 'Pregunta', fn: ask });
                     const els = api.buttons(list);
-                    btnEls = {};
-                    Object.keys(U).forEach((k, i) => {
-                        const e = els[i]; btnEls[k] = e;
-                        e.style.flex = '1 1 16%'; e.style.padding = '4px 2px'; e.style.lineHeight = '1.15';
-                        e.setAttribute('aria-label', `Enviar ${U[k].n}, cuesta ${U[k].cost} de energía`);
-                    });
-                    btnEls.fuse = els[5]; btnEls.ask = els[6];
+                    btnEls = { slots: els.slice(0, 5), fuse: els[5], ask: els[6] };
+                    btnEls.slots.forEach(e => { e.style.flex = '1 1 16%'; e.style.padding = '4px 2px'; e.style.lineHeight = '1.15'; });
                     els[5].style.flex = els[6].style.flex = '1 1 45%';
                     lastBtnKey = '';
                     syncButtons();
@@ -3452,38 +3534,39 @@
                 function syncButtons() {
                     if (S.mode !== 'play' || !btnEls.fuse) return;
                     const st = {};
-                    Object.keys(U).forEach((k, i) => {
-                        const locked = i > Math.min(S.tier, 4);
-                        st[k] = locked ? 'L' : S.cds[k] > 0 ? 'C' : S.energy < U[k].cost ? 'E' : 'ok';
+                    SLOTS.forEach((_, i) => {
+                        const k = slotKey(i), locked = i > Math.min(S.tier, 4);
+                        st[i] = k + (locked ? 'L' : S.cds[k] > 0 ? 'C' : S.energy < U[k].cost ? 'E' : 'ok');
                     });
-                    const fCost = FUSE_COST[S.tier];
+                    const fCost = FUSE_COST[Math.min(S.tier, 4)];
                     st.fuse = S.nova ? 'N' : S.energy >= fCost ? 'ok' : 'E';
                     st.ask = S.qcd > 0 ? Math.ceil(S.qcd) : 'ok';
                     const key = JSON.stringify(st) + S.tier;
                     if (key === lastBtnKey) return;
                     lastBtnKey = key;
-                    Object.keys(U).forEach(k => {
-                        const e = btnEls[k], u = U[k], s = st[k];
-                        e.disabled = s !== 'ok';
-                        e.innerHTML = s === 'L'
-                            ? `<span style="display:block;font-weight:800">${k}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#94a3b8">fusiona</span>`
+                    btnEls.slots.forEach((e, i) => {
+                        const k = slotKey(i), u = U[k], locked = st[i].endsWith('L');
+                        e.disabled = !st[i].endsWith('ok');
+                        e.setAttribute('aria-label', locked ? `${u.n}: todavía no disponible` : `Enviar ${u.n}, cuesta ${u.cost} de energía`);
+                        e.innerHTML = locked
+                            ? `<span style="display:block;font-weight:800">${k}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#94a3b8">${L.locked}</span>`
                             : `<span style="display:block;font-weight:800;color:${u.c}">${k}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#cbd5e1">${u.cost}</span>`;
                     });
                     const f = btnEls.fuse;
                     f.disabled = st.fuse !== 'ok';
                     f.className = 'mini-btn' + (st.fuse === 'ok' ? ' primary' : '');
-                    f.textContent = S.nova ? 'Estrella apagada' : S.tier < 4 ? `Fusionar → ${ORDER[S.tier + 1]} · ${fCost}` : `Hierro: supernova · ${fCost}`;
+                    f.textContent = S.nova ? L.done : S.tier < 4 ? cfg.upLabel(ORDER[S.tier + 1], fCost) : cfg.finalLabel(fCost);
                     const a = btnEls.ask;
                     a.disabled = st.ask !== 'ok';
                     a.textContent = st.ask === 'ok' ? 'Pregunta: destello' : `Pregunta en ${st.ask} s`;
                 }
 
                 function deploy(k) {
-                    const u = U[k];
-                    if (S.mode !== 'play' || S.cds[k] > 0 || S.energy < u.cost || ORDER.indexOf(k) > S.tier) return;
+                    const u = U[k], slot = SLOTS.findIndex((_, i) => slotKey(i) === k);
+                    if (S.mode !== 'play' || slot < 0 || slot > S.tier || S.cds[k] > 0 || S.energy < u.cost) return;
                     S.energy -= u.cost; S.cds[k] = u.cd;
                     S.units.push({ k, x: 0.03, hp: u.hp, at: 0, oy: (Math.random() - 0.5) * 22, ph: Math.random() * 7 });
-                    sfx.playTone(360 + ORDER.indexOf(k) * 70, 0.12, 'triangle', 0.08);
+                    sfx.playTone(360 + slot * 70, 0.12, 'triangle', 0.08);
                 }
 
                 function fuse() {
@@ -3495,27 +3578,29 @@
                         S.tier++;
                         const el = ORDER[S.tier];
                         S.fx.push({ t: 0, x: 0, ring: true, c: U[el].c });
-                        api.msg(`Tu estrella ya fusiona ${U[el].n}: más energía por segundo y una unidad nueva (${el}).` + (S.tier === 4 ? ' El siguiente paso es el hierro: piénsalo bien.' : ''));
+                        api.msg(cfg.upMsg(el, U[el], S.tier === 4));
                         sfx.playTone(300 + S.tier * 90, 0.25, 'triangle', 0.13);
                     } else {
-                        // Hierro: fusionarlo no da energía. La estrella colapsa y estalla.
+                        // Paso final: cambia las reglas del nivel (supernova que apaga la estrella, asteroide que releva a los dinosaurios)
                         S.tier = 5; S.nova = true; S.novaT = 0;
                         S.foes.forEach(f => { f.hp -= 400; });
-                        S.focusHp -= FOCUS_HP * 0.35;
-                        api.msg('¡Supernova! Fusionar hierro no da energía: tu estrella estalló. Ya no produce más; usa bien la que te queda.');
+                        if (cfg.finalKills) S.units.forEach(u => { if (u.k === cfg.finalKills) u.hp = 0; });
+                        S.focusHp -= FOCUS_HP * cfg.finalFocusDmg;
+                        api.msg(cfg.finalMsg);
+                        lastBtnKey = '';
                         sfx.playChord([196, 261.63, 392], 1.0);
                     }
                 }
 
                 function ask() {
                     if (S.mode !== 'play' || S.qcd > 0) return;
-                    const Q = BATTLE_QS[qOrder[qIdx++ % qOrder.length]];
+                    const Q = QS[qOrder[qIdx++ % qOrder.length]];
                     S.mode = 'quiz'; S.asked++;
                     api.goal(Q.q);
-                    api.msg('La batalla está en pausa. Si aciertas, un destello de luz golpea al desorden.');
+                    api.msg(cfg.pauseMsg);
                     const resume = () => {
                         S.mode = 'play';
-                        api.goal('Apaga el foco de desorden antes de que alcance tu estrella.');
+                        api.goal(cfg.goal);
                         battleButtons();
                     };
                     const answer = i => {
@@ -3527,7 +3612,7 @@
                             sfx.playChord([523.25, 659.25, 783.99]);
                         } else S.qcd = Q_CD / 2;
                         api.goal((ok ? 'Correcto. ' : i < 0 ? '' : 'No es esa. ') + Q.why);
-                        api.msg(ok ? 'Destello de luz: daño a todo el desorden y +40 de energía.' : `La respuesta era: «${Q.opts[Q.ok]}». Habrá otra pregunta en ${Q_CD / 2} s.`, !ok);
+                        api.msg(ok ? cfg.flashMsg : `La respuesta era: «${Q.opts[Q.ok]}». Habrá otra pregunta en ${Q_CD / 2} s.`, !ok);
                         api.buttons([{ label: 'Seguir la batalla', primary: true, fn: resume }]);
                     };
                     const els = api.buttons(Q.opts.map((o, i) => ({ label: o, fn: () => answer(i) })).concat([{ label: DONT_KNOW, fn: () => answer(-1) }]));
@@ -3564,12 +3649,12 @@
                     const score = `Acertaste ${S.right} de ${S.asked} preguntas.`;
                     if (won) {
                         const t = S.T;
-                        if (!best || t < best) { best = t; try { localStorage.setItem('lu4d_battle_best', String(Math.round(t))); } catch (e) { /* sin almacenamiento */ } }
-                        api.goal(`Foco de desorden apagado en ${fmt(t)}. ${score}`);
-                        api.win('Mantuviste el orden gastando energía, como hace una estrella. Recuerda: el desorden como enemigo es una metáfora; la fusión y el tiempo lento junto al agujero negro son hechos.');
+                        if (!best || t < best) { best = t; try { localStorage.setItem(cfg.bestKey, String(Math.round(t))); } catch (e) { /* sin almacenamiento */ } }
+                        api.goal(`${cfg.winGoal} ${fmt(t)}. ${score}`);
+                        api.win(cfg.winText);
                     } else {
-                        api.goal(`El desorden alcanzó tu estrella. ${score}`);
-                        api.msg('Pista: mejora el núcleo pronto para ganar más energía, y guarda la supernova para el golpe final.', true);
+                        api.goal(`${cfg.loseGoal} ${score}`);
+                        api.msg(cfg.loseHint, true);
                         api.buttons([{ label: 'Reintentar', primary: true, fn: reset }]);
                         sfx.playTone(140, 0.5, 'sawtooth', 0.08);
                     }
@@ -3584,19 +3669,19 @@
                         if (S.novaT >= 0) S.novaT += dt;
                         if (S.mode !== 'play') return;
                         S.T += dt;
-                        if (!S.nova) S.energy = Math.min(CAP[S.tier], S.energy + RATE[S.tier] * dt);
+                        if (!(S.nova && cfg.stopIncome)) { const tr = Math.min(S.tier, 4); S.energy = Math.min(CAP[tr], S.energy + RATE[tr] * dt); }
                         for (const k in S.cds) S.cds[k] = Math.max(0, S.cds[k] - dt);
                         S.qcd = Math.max(0, S.qcd - dt);
                         // Oleadas: cada vez más seguidas y con enemigos más pesados
                         S.spawnT -= dt;
                         if (S.spawnT <= 0) {
-                            S.spawnT = Math.max(2.2, 5.2 - S.T * 0.015);
+                            S.spawnT = Math.max(2.2, 5.2 - S.T * 0.015) * (cfg.pace || 1);
                             const r = Math.random();
                             spawnFoe(S.T > 70 && r < Math.min(0.18, 0.05 + S.T * 0.0006) ? 'turb' : S.T > 14 && r < 0.45 ? 'ruido' : 'calor');
                         }
                         if (!S.boss && S.focusHp < FOCUS_HP * 0.5) {
                             S.boss = true; spawnFoe('turb'); spawnFoe('calor');
-                            api.msg('El foco de desorden reacciona: ¡llega una turbulencia!', true);
+                            api.msg(cfg.bossMsg, true);
                         }
                         S.units.forEach(u => step(u, U[u.k], 1, S.foes, dt));
                         S.foes.forEach(f => step(f, E[f.k], -1, S.units, dt));
@@ -3610,58 +3695,75 @@
                         const W = api.W, H = api.H, tier = Math.min(S.tier, 4);
                         const t = performance.now() / 1000;
                         // --- Marcador: energía y cadena del núcleo ---
+                        const dead = S.nova && cfg.stopIncome;   // sin producción tras el paso final (solo en el nivel de la estrella)
                         mMono(ctx, 'ENERGÍA', 12, 12, 9, '#94a3b8', 'left');
                         const bw = Math.min(150, W * 0.36);
                         ctx.fillStyle = '#1c2233'; mRound(ctx, 12, 22, bw, 8, 4); ctx.fill();
-                        ctx.fillStyle = S.nova ? '#94a3b8' : '#ffd166'; mRound(ctx, 12, 22, bw * Math.min(1, S.energy / CAP[tier]), 8, 4); ctx.fill();
-                        mMono(ctx, `${Math.floor(S.energy)} / ${CAP[tier]}` + (S.nova ? '  +0/s' : `  +${RATE[tier]}/s`), 12, 42, 10, '#eef1f6', 'left');
+                        ctx.fillStyle = dead ? '#94a3b8' : '#ffd166'; mRound(ctx, 12, 22, bw * Math.min(1, S.energy / CAP[tier]), 8, 4); ctx.fill();
+                        mMono(ctx, `${Math.floor(S.energy)} / ${CAP[tier]}` + (dead ? '  +0/s' : `  +${RATE[tier]}/s`), 12, 42, 10, '#eef1f6', 'left');
                         mMono(ctx, fmt(S.T) + (best ? `  mejor ${fmt(best)}` : ''), W - 12, 42, 10, '#94a3b8', 'right');
                         const stepX = Math.min(26, (W - bw - 40) / ORDER.length), cx0 = W - 12 - stepX * (ORDER.length - 0.5);
-                        mMono(ctx, 'NÚCLEO', cx0 - stepX / 2 + 2, 12, 9, '#94a3b8', 'left');
+                        mMono(ctx, L.chain, cx0 - stepX / 2 + 2, 12, 9, '#94a3b8', 'left');
                         ORDER.forEach((el, i) => {
                             const x = cx0 + i * stepX + stepX / 2 - 2, on = i <= S.tier;
                             ctx.globalAlpha = on ? 1 : 0.28;
-                            ctx.fillStyle = el === 'Fe' ? FE_COLOR : U[el].c; ctx.beginPath(); ctx.arc(x, 27, 9, 0, 7); ctx.fill();
+                            ctx.fillStyle = U[el] ? U[el].c : FE_COLOR; ctx.beginPath(); ctx.arc(x, 27, 9, 0, 7); ctx.fill();
                             mText(ctx, el, x, 27.5, 9, '#05060c', 'center', 800);
                             ctx.globalAlpha = 1;
                         });
                         ctx.fillStyle = '#1c2233'; ctx.fillRect(0, TOP - 6, W, 1);
 
-                        // --- Zona de tiempo lento: más roja cuanto más despacio corre el reloj ---
-                        const g = ctx.createLinearGradient(px(0.35), 0, px(1), 0);
-                        g.addColorStop(0, 'rgba(255,90,60,0)'); g.addColorStop(1, 'rgba(255,90,60,0.22)');
-                        ctx.fillStyle = g; ctx.fillRect(px(0.35), TOP, px(1) - px(0.35) + 38, H - TOP);
                         ctx.fillStyle = '#1c2233'; ctx.fillRect(px(0), laneY + 26, px(1) - px(0), 1);
-                        // Regla del reloj: cuánto avanza el tiempo en cada punto respecto al reloj lejano
-                        mMono(ctx, 'RELOJ', px(0), H - 12, 9, '#94a3b8', 'left');
-                        [0.25, 0.5, 0.75, 0.95].forEach(x => {
-                            ctx.fillStyle = '#334155'; ctx.fillRect(px(x), laneY + 26, 1, 6);
-                            mMono(ctx, '×' + dil(x).toFixed(2), px(x), H - 12, 10, x > 0.7 ? '#ff9d85' : '#8fd8ff');
-                        });
-
-                        // --- Agujero negro y foco de desorden ---
-                        const hx = px(1) + 22;
-                        ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
-                        ctx.beginPath(); ctx.arc(hx, laneY - 8, 46, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
-                        ctx.fillStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, laneY - 8, 30, 0, 7); ctx.fill(); ctx.stroke();
+                        const sx = px(0) - 6;
+                        if (cfg.hole) {
+                            // --- Zona de tiempo lento: más roja cuanto más despacio corre el reloj ---
+                            const g = ctx.createLinearGradient(px(0.35), 0, px(1), 0);
+                            g.addColorStop(0, 'rgba(255,90,60,0)'); g.addColorStop(1, 'rgba(255,90,60,0.22)');
+                            ctx.fillStyle = g; ctx.fillRect(px(0.35), TOP, px(1) - px(0.35) + 38, H - TOP);
+                            // Regla del reloj: cuánto avanza el tiempo en cada punto respecto al reloj lejano
+                            mMono(ctx, 'RELOJ', px(0), H - 12, 9, '#94a3b8', 'left');
+                            [0.25, 0.5, 0.75, 0.95].forEach(x => {
+                                ctx.fillStyle = '#334155'; ctx.fillRect(px(x), laneY + 26, 1, 6);
+                                mMono(ctx, '×' + dil(x).toFixed(2), px(x), H - 12, 10, x > 0.7 ? '#ff9d85' : '#8fd8ff');
+                            });
+                            // --- Agujero negro ---
+                            const hx = px(1) + 22;
+                            ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
+                            ctx.beginPath(); ctx.arc(hx, laneY - 8, 46, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+                            ctx.fillStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, laneY - 8, 30, 0, 7); ctx.fill(); ctx.stroke();
+                        } else {
+                            // Sin agujero negro: al pie se lee en qué momento de la historia vas
+                            mMono(ctx, U[ORDER[S.tier]].when.toUpperCase(), px(0), H - 12, 10, '#8fd8ff', 'left');
+                        }
+                        // --- Foco enemigo ---
                         if (S.focusHp > 0) {
                             ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 2;
                             for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.9 - i * 0.25; ctx.beginPath(); ctx.arc(px(1), laneY - 8, 9 + i * 5 + Math.sin(t * 3 + i) * 1.5, t * (1.2 + i * 0.4) * dil(1), t * (1.2 + i * 0.4) * dil(1) + 4.2); ctx.stroke(); }
                             ctx.globalAlpha = 1;
                         }
-                        // --- Tu estrella (o lo que queda de ella) ---
-                        const sx = px(0) - 6, sc = S.nova ? '#eef1f6' : U[ORDER[tier]].c;
-                        mDot(ctx, sx, laneY - 8, S.nova ? 7 : 17 + Math.sin(t * 2) * 1.2, sc, S.nova ? 0.7 : 1);
-                        if (S.novaT >= 0 && S.novaT < 1.4) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.globalAlpha = 1 - S.novaT / 1.4; ctx.beginPath(); ctx.arc(sx, laneY - 8, S.novaT * W * 0.8, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+                        if (cfg.hole) {
+                            // --- Tu estrella (o lo que queda de ella) ---
+                            const sc = S.nova ? '#eef1f6' : U[ORDER[tier]].c;
+                            mDot(ctx, sx, laneY - 8, S.nova ? 7 : 17 + Math.sin(t * 2) * 1.2, sc, S.nova ? 0.7 : 1);
+                            if (S.novaT >= 0 && S.novaT < 1.4) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.globalAlpha = 1 - S.novaT / 1.4; ctx.beginPath(); ctx.arc(sx, laneY - 8, S.novaT * W * 0.8, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+                        } else {
+                            // --- La Tierra: océano azul con dos manchas de tierra ---
+                            mDot(ctx, sx, laneY - 8, 17, '#2fa8ea');
+                            ctx.fillStyle = '#34d399';
+                            ctx.beginPath(); ctx.ellipse(sx - 5, laneY - 13, 6, 4, 0.5, 0, 7); ctx.fill();
+                            ctx.beginPath(); ctx.ellipse(sx + 6, laneY - 2, 5, 3.5, -0.4, 0, 7); ctx.fill();
+                            // Destello del impacto
+                            if (S.novaT >= 0 && S.novaT < 0.9) { ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.5 * (1 - S.novaT / 0.9); ctx.fillRect(0, TOP, W, H - TOP); ctx.globalAlpha = 1; }
+                        }
                         // Barras de vida de las dos bases
                         const hpBar = (x, frac, col, label, align) => {
                             const w = 64, x0 = align === 'left' ? x : x - w;
                             mMono(ctx, label, align === 'left' ? x0 : x0 + w, TOP + 8, 9, '#94a3b8', align);
                             ctx.fillStyle = '#1c2233'; mRound(ctx, x0, TOP + 16, w, 6, 3); ctx.fill();
-                            ctx.fillStyle = col; mRound(ctx, x0, TOP + 16, w * Math.max(0, frac), 6, 3); ctx.fill();
+                            ctx.fillStyle = col; mRound(ctx, x0, TOP + 16, w * Math.max(0, Math.min(1, frac)), 6, 3); ctx.fill();
                         };
-                        hpBar(10, S.starHp / STAR_HP, '#ffd166', 'TU ESTRELLA', 'left');
-                        hpBar(W - 10, S.focusHp / FOCUS_HP, '#ff5a3c', 'DESORDEN', 'right');
+                        hpBar(10, S.starHp / STAR_HP, '#ffd166', L.home, 'left');
+                        hpBar(W - 10, S.focusHp / FOCUS_HP, '#ff5a3c', L.foe, 'right');
 
                         // --- Combatientes: el vaivén también se frena con la dilatación ---
                         const body = (o, def, foe) => {
@@ -3680,7 +3782,7 @@
                         S.units.forEach(u => body(u, U[u.k], false));
                         // Reloj de tu unidad más adelantada: así se ve cuánto la frena el agujero negro
                         const lead = S.units.reduce((m, u) => (!m || u.x > m.x ? u : m), null);
-                        if (lead) mMono(ctx, `su reloj ×${dil(lead.x).toFixed(2)}`, Math.min(W - 52, Math.max(52, px(lead.x))), laneY - 42, 10, '#ffd166');
+                        if (lead && cfg.hole) mMono(ctx, `su reloj ×${dil(lead.x).toFixed(2)}`, Math.min(W - 52, Math.max(52, px(lead.x))), laneY - 42, 10, '#ffd166');
                         // Efectos
                         S.fx.forEach(f => {
                             if (f.flash) { ctx.fillStyle = '#8fd8ff'; ctx.globalAlpha = 0.35 * (1 - f.t / 0.6); ctx.fillRect(0, TOP, W, H - TOP); }
@@ -3692,7 +3794,10 @@
                     }
                 };
             }
-        };
+          };
+        }
+        MINIS.battle = makeBattle('battle');
+        MINIS.battle2 = makeBattle('battle2');
 
         /**
          * NIVELES: progreso, menú y pantalla de nivel completado
@@ -4390,6 +4495,15 @@
                 <li>Reto 2: sin moverte, ¿a qué distancia del agujero negro envejeces la mitad? (Respuesta: r ≈ 1.33 r_s.)</li>
                 <li>Reto 3: encuentra dos combinaciones distintas que den el mismo τ y explica por qué.</li>
             </ol>
+
+            <h3>Modo batalla (prototipo, 5 a 10 min)</h3>
+            <p>Botón «Modo batalla» de la portada. Es un juego de defensa en un carril, aparte del recorrido: no cambia el avance de los niveles. Sirve como cierre o repaso. Cada partida dura de dos a tres minutos y sus preguntas pausan el juego.</p>
+            <ol>
+                <li><b>Nivel 1, la estrella:</b> hay que fusionar H → He → C → O → Si para ganar energía. Cerca del agujero negro todo se mueve más lento (dilatación gravitacional). Llegar al hierro provoca la supernova y la estrella deja de producir energía.</li>
+                <li><b>Nivel 2, la vida:</b> los seres vivos se desbloquean en el orden en que aparecieron (bacterias, células con núcleo, trilobites, anfibios, dinosaurios). El asteroide de hace 66 millones de años elimina a los dinosaurios y da paso a los mamíferos.</li>
+                <li><b>Para comentar después:</b> ¿por qué no convenía llegar al hierro demasiado pronto? ¿Qué unidades eran lentas junto al agujero negro y por qué? ¿Qué grupo de seres vivos apareció primero y cuál al final?</li>
+            </ol>
+            <p><b>Aclaración para el grupo:</b> el «desorden» y la «extinción» aparecen como enemigos solo como metáfora. La fusión, la dilatación del tiempo y el orden y las fechas de la historia de la vida sí son hechos.</p>
 
             <h3>Reto extra: Modo Taquión</h3>
             <p>Modo secreto para quien termine antes. No lo reveles al inicio: funciona mejor como descubrimiento.</p>

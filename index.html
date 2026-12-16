@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <!-- Se retiró maximum-scale/user-scalable=no (accesibilidad WCAG 1.4.4); el gesto de pellizco del lienzo se controla con touch-action en #canvas-container -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Línea de Universo 4D: Del Origen a los Átomos</title>
-    <meta name="claude:search" content="Juego educativo 3D en español sobre relatividad y termodinámica. El jugador recorre su línea de universo de 0 a 90 años en un diagrama de espacio-tiempo con conos de luz, pasa cerca de un agujero negro, elige una rama de vida y compara su tiempo propio con el de un reloj lejano. Estética espacial oscura con un teseracto giratorio, similar a un simulador de la paradoja de los gemelos.">
+    <title>Línea de Universo 4D: defiende tu estrella</title>
+    <meta name="claude:search" content="Juego educativo en español sobre relatividad, fusión nuclear e historia de la vida. El modo principal es una batalla de defensa en un carril con cuatro niveles: el jugador mejora su estrella fusionando elementos, envía unidades contra un foco de desorden y responde preguntas; cerca del agujero negro el tiempo corre más lento. Incluye además un recorrido 3D de la línea de universo de 0 a 90 años (paradoja de los gemelos). Estética espacial oscura.">
     <!-- Metadatos para buscadores y vista previa al compartir -->
     <meta name="description" content="Juego educativo gratuito: defiende tu estrella en cuatro batallas sobre fusión, historia de la vida, dilatación del tiempo e ideas sin comprobar, y recorre tu línea de universo de 0 a 90 años en 3D.">
     <meta name="theme-color" content="#05060c">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Línea de Universo 4D: Del Origen a los Átomos">
-    <meta property="og:description" content="Juega la paradoja de los gemelos: ¿cuánto tiempo propio acumulas en 90 años? Relatividad, entropía y nucleosíntesis en 3D.">
+    <meta property="og:title" content="Línea de Universo 4D: defiende tu estrella">
+    <meta property="og:description" content="Cuatro batallas donde la física es la regla del juego: fusión nuclear, historia de la vida, dilatación del tiempo e ideas sin comprobar. Gratis y en español.">
     <!-- Favicon con la marca nueva: reloj lejano recto (azul) y tu línea de universo curva (ámbar) -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060c'/%3E%3Cline x1='21' y1='50' x2='21' y2='14' stroke='%235cc8ff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M21 50 C 30 45 40 40 38 32 S 28 20 21 14' stroke='%23ffd166' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='32' r='4' fill='%23000' stroke='%23ff7a5c' stroke-width='2'/%3E%3Ccircle cx='21' cy='14' r='3.5' fill='%23ffd166'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
@@ -241,21 +241,21 @@
                 <div id="intro-dots" class="flex gap-1" aria-hidden="true"></div>
             </div>
             <div id="intro-track" class="mt-3 overflow-y-hidden" tabindex="0" aria-roledescription="carrusel">
-                <!-- 1. Línea de universo -->
+                <!-- 1. La batalla: tu estrella, tus átomos en el carril y el foco de desorden junto al agujero negro -->
                 <article class="intro-slide text-left">
                     <svg viewBox="0 0 220 130" class="w-full h-32 sm:h-36" aria-hidden="true">
-                        <line x1="30" y1="118" x2="30" y2="10" stroke="#94a3b8" stroke-width="1"/><polygon points="30,5 26.5,13 33.5,13" fill="#94a3b8"/>
-                        <line x1="30" y1="118" x2="205" y2="118" stroke="#94a3b8" stroke-width="1"/><polygon points="210,118 202,114.5 202,121.5" fill="#94a3b8"/>
-                        <g class="font-mono" font-size="9"><text x="38" y="16" fill="#94a3b8">tiempo</text><text x="166" y="111" fill="#94a3b8">espacio</text>
-                        <text x="112" y="61" fill="#ffd166">tú, ahora</text></g>
-                        <path d="M70 116 C 95 95, 70 75, 100 58" stroke="#ffd166" stroke-width="3" fill="none" stroke-linecap="round"/>
-                        <path d="M100 58 C 118 48, 120 30, 108 12" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="2 5" fill="none" stroke-linecap="round" opacity="0.75"/>
-                        <circle cx="100" cy="58" r="5" fill="#ffd166"/>
+                        <line x1="18" y1="92" x2="196" y2="92" stroke="#1c2233" stroke-width="1"/>
+                        <circle cx="24" cy="66" r="19" fill="#ffd166" opacity=".18"/><circle cx="24" cy="66" r="12" fill="#ffd166"/>
+                        <circle cx="62" cy="70" r="8" fill="#8fd8ff"/><circle cx="92" cy="62" r="10" fill="#ffd166"/><circle cx="122" cy="70" r="11" fill="#eef1f6"/>
+                        <g font-family="IBM Plex Sans, sans-serif" font-size="8.5" font-weight="800" fill="#05060c" text-anchor="middle"><text x="62" y="73">H</text><text x="92" y="65">He</text><text x="122" y="73">C</text></g>
+                        <polygon points="150,58 154,65 162,62 158,70 165,76 156,77 154,85 149,78 141,81 145,73 139,67 147,66" fill="#ff5a3c"/>
+                        <circle cx="200" cy="66" r="26" fill="none" stroke="#ff7a5c" stroke-width="1" opacity=".5"/><circle cx="200" cy="66" r="16" fill="#000" stroke="#ff7a5c" stroke-width="1.5"/>
+                        <g class="font-mono" font-size="9"><text x="6" y="106" fill="#ffd166">tu estrella</text><text x="214" y="106" fill="#ff9d85" text-anchor="end">desorden</text></g>
                     </svg>
-                    <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Tu vida es una línea</h2>
-                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Imagina un mapa donde hacia arriba avanza el <b class="text-white">tiempo</b> y hacia los lados está el <b class="text-white">espacio</b>. Todo lo que haces, desde que naces, dibuja una línea en ese mapa: tu <b class="text-[#ffd166]">línea de universo</b>.</p>
+                    <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Defiende tu estrella</h2>
+                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Tu estrella produce <b class="text-[#ffd166]">energía</b>. Con ella envías átomos por un carril para apagar un foco de <b class="text-[#ff9d85]">desorden</b> antes de que llegue hasta ti. Son <b class="text-white">cuatro batallas</b> de dos o tres minutos.</p>
                 </article>
-                <!-- 2. Relojes -->
+                <!-- 2. Relojes: la regla que frena todo cerca del agujero negro -->
                 <article class="intro-slide text-left">
                     <svg viewBox="0 0 220 130" class="w-full h-32 sm:h-36" aria-hidden="true">
                         <circle cx="62" cy="58" r="40" fill="none" stroke="#5cc8ff" stroke-width="2"/><line x1="62" y1="58" x2="62" y2="28" stroke="#eef1f6" stroke-width="2.5" stroke-linecap="round"/><line x1="62" y1="58" x2="86" y2="58" stroke="#eef1f6" stroke-width="2" stroke-linecap="round"/>
@@ -263,30 +263,29 @@
                         <g class="font-mono" font-size="9.5" text-anchor="middle"><text x="62" y="120" fill="#8fd8ff">en reposo: 90 años</text><text x="160" y="120" fill="#ffd166">viajero: menos</text></g>
                     </svg>
                     <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Los relojes no marcan igual</h2>
-                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Si te mueves muy rápido o pasas cerca de una gran masa, tu reloj avanza <b class="text-white">más lento</b> que el de alguien lejano. No es teoría: los satélites GPS lo corrigen todos los días.</p>
+                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Si te mueves muy rápido o pasas cerca de una gran masa, tu reloj avanza <b class="text-white">más lento</b> que el de alguien lejano. No es teoría: los satélites GPS lo corrigen todos los días. En la batalla lo verás: junto al agujero negro <b class="text-white">todo se frena</b>.</p>
                 </article>
-                <!-- 3. Cono de luz -->
+                <!-- 3. La física es la regla: cadena de fusión hasta el hierro -->
                 <article class="intro-slide text-left">
                     <svg viewBox="0 0 220 130" class="w-full h-32 sm:h-36" aria-hidden="true">
-                        <polygon points="110,65 50,5 170,5" fill="rgba(92,200,255,.10)" stroke="#5cc8ff" stroke-width="1" stroke-dasharray="3 4"/>
-                        <polygon points="110,65 50,125 170,125" fill="rgba(148,163,184,.07)" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 4"/>
-                        <path d="M104 125 C 98 100, 118 85, 110 65 S 100 30, 118 5" stroke="#ffd166" stroke-width="3" fill="none" stroke-linecap="round"/>
-                        <circle cx="110" cy="65" r="5" fill="#eef1f6"/>
-                        <g class="font-mono" font-size="9"><text x="176" y="22" fill="#8fd8ff">futuro</text><text x="176" y="118" fill="#94a3b8">pasado</text></g>
+                        <g stroke="#334155" stroke-width="1.5"><line x1="34" y1="58" x2="46" y2="58"/><line x1="70" y1="58" x2="82" y2="58"/><line x1="106" y1="58" x2="118" y2="58"/><line x1="142" y1="58" x2="154" y2="58"/><line x1="178" y1="58" x2="186" y2="58"/></g>
+                        <circle cx="22" cy="58" r="11" fill="#8fd8ff"/><circle cx="58" cy="58" r="12" fill="#ffd166"/><circle cx="94" cy="58" r="12" fill="#eef1f6"/><circle cx="130" cy="58" r="12" fill="#5cc8ff"/><circle cx="166" cy="58" r="12" fill="#b8c0d0"/><circle cx="200" cy="58" r="13" fill="#ff5a3c"/>
+                        <g font-family="IBM Plex Sans, sans-serif" font-size="10" font-weight="800" fill="#05060c" text-anchor="middle"><text x="22" y="61.5">H</text><text x="58" y="61.5">He</text><text x="94" y="61.5">C</text><text x="130" y="61.5">O</text><text x="166" y="61.5">Si</text><text x="200" y="61.5">Fe</text></g>
+                        <g class="font-mono" font-size="9" text-anchor="middle"><text x="94" y="96" fill="#ffd166">cada fusión da energía</text><text x="186" y="30" fill="#ff9d85">hierro: fin</text></g>
                     </svg>
-                    <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Nada supera a la luz</h2>
-                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Alrededor de ti verás un <b class="text-[#8fd8ff]">cono de luz</b>. Su borde marca la velocidad de la luz, así que tu línea siempre debe quedar <b class="text-white">dentro</b> del cono.</p>
+                    <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">La física es la regla</h2>
+                    <p class="text-[14px] text-slate-300 mt-3 leading-relaxed">Tu estrella <b class="text-white">fusiona</b> átomos ligeros en otros más pesados y con cada paso gana energía y una unidad nueva. Al llegar al <b class="text-[#ff9d85]">hierro</b> ya no hay energía que ganar: la estrella estalla. Así ocurre de verdad.</p>
                 </article>
                 <!-- 4. Cómo se juega -->
                 <article class="intro-slide text-left">
                     <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Cómo se juega</h2>
                     <ol class="mt-3 text-[13.5px] leading-snug text-slate-300 border-t border-[#1c2233]">
-                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">01</span><span>Empiezas en el <b class="text-white">Big Bang</b>, sigues la historia del cosmos, de la Tierra y de la vida, y luego recorres <b class="text-white">6 etapas</b> de 0 a 90 años. Toca lo que se indica abajo.</span></li>
-                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">02</span><span>A los <b class="text-white">29 años</b> eliges una rama: rápida y cerca del agujero negro, o lenta y lejos.</span></li>
-                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">03</span><span>Arriba ves tu reloj <b class="text-white">τ</b>, el reloj lejano <b class="text-white">t</b>, el ritmo entre ambos <b class="text-white">dτ/dt</b> y tu <b class="text-white">v/c</b>.</span></li>
-                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">04</span><span>Al final descubres <b class="text-white">cuánto envejeciste</b> frente a un reloj lejano.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">01</span><span>Pulsa <b class="text-white">Jugar</b>. Toca una unidad para enviarla; cada una cuesta energía.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">02</span><span>El botón de <b class="text-white">mejora</b> (fusionar, avanzar, acelerar o explorar) te da más energía y desbloquea la siguiente unidad.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">03</span><span><b class="text-white">Pregunta</b> pausa la batalla. Si aciertas, un destello golpea a todos los enemigos; si no sabes, eliges «No lo sé» y lees la explicación.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">04</span><span>¿Prefieres una historia? El <b class="text-white">recorrido 3D</b> te lleva del Big Bang a tu vida de 0 a 90 años y te dice cuánto envejeciste frente a un reloj lejano.</span></li>
                     </ol>
-                    <p class="text-[12px] text-slate-400 mt-3 leading-snug">Las escalas están exageradas para que el efecto se vea. El botón <b class="text-[#8fd8ff]">?</b> separa lo que es física real de lo que es metáfora.</p>
+                    <p class="text-[12px] text-slate-400 mt-3 leading-snug">Los enemigos son una metáfora y las escalas están exageradas para que el efecto se vea. La <b class="text-[#8fd8ff]">Guía científica</b> separa lo que es física real de lo que no.</p>
                 </article>
             </div>
             <div class="px-5 sm:px-7 pb-4 pt-4">

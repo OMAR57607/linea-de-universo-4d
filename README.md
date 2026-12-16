@@ -22,7 +22,7 @@ Juego educativo gratuito sobre relatividad, entropía y el origen estelar de los
 - Modo laboratorio: eliges velocidad y distancia a un agujero negro, predices tu edad y la compruebas.
 - Tres preguntas antes y después de jugar, para ver cuánto se aprendió.
 - Guía científica que separa hechos, interpretaciones y metáforas.
-- Guía didáctica con secuencia de clase de 50 minutos y vinculación con programas de la SEP.
+- Guía didáctica con vinculación a programas de la SEP y dos secuencias de clase de 50 minutos: la principal con la batalla (hoja de predicciones antes y después) y una alternativa con el recorrido 3D (cuestionario del propio juego).
 
 ## Diseño
 

@@ -1,6 +1,6 @@
 // Service worker de Línea de Universo 4D: permite jugar sin conexión después de la primera visita.
 // Sube el número de versión al cambiar la lista de recursos.
-const CACHE = 'lu4d-v7'; // v7: presentación y título nuevos; al cambiar el nombre se descarta la caché anterior
+const CACHE = 'lu4d-v8'; // v8: guía para docentes con la secuencia de la batalla; al cambiar el nombre se descarta la caché anterior
 const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const EXTERNAL = [
     "https://cdn.tailwindcss.com",

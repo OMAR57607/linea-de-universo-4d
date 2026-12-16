@@ -352,7 +352,7 @@
             <!-- Modo adicional (prototipo): no altera el recorrido ni el avance de los niveles -->
             <button id="btn-battle" class="w-full mt-2 min-h-[48px] px-5 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[#eef1f6] font-semibold text-[15px] flex items-center justify-between gap-3 active:scale-[0.98] transition">
                 <span>Modo batalla</span>
-                <span class="font-mono text-xs text-slate-400">prototipo · niveles 1 y 2</span>
+                <span class="font-mono text-xs text-slate-400">prototipo · 4 niveles</span>
             </button>
             <div class="grid grid-cols-2 gap-x-4 mt-2 text-[13.5px] text-[#8fd8ff]">
                 <button id="btn-open-intro" class="min-h-[44px] text-left hover:text-white transition">
@@ -3396,6 +3396,26 @@
             { q: 'Los trilobites vivieron…', opts: ['En el mar, mucho antes que los dinosaurios', 'En la selva, junto a los dinosaurios', 'En el hielo, hace 10 000 años'], ok: 0,
               why: 'Fueron animales marinos que aparecieron hace unos 520 millones de años y se extinguieron antes de que existieran los dinosaurios.' }
         ];
+        const BATTLE_QS3 = [
+            { q: 'Dos viajeros salen a la vez: uno a 0.1c y otro a 0.99c. Visto desde lejos, ¿quién envejece más despacio?', opts: ['El de 0.1c', 'El de 0.99c', 'Los dos igual'], ok: 1,
+              why: 'Cuanto más rápido se mueve un reloj, más lento avanza visto desde fuera: dτ = dt·√(1 − v²/c²). A 0.99c marca unas siete veces menos tiempo.' },
+            { q: '¿Puede una nave con masa alcanzar la velocidad de la luz?', opts: ['Sí, con un motor suficientemente grande', 'No: haría falta energía infinita', 'Sí, pero solo en el vacío'], ok: 1,
+              why: 'Acercarse a c cuesta cada vez más energía, y llegar a c costaría una cantidad infinita. Solo lo que no tiene masa, como la luz, viaja a c.' },
+            { q: 'Los muones de los rayos cósmicos viven muy poco y aun así llegan al suelo. ¿Por qué?', opts: ['Porque su reloj va lento al moverse casi a la velocidad de la luz', 'Porque la atmósfera los protege', 'Porque en realidad no llegan'], ok: 0,
+              why: 'Es una de las pruebas de la dilatación del tiempo: vistos desde el suelo, los muones «viven» mucho más porque van casi a c.' },
+            { q: 'En este juego, ¿qué dos cosas hacen que un reloj avance más lento?', opts: ['El frío y la oscuridad', 'La edad y el cansancio', 'Moverse muy rápido y estar cerca de una gran masa'], ok: 2,
+              why: 'Son los dos factores de la fórmula: √(1 − v²/c²) por la velocidad y √(1 − r_s/r) por la gravedad.' }
+        ];
+        const BATTLE_QS4 = [
+            { q: 'En ciencia, una hipótesis es…', opts: ['Una idea que todavía falta comprobar con experimentos', 'Un hecho ya demostrado', 'Una opinión que no se puede discutir'], ok: 0,
+              why: 'Una hipótesis es una propuesta seria que aún no tiene pruebas. Puede resultar cierta o falsa: lo decide el experimento.' },
+            { q: '¿Cuál de estas ideas es un hecho medido?', opts: ['Todo está hecho de cuerdas que vibran', 'Los relojes de los satélites GPS avanzan a otro ritmo que los del suelo', 'Cada decisión crea un universo nuevo'], ok: 1,
+              why: 'La dilatación del tiempo se mide todos los días: sin corregirla, el GPS fallaría por kilómetros. Las otras dos ideas no se han podido comprobar.' },
+            { q: 'Tu cuerpo renueva la mayoría de sus átomos con los años. ¿Qué parte de eso es filosofía?', opts: ['Que los átomos se renuevan', 'Que existen los átomos', 'Si sigues siendo «la misma persona»'], ok: 2,
+              why: 'Que los átomos se renuevan es un hecho. Si eso te hace «otro» o «el mismo» es la paradoja de la nave de Teseo: se razona, no se mide.' },
+            { q: 'Si dos interpretaciones predicen exactamente lo mismo, un experimento…', opts: ['No puede decir cuál es la correcta', 'Siempre elige la más antigua', 'Demuestra que las dos son falsas'], ok: 0,
+              why: 'Por eso «muchos mundos» sigue siendo una interpretación: predice lo mismo que las demás y ningún experimento las ha podido distinguir.' }
+        ];
         /** Enemigos: mismas reglas en todos los niveles; cada nivel solo les cambia el nombre */
         const BATTLE_FOES = names => ({
             calor: { n: names[0], c: '#ff9d85', r: 8,  hp: 34,  dmg: 6,  per: 0.7, sp: 0.065, rng: 0.035 },
@@ -3438,7 +3458,7 @@
                 winText: 'Mantuviste el orden gastando energía, como hace una estrella. Recuerda: el desorden como enemigo es una metáfora; la fusión y el tiempo lento junto al agujero negro son hechos.',
                 loseGoal: 'El desorden alcanzó tu estrella.',
                 loseHint: 'Pista: mejora el núcleo pronto para ganar más energía, y guarda la supernova para el golpe final.',
-                other: { kind: 'battle2', label: 'Ir al nivel 2: la vida' }
+                short: 'Nivel 1: la estrella', home: 'star'
             },
             battle2: {
                 kicker: 'Modo batalla · prototipo · nivel 2',
@@ -3474,7 +3494,84 @@
                 winText: 'La vida lleva más de 3 500 millones de años sin interrumpirse, aunque ha pasado por varias grandes extinciones. Recuerda: aquí son enemigos solo como metáfora; el orden y las fechas son hechos.',
                 loseGoal: 'La extinción alcanzó a la vida.',
                 loseHint: 'Pista: avanza de era pronto para tener seres más resistentes; el asteroide elimina a tus dinosaurios, pero trae a los mamíferos.',
-                other: { kind: 'battle', label: 'Ir al nivel 1: la estrella' }
+                short: 'Nivel 2: la vida', home: 'earth'
+            },
+            battle3: {
+                kicker: 'Modo batalla · prototipo · nivel 3',
+                title: 'Viajeros contra el desorden',
+                // Unidades: viajeros a distinta velocidad (v, en fracciones de c). Todos viven 90 años de su propio reloj (life: 26 s de juego):
+                // visto desde lejos, el reloj del más rápido avanza más lento, así que dura más y también actúa más despacio (per va en tiempo propio).
+                U: {
+                    v10: { sym: '.1',  n: 'viajero a 0.1c',  v: 0.10, life: 26, c: '#8fd8ff', r: 10, cost: 15,  hp: 40,  dmg: 8,  per: 0.70,  sp: 0.050, rng: 0.035, cd: 1.2 },
+                    v50: { sym: '.5',  n: 'viajero a 0.5c',  v: 0.50, life: 26, c: '#5cc8ff', r: 11, cost: 35,  hp: 120, dmg: 13, per: 0.70,  sp: 0.062, rng: 0.035, cd: 2.5 },
+                    v80: { sym: '.8',  n: 'viajero a 0.8c',  v: 0.80, life: 26, c: '#ffd166', r: 12, cost: 70,  hp: 110, dmg: 26, per: 0.66,  sp: 0.072, rng: 0.14,  cd: 4 },
+                    v95: { sym: '.95', n: 'viajero a 0.95c', v: 0.95, life: 26, c: '#ff9d85', r: 14, cost: 120, hp: 460, dmg: 20, per: 0.28,  sp: 0.082, rng: 0.035, cd: 7 },
+                    v99: { sym: '.99', n: 'viajero a 0.99c', v: 0.99, life: 26, c: '#eef1f6', r: 16, cost: 200, hp: 420, dmg: 75, per: 0.225, sp: 0.090, rng: 0.05,  cd: 11, area: 0.06 }
+                },
+                ORDER: ['v10', 'v50', 'v80', 'v95', 'v99', 'c'], finalColor: '#8fd8ff',
+                E: BATTLE_FOES(['calor', 'ruido', 'turbulencia']),
+                QS: BATTLE_QS3, quizLevel: 3, bestKey: 'lu4d_battle3_best',
+                hole: true, noFinal: true,     // el último paso (la velocidad de la luz) no se puede dar
+                pace: 1.3,                     // los viajeros envejecen y se pierden: las oleadas van algo más espaciadas
+                focusHp: 1000, finalCost: 0, finalFocusDmg: 0, stopIncome: false,
+                agedMsg: 'Un viajero cumplió 90 años de su propio reloj antes de llegar. Los rápidos envejecen más despacio vistos desde lejos.',
+                L: { chain: 'VELOCIDAD', home: 'TU BASE', foe: 'DESORDEN', locked: 'acelera', done: 'c: inalcanzable con masa' },
+                goal: 'Envía viajeros por el carril y apaga el foco de desorden. Cada uno vive 90 años de su propio reloj.',
+                introMsg: 'Hecho: un reloj que se mueve rápido o está junto a una gran masa avanza más lento. Metáfora: el desorden dibujado como enemigos; las velocidades están exageradas.',
+                startMsg: 'Toca una velocidad para enviar un viajero. El aro que lo rodea es la vida que le queda.',
+                upLabel: (el, cost) => `Acelerar → 0${BATTLE_LEVELS.battle3.U[el].sym}c · ${cost}`,
+                finalLabel: () => 'c: inalcanzable con masa',
+                upMsg: (el, u, last) => `Nuevo ${u.n}: visto desde lejos, su reloj avanza a ×${Math.sqrt(1 - u.v * u.v).toFixed(2)}.` + (last ? ' El siguiente paso sería la velocidad de la luz, pero nada con masa la alcanza: haría falta energía infinita.' : ''),
+                finalMsg: '',
+                bossMsg: 'El foco de desorden reacciona: ¡llega una turbulencia!',
+                pauseMsg: 'La batalla está en pausa. Si aciertas, un destello de luz golpea al desorden.',
+                flashMsg: 'Destello de luz: daño a todo el desorden y +40 de energía.',
+                winGoal: 'Foco de desorden apagado en',
+                winText: 'Es la paradoja de los gemelos: quien viaja rápido o pasa cerca de una gran masa envejece menos que quien se queda. Recuerda: las velocidades y el agujero negro están exagerados para que el efecto se vea.',
+                loseGoal: 'El desorden alcanzó tu base.',
+                loseHint: 'Pista: los viajeros lentos envejecen antes de llegar. Acelera pronto: los rápidos duran mucho más.',
+                short: 'Nivel 3: tu vida', home: 'star'
+            },
+            battle4: {
+                kicker: 'Modo batalla · prototipo · nivel 4',
+                title: 'Ideas contra la confusión',
+                // Unidades: ideas con su etiqueta (tag). Las que no son hechos se dibujan con borde punteado y su efecto solo ilustra lo que proponen.
+                U: {
+                    At: { n: 'átomos', tag: 'hecho', c: '#8fd8ff', r: 10, cost: 15, hp: 40, dmg: 8, per: 0.7, sp: 0.085, rng: 0.035, cd: 1.2,
+                          info: 'Átomos (hecho): existen y se pueden medir. Borde liso = comprobado.' },
+                    Te: { n: 'nave de Teseo', tag: 'filosofía', c: '#ffd166', r: 12, cost: 35, hp: 120, dmg: 13, per: 0.8, sp: 0.070, rng: 0.035, cd: 2.5, regen: 7,
+                          info: 'Nave de Teseo (filosofía): se repara cambiando sus piezas. ¿Sigue siendo la misma? Ningún experimento puede responderlo.' },
+                    Cu: { n: 'cuerda', tag: 'hipótesis sin comprobar', c: '#ff9d85', r: 12, cost: 70, hp: 110, dmg: 26, per: 1.1, sp: 0.060, rng: 0.14, cd: 4,
+                          modes: [{ l: '∿', dmg: 0.6 }, { l: '∿∿', dmg: 1 }, { l: '∿∿∿', dmg: 1.5 }],
+                          info: 'Cuerda (hipótesis sin comprobar): cada forma de vibrar sería una partícula distinta. Aquí cada cuerda sale con una vibración al azar.' },
+                    Mm: { n: 'muchos mundos', tag: 'interpretación', c: '#c4b5fd', r: 14, cost: 120, hp: 460, dmg: 20, per: 0.9, sp: 0.050, rng: 0.035, cd: 7, ghost: true,
+                          info: 'Muchos mundos (interpretación): en otra rama habría otra copia. La ves pasar, pero no toca nada: por eso nadie ha podido comprobarla.' },
+                    Gp: { n: 'reloj de GPS', tag: 'hecho', c: '#eef1f6', r: 16, cost: 200, hp: 420, dmg: 75, per: 1.6, sp: 0.042, rng: 0.05, cd: 11, area: 0.06,
+                          info: 'Reloj de GPS (hecho): corrige la dilatación del tiempo todos los días. Lo comprobado es lo más firme que tenemos.' }
+                },
+                ORDER: ['At', 'Te', 'Cu', 'Mm', 'Gp', '?'], finalColor: '#94a3b8',
+                E: BATTLE_FOES(['rumor', 'mito', 'gran confusión']),   // metáfora: confundir hipótesis con hechos
+                QS: BATTLE_QS4, quizLevel: 4, bestKey: 'lu4d_battle4_best',
+                hole: false, noFinal: true,    // el último paso sería el experimento que decida: todavía no existe
+                pace: 1.7,                     // sin agujero negro ni paso final que ayude: oleadas más espaciadas
+                focusHp: 1100, finalCost: 0, finalFocusDmg: 0, stopIncome: false,
+                foot: 'BORDE LISO: HECHO · PUNTEADO: SIN COMPROBAR',
+                L: { chain: 'IDEAS', home: 'LO QUE SABEMOS', foe: 'CONFUSIÓN', locked: 'explora', done: 'Falta el experimento' },
+                goal: 'Envía ideas por el carril y apaga el foco de confusión. Fíjate en la etiqueta de cada una.',
+                introMsg: 'Aquí hay hechos, hipótesis, una interpretación y una pregunta de filosofía. Lo que hace cada unidad solo ilustra la idea: no prueba nada.',
+                startMsg: 'Toca una idea para enviarla. La primera vez verás qué tipo de idea es.',
+                upLabel: (el, cost) => `Explorar → ${el} · ${cost}`,
+                finalLabel: () => 'Falta el experimento',
+                upMsg: (el, u, last) => `Nueva idea: ${u.n} (${u.tag}).` + (last ? ' El siguiente paso sería el experimento que decida entre estas ideas: todavía no existe.' : ''),
+                finalMsg: '',
+                bossMsg: 'El foco reacciona: ¡llega una gran confusión!',
+                pauseMsg: 'La batalla está en pausa. Si aciertas, un destello aclara la confusión.',
+                flashMsg: 'Destello: daño a toda la confusión y +40 de energía.',
+                winGoal: 'Foco de confusión apagado en',
+                winText: 'Distinguir un hecho de una hipótesis, una interpretación o una pregunta de filosofía es parte de pensar como científico. Las cuerdas y los muchos mundos siguen sin comprobarse; la nave de Teseo no se puede medir.',
+                loseGoal: 'La confusión alcanzó lo que sabemos.',
+                loseHint: 'Pista: explora pronto ideas nuevas. La nave de Teseo se repara sola y el reloj de GPS es la unidad más firme.',
+                short: 'Nivel 4: ideas', home: 'star'
             }
         };
         function makeBattle(kind) {
@@ -3488,6 +3585,8 @@
                 const { U, ORDER, E, L } = cfg, FOCUS_HP = cfg.focusHp;
                 const FE_COLOR = cfg.finalColor;
                 const SLOTS = ORDER.slice(0, 5);     // los cinco botones de unidad
+                const sym = k => (U[k] && U[k].sym) || k;                                              // texto corto de la unidad
+                Object.values(U).forEach(u => { if (u.v != null) u.g = Math.sqrt(1 - u.v * u.v); });   // dilatación por velocidad: √(1 − v²/c²)
                 // Economía por paso (0 a 4): cada mejora da más energía por segundo
                 const RATE = [6, 8, 10, 12.5, 15], CAP = [100, 150, 200, 260, 320];
                 const FUSE_COST = [60, 110, 170, 240, cfg.finalCost];   // cuatro mejoras y, al final, el paso que cambia las reglas
@@ -3507,11 +3606,13 @@
 
                 function reset() {
                     S = { mode: 'intro', T: 0, energy: 50, tier: 0, nova: false, novaT: -1, starHp: STAR_HP, focusHp: FOCUS_HP,
-                          units: [], foes: [], fx: [], cds: Object.fromEntries(Object.keys(U).map(k => [k, 0])), qcd: 8, spawnT: 5, boss: false, asked: 0, right: 0 };
+                          units: [], foes: [], ghosts: [], seen: {}, fx: [], cds: Object.fromEntries(Object.keys(U).map(k => [k, 0])), qcd: 8, spawnT: 5, boss: false, asked: 0, right: 0 };
                     api.goal(cfg.goal);
                     api.msg(cfg.introMsg);
-                    api.buttons([{ label: 'Empezar batalla', primary: true, fn: () => { S.mode = 'play'; battleButtons(); api.msg(cfg.startMsg); } },
-                                 { label: cfg.other.label, fn: () => api.switchTo(cfg.other.kind) }]);
+                    const els = api.buttons([{ label: 'Empezar batalla', primary: true, fn: () => { S.mode = 'play'; battleButtons(); api.msg(cfg.startMsg); } }]
+                        .concat(Object.keys(BATTLE_LEVELS).filter(k => k !== kind).map(k => ({ label: BATTLE_LEVELS[k].short, fn: () => api.switchTo(k) }))));
+                    els[0].style.flex = '1 1 100%';
+                    els.slice(1).forEach(e => { e.style.fontSize = '12.5px'; e.style.padding = '6px 6px'; });
                     btnEls = {}; lastBtnKey = '';
                 }
 
@@ -3539,7 +3640,8 @@
                         st[i] = k + (locked ? 'L' : S.cds[k] > 0 ? 'C' : S.energy < U[k].cost ? 'E' : 'ok');
                     });
                     const fCost = FUSE_COST[Math.min(S.tier, 4)];
-                    st.fuse = S.nova ? 'N' : S.energy >= fCost ? 'ok' : 'E';
+                    const capped = S.nova || (cfg.noFinal && S.tier >= 4);   // ya no hay más pasos
+                    st.fuse = capped ? 'N' : S.energy >= fCost ? 'ok' : 'E';
                     st.ask = S.qcd > 0 ? Math.ceil(S.qcd) : 'ok';
                     const key = JSON.stringify(st) + S.tier;
                     if (key === lastBtnKey) return;
@@ -3547,15 +3649,15 @@
                     btnEls.slots.forEach((e, i) => {
                         const k = slotKey(i), u = U[k], locked = st[i].endsWith('L');
                         e.disabled = !st[i].endsWith('ok');
-                        e.setAttribute('aria-label', locked ? `${u.n}: todavía no disponible` : `Enviar ${u.n}, cuesta ${u.cost} de energía`);
+                        e.setAttribute('aria-label', locked ? `${u.n}: todavía no disponible` : `Enviar ${u.n}${u.tag ? ' (' + u.tag + ')' : ''}, cuesta ${u.cost} de energía`);
                         e.innerHTML = locked
-                            ? `<span style="display:block;font-weight:800">${k}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#94a3b8">${L.locked}</span>`
-                            : `<span style="display:block;font-weight:800;color:${u.c}">${k}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#cbd5e1">${u.cost}</span>`;
+                            ? `<span style="display:block;font-weight:800">${sym(k)}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#94a3b8">${L.locked}</span>`
+                            : `<span style="display:block;font-weight:800;color:${u.c}">${sym(k)}</span><span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#cbd5e1">${u.cost}</span>`;
                     });
                     const f = btnEls.fuse;
                     f.disabled = st.fuse !== 'ok';
                     f.className = 'mini-btn' + (st.fuse === 'ok' ? ' primary' : '');
-                    f.textContent = S.nova ? L.done : S.tier < 4 ? cfg.upLabel(ORDER[S.tier + 1], fCost) : cfg.finalLabel(fCost);
+                    f.textContent = capped ? L.done : S.tier < 4 ? cfg.upLabel(ORDER[S.tier + 1], fCost) : cfg.finalLabel(fCost);
                     const a = btnEls.ask;
                     a.disabled = st.ask !== 'ok';
                     a.textContent = st.ask === 'ok' ? 'Pregunta: destello' : `Pregunta en ${st.ask} s`;
@@ -3565,12 +3667,16 @@
                     const u = U[k], slot = SLOTS.findIndex((_, i) => slotKey(i) === k);
                     if (S.mode !== 'play' || slot < 0 || slot > S.tier || S.cds[k] > 0 || S.energy < u.cost) return;
                     S.energy -= u.cost; S.cds[k] = u.cd;
-                    S.units.push({ k, x: 0.03, hp: u.hp, at: 0, oy: (Math.random() - 0.5) * 22, ph: Math.random() * 7 });
+                    const o = { k, x: 0.03, hp: u.hp, at: 0, age: 0, oy: (Math.random() - 0.5) * 22, ph: Math.random() * 7 };
+                    if (u.modes) o.m = u.modes[Math.floor(Math.random() * u.modes.length)];   // cuerda: vibración al azar
+                    S.units.push(o);
+                    if (u.ghost) S.ghosts.push({ k, x: 0.03, oy: o.oy - 20, ph: o.ph });        // copia «en otra rama»: se ve, pero no interactúa
+                    if (u.info && !S.seen[k]) { S.seen[k] = true; api.msg(u.info); }
                     sfx.playTone(360 + slot * 70, 0.12, 'triangle', 0.08);
                 }
 
                 function fuse() {
-                    if (S.mode !== 'play' || S.nova) return;
+                    if (S.mode !== 'play' || S.nova || (cfg.noFinal && S.tier >= 4)) return;
                     const cost = FUSE_COST[S.tier];
                     if (S.energy < cost) return;
                     S.energy -= cost;
@@ -3632,12 +3738,13 @@
                     const baseGap = dir > 0 ? 1 - a.x : a.x;
                     const hitBase = baseGap <= def.rng && (!target || bd > def.rng);
                     if (target && bd <= def.rng || hitBase) {
-                        a.at += d;
+                        a.at += d * (def.g || 1);   // el ritmo de ataque va en tiempo propio: gravedad y velocidad
                         if (a.at >= def.per) {
                             a.at = 0;
-                            if (hitBase) { if (dir > 0) S.focusHp -= def.dmg; else S.starHp -= def.dmg; }
-                            else if (def.area) enemies.forEach(e => { if (Math.abs(e.x - target.x) <= def.area) e.hp -= def.dmg; });
-                            else target.hp -= def.dmg;
+                            const dmg = def.dmg * (a.m ? a.m.dmg : 1);
+                            if (hitBase) { if (dir > 0) S.focusHp -= dmg; else S.starHp -= dmg; }
+                            else if (def.area) enemies.forEach(e => { if (Math.abs(e.x - target.x) <= def.area) e.hp -= dmg; });
+                            else target.hp -= dmg;
                             S.fx.push({ t: 0, x: hitBase ? (dir > 0 ? 1 : 0) : target.x, c: def.c, oy: hitBase ? 0 : target.oy });
                         }
                     } else a.x += def.sp * dir * d;
@@ -3685,6 +3792,16 @@
                         }
                         S.units.forEach(u => step(u, U[u.k], 1, S.foes, dt));
                         S.foes.forEach(f => step(f, E[f.k], -1, S.units, dt));
+                        // Reglas propias de cada unidad: reparación (nave de Teseo) y envejecimiento en tiempo propio (viajeros)
+                        S.units.forEach(u => {
+                            const def = U[u.k];
+                            if (def.regen && u.hp > 0) u.hp = Math.min(def.hp, u.hp + def.regen * dt);
+                            if (def.life) {
+                                u.age += dt * dil(u.x) * def.g;
+                                if (u.age >= def.life && u.hp > 0) { u.hp = 0; S.fx.push({ t: 0, x: u.x, c: '#94a3b8', oy: u.oy }); if (!S.seen.aged) { S.seen.aged = true; api.msg(cfg.agedMsg); } }
+                            }
+                        });
+                        S.ghosts = S.ghosts.filter(g => (g.x += U[g.k].sp * dt) < 1);
                         S.units = S.units.filter(u => u.hp > 0);
                         S.foes = S.foes.filter(f => f.hp > 0);
                         if (S.focusHp <= 0) { S.focusHp = 0; end(true); }
@@ -3708,7 +3825,7 @@
                             const x = cx0 + i * stepX + stepX / 2 - 2, on = i <= S.tier;
                             ctx.globalAlpha = on ? 1 : 0.28;
                             ctx.fillStyle = U[el] ? U[el].c : FE_COLOR; ctx.beginPath(); ctx.arc(x, 27, 9, 0, 7); ctx.fill();
-                            mText(ctx, el, x, 27.5, 9, '#05060c', 'center', 800);
+                            mText(ctx, sym(el), x, 27.5, sym(el).length > 2 ? 7.5 : 9, '#05060c', 'center', 800);
                             ctx.globalAlpha = 1;
                         });
                         ctx.fillStyle = '#1c2233'; ctx.fillRect(0, TOP - 6, W, 1);
@@ -3733,7 +3850,7 @@
                             ctx.fillStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hx, laneY - 8, 30, 0, 7); ctx.fill(); ctx.stroke();
                         } else {
                             // Sin agujero negro: al pie se lee en qué momento de la historia vas
-                            mMono(ctx, U[ORDER[S.tier]].when.toUpperCase(), px(0), H - 12, 10, '#8fd8ff', 'left');
+                            mMono(ctx, cfg.foot || U[ORDER[S.tier]].when.toUpperCase(), px(0), H - 12, 10, '#8fd8ff', 'left');
                         }
                         // --- Foco enemigo ---
                         if (S.focusHp > 0) {
@@ -3741,8 +3858,8 @@
                             for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.9 - i * 0.25; ctx.beginPath(); ctx.arc(px(1), laneY - 8, 9 + i * 5 + Math.sin(t * 3 + i) * 1.5, t * (1.2 + i * 0.4) * dil(1), t * (1.2 + i * 0.4) * dil(1) + 4.2); ctx.stroke(); }
                             ctx.globalAlpha = 1;
                         }
-                        if (cfg.hole) {
-                            // --- Tu estrella (o lo que queda de ella) ---
+                        if (cfg.home !== 'earth') {
+                            // --- Tu estrella o tu base (o lo que queda de ella) ---
                             const sc = S.nova ? '#eef1f6' : U[ORDER[tier]].c;
                             mDot(ctx, sx, laneY - 8, S.nova ? 7 : 17 + Math.sin(t * 2) * 1.2, sc, S.nova ? 0.7 : 1);
                             if (S.novaT >= 0 && S.novaT < 1.4) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.globalAlpha = 1 - S.novaT / 1.4; ctx.beginPath(); ctx.arc(sx, laneY - 8, S.novaT * W * 0.8, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -3774,15 +3891,22 @@
                                 ctx.closePath(); ctx.fill();
                             } else {
                                 mDot(ctx, x, y, def.r, def.c);
-                                mText(ctx, o.k, x, y + 0.5, def.r * 0.95, '#05060c', 'center', 800);
+                                mText(ctx, sym(o.k), x, y + 0.5, def.r * (sym(o.k).length > 2 ? 0.72 : 0.95), '#05060c', 'center', 800);
+                                // Borde punteado: idea sin comprobar (hipótesis, interpretación o filosofía)
+                                if (def.tag && def.tag !== 'hecho') { ctx.strokeStyle = def.c; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, def.r + 4, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+                                else if (def.tag) { ctx.strokeStyle = def.c; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, def.r + 4, 0, 7); ctx.stroke(); }
+                                // Aro de vida: lo que le queda de sus 90 años de tiempo propio
+                                if (def.life) { ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, def.r + 3.5, -Math.PI / 2, -Math.PI / 2 + Math.max(0, 1 - o.age / def.life) * Math.PI * 2); ctx.stroke(); }
+                                if (o.m) mMono(ctx, o.m.l, x, y - def.r - 12, 9, def.c);
                             }
                             if (o.hp < def.hp) { ctx.fillStyle = '#1c2233'; ctx.fillRect(x - def.r, y - def.r - 6, def.r * 2, 2.5); ctx.fillStyle = foe ? '#ff9d85' : '#34d399'; ctx.fillRect(x - def.r, y - def.r - 6, def.r * 2 * Math.max(0, o.hp / def.hp), 2.5); }
                         };
+                        ctx.globalAlpha = 0.28; S.ghosts.forEach(g => { mDot(ctx, px(g.x), laneY + g.oy, U[g.k].r, U[g.k].c, 0.28); }); ctx.globalAlpha = 1;
                         S.foes.forEach(f => body(f, E[f.k], true));
                         S.units.forEach(u => body(u, U[u.k], false));
                         // Reloj de tu unidad más adelantada: así se ve cuánto la frena el agujero negro
                         const lead = S.units.reduce((m, u) => (!m || u.x > m.x ? u : m), null);
-                        if (lead && cfg.hole) mMono(ctx, `su reloj ×${dil(lead.x).toFixed(2)}`, Math.min(W - 52, Math.max(52, px(lead.x))), laneY - 42, 10, '#ffd166');
+                        if (lead && cfg.hole) mMono(ctx, `su reloj ×${(dil(lead.x) * (U[lead.k].g || 1)).toFixed(2)}` + (U[lead.k].life ? ` · ${Math.floor(lead.age / U[lead.k].life * 90)} años` : ''), Math.min(W - 52, Math.max(52, px(lead.x))), laneY - 42, 10, '#ffd166');
                         // Efectos
                         S.fx.forEach(f => {
                             if (f.flash) { ctx.fillStyle = '#8fd8ff'; ctx.globalAlpha = 0.35 * (1 - f.t / 0.6); ctx.fillRect(0, TOP, W, H - TOP); }
@@ -3798,6 +3922,8 @@
         }
         MINIS.battle = makeBattle('battle');
         MINIS.battle2 = makeBattle('battle2');
+        MINIS.battle3 = makeBattle('battle3');
+        MINIS.battle4 = makeBattle('battle4');
 
         /**
          * NIVELES: progreso, menú y pantalla de nivel completado
@@ -4501,9 +4627,11 @@
             <ol>
                 <li><b>Nivel 1, la estrella:</b> hay que fusionar H → He → C → O → Si para ganar energía. Cerca del agujero negro todo se mueve más lento (dilatación gravitacional). Llegar al hierro provoca la supernova y la estrella deja de producir energía.</li>
                 <li><b>Nivel 2, la vida:</b> los seres vivos se desbloquean en el orden en que aparecieron (bacterias, células con núcleo, trilobites, anfibios, dinosaurios). El asteroide de hace 66 millones de años elimina a los dinosaurios y da paso a los mamíferos.</li>
-                <li><b>Para comentar después:</b> ¿por qué no convenía llegar al hierro demasiado pronto? ¿Qué unidades eran lentas junto al agujero negro y por qué? ¿Qué grupo de seres vivos apareció primero y cuál al final?</li>
+                <li><b>Nivel 3, tu vida:</b> viajeros a 0.1c, 0.5c, 0.8c, 0.95c y 0.99c. Cada uno vive 90 años de su propio reloj (el aro que lo rodea); los lentos envejecen antes de llegar y los rápidos duran mucho más, como en la paradoja de los gemelos. El último paso, la velocidad de la luz, aparece bloqueado: nada con masa la alcanza.</li>
+                <li><b>Nivel 4, ideas en la frontera:</b> cada unidad lleva su etiqueta: átomos y reloj de GPS (hechos, borde liso), nave de Teseo (filosofía), cuerda (hipótesis) y muchos mundos (interpretación), estas tres con borde punteado. El último paso, «el experimento», aparece bloqueado porque todavía no existe.</li>
+                <li><b>Para comentar después:</b> ¿por qué no convenía llegar al hierro demasiado pronto? ¿Qué grupo de seres vivos apareció primero y cuál al final? ¿Por qué los viajeros lentos no llegaban? ¿Qué unidades del nivel 4 eran hechos y cómo lo sabes?</li>
             </ol>
-            <p><b>Aclaración para el grupo:</b> el «desorden» y la «extinción» aparecen como enemigos solo como metáfora. La fusión, la dilatación del tiempo y el orden y las fechas de la historia de la vida sí son hechos.</p>
+            <p><b>Aclaración para el grupo:</b> el «desorden», la «extinción» y la «confusión» aparecen como enemigos solo como metáfora. La fusión, la dilatación del tiempo y el orden y las fechas de la historia de la vida sí son hechos. En el nivel 4, lo que hace cada unidad solo ilustra la idea: que la copia de «muchos mundos» se vea en pantalla no significa que exista.</p>
 
             <h3>Reto extra: Modo Taquión</h3>
             <p>Modo secreto para quien termine antes. No lo reveles al inicio: funciona mejor como descubrimiento.</p>

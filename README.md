@@ -1,6 +1,6 @@
 # Línea de Universo 4D
 
-Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar de los átomos. Recorres tu vida de 0 a 90 años en un diagrama de espacio-tiempo y descubres cuánto tiempo propio acumulas frente a un reloj lejano (la paradoja de los gemelos).
+Juego educativo gratuito sobre relatividad, entropía y el origen estelar de los átomos. El modo principal es una batalla de defensa en un carril, con cuatro niveles en los que la física es la regla del juego. Además incluye un recorrido en 3D: tu vida de 0 a 90 años en un diagrama de espacio-tiempo, para descubrir cuánto tiempo propio acumulas frente a un reloj lejano (la paradoja de los gemelos).
 
 - **Jugar:** https://omar57607.github.io/linea-de-universo-4d/
 - **Guía para docentes:** https://omar57607.github.io/linea-de-universo-4d/#docentes
@@ -8,10 +8,10 @@ Juego educativo gratuito en 3D sobre relatividad, entropía y el origen estelar 
 
 ## Qué incluye
 
-- Cuatro niveles que se juegan por separado: 1 El universo, 2 La Tierra y la vida, 3 Tu vida, 4 Ideas en la frontera (la nave de Teseo, cuerdas y multiverso, siempre etiquetadas como filosofía o hipótesis). El avance se guarda en el dispositivo.
+- **Recorrido 3D (modo secundario):** se abre con «Recorrido 3D completo» o con el botón «3D» de cada nivel. Cuatro niveles que se juegan por separado: 1 El universo, 2 La Tierra y la vida, 3 Tu vida, 4 Ideas en la frontera (la nave de Teseo, cuerdas y multiverso, siempre etiquetadas como filosofía o hipótesis). El avance se guarda en el dispositivo.
 - Cada etapa tiene su propia mecánica: fábrica de estrellas (fusión nuclear), ordenar la historia de la Tierra, conectar neuronas, cono de luz, honda gravitacional, mantener el orden (energía y calor), memorama de recuerdos y más.
 - Cuatro prólogos en orden cronológico (el Big Bang, el cosmos, el origen estelar de los átomos y la historia de la Tierra y la vida) y 6 etapas de vida, con una decisión a los 29 años.
-- **Modo batalla (prototipo, 4 niveles):** defensa en un carril, aparte del recorrido; no altera el avance de los niveles. Contestar bien una pregunta lanza un destello. Los enemigos (desorden, extinción, confusión) son metáforas y así se indica en pantalla.
+- **Modo batalla (modo principal, 4 niveles):** es lo que abre el botón «Jugar» y cada nivel de la portada. Defensa en un carril; al ganar un nivel se ofrece el siguiente y se guarda el mejor tiempo, aparte del avance del recorrido 3D. Contestar bien una pregunta lanza un destello. Los enemigos (desorden, extinción, confusión) son metáforas y así se indica en pantalla.
   - Nivel 1: tu estrella fusiona H → He → C → O → Si para ganar energía; cerca del agujero negro todo va más lento con `√(1 − r_s/r)`; llegar al hierro provoca la supernova y apaga la producción.
   - Nivel 2: los seres vivos se desbloquean en orden cronológico y el asteroide de hace 66 millones de años releva a los dinosaurios por mamíferos.
   - Nivel 3: viajeros de 0.1c a 0.99c que viven 90 años de su propio reloj, con `√(1 − v²/c²) · √(1 − r_s/r)`; los lentos envejecen antes de llegar y la velocidad de la luz es inalcanzable.
@@ -36,7 +36,7 @@ La interfaz usa una sola dirección visual en todas las pantallas:
 
 ## Cómo usarlo
 
-El juego es un solo archivo: `index.html`. La primera vez necesita conexión para cargar Three.js r128, Tailwind y las fuentes desde sus CDN.
+El juego es un solo archivo: `index.html`. La primera vez necesita conexión para cargar Three.js r128, Tailwind y las fuentes desde sus CDN. El modo batalla no usa WebGL; el recorrido 3D sí.
 
 En GitHub Pages funciona además como aplicación instalable: después de la primera visita se puede jugar sin conexión (`sw.js` y `manifest.webmanifest`). `social.png` es la imagen de vista previa al compartir el enlace.
 

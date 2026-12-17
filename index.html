@@ -3500,12 +3500,210 @@
             { q: 'Si dos interpretaciones predicen exactamente lo mismo, un experimento…', opts: ['No puede decir cuál es la correcta', 'Siempre elige la más antigua', 'Demuestra que las dos son falsas'], ok: 0,
               why: 'Por eso «muchos mundos» sigue siendo una interpretación: predice lo mismo que las demás y ningún experimento las ha podido distinguir.' }
         ];
-        /** Enemigos: mismas reglas en todos los niveles; cada nivel solo les cambia el nombre */
-        const BATTLE_FOES = names => ({
-            calor: { n: names[0], c: '#ff9d85', r: 8,  hp: 34,  dmg: 6,  per: 0.7, sp: 0.065, rng: 0.035 },
-            ruido: { n: names[1], c: '#ff5a3c', r: 12, hp: 130, dmg: 13, per: 0.9, sp: 0.050, rng: 0.035 },
-            turb:  { n: names[2], c: '#c2331c', r: 18, hp: 520, dmg: 34, per: 1.5, sp: 0.032, rng: 0.045, area: 0.05 },
-            rayo:  { n: names[3], c: '#ffd9a0', r: 6,  hp: 24,  dmg: 7,  per: 0.5, sp: 0.125, rng: 0.03 }    // veloz y frágil: se cuela si no hay defensa cerca de casa
+        /**
+         * Figuras de los combatientes del modo batalla, según el tema de cada nivel (átomos, seres vivos, naves, ideas).
+         * Cada función dibuja centrada en (0, 0): r = tamaño, t = tiempo para la animación, c = color, label = texto corto.
+         * Las unidades miran a la derecha (hacia el foco) y los enemigos a la izquierda (hacia la base).
+         */
+        const BATTLE_SPRITES = (() => {
+            const TAU = Math.PI * 2, INK = '#05060c';
+            const dot = (ctx, x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, TAU); ctx.fill(); };
+            const poly = (ctx, pts, c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](q[0], q[1])); ctx.closePath(); ctx.fill(); };
+            const line = (ctx, pts, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](q[0], q[1])); ctx.stroke(); };
+            const oval = (ctx, x, y, rx, ry, c, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU); ctx.fill(); };
+            const dim = (ctx, a, fn) => { const A = ctx.globalAlpha; ctx.globalAlpha = A * a; fn(); ctx.globalAlpha = A; };
+            const tag = (ctx, label, r, size) => { if (label) mText(ctx, label, 0, 0.5, size || r * (label.length > 2 ? 0.5 : 0.62), INK, 'center', 800); };
+
+            /** Átomo: núcleo con su símbolo y n órbitas con un electrón cada una */
+            const atom = n => (ctx, r, t, c, label) => {
+                for (let i = 0; i < n; i++) {
+                    const rot = i * Math.PI / n + 0.5, a = t * (2.4 + i * 0.7) + i * 2.1, rx = r * 1.25, ry = r * 0.52;
+                    ctx.strokeStyle = c; ctx.lineWidth = 1.1;
+                    dim(ctx, 0.75, () => { ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, rot, 0, TAU); ctx.stroke(); });
+                    const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry;
+                    dot(ctx, ex * Math.cos(rot) - ey * Math.sin(rot), ex * Math.sin(rot) + ey * Math.cos(rot), 1.9, '#ffffff');
+                }
+                dot(ctx, 0, 0, r * 0.66, c);
+                tag(ctx, label, r);
+            };
+            /** Bacteria: bacilo con flagelos que ondulan */
+            const bacteria = (ctx, r, t, c) => {
+                for (let k = -1; k <= 1; k += 2) {
+                    const pts = []; for (let i = 0; i <= 6; i++) pts.push([-r * 0.9 - i * r * 0.16, k * r * 0.18 + Math.sin(t * 9 + i * 0.9 + k) * r * 0.16]);
+                    line(ctx, pts, c, 1.2);
+                }
+                ctx.fillStyle = c; mRound(ctx, -r, -r * 0.55, r * 2, r * 1.1, r * 0.55); ctx.fill();
+                dim(ctx, 0.35, () => { dot(ctx, -r * 0.35, -r * 0.1, r * 0.16, INK); dot(ctx, r * 0.15, r * 0.15, r * 0.13, INK); dot(ctx, r * 0.5, -r * 0.12, r * 0.12, INK); });
+            };
+            /** Célula con núcleo: membrana que late y núcleo oscuro */
+            const cell = (ctx, r, t, c) => {
+                ctx.fillStyle = c; ctx.beginPath();
+                for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, rr = r * (1 + 0.09 * Math.sin(a * 3 + t * 3) + 0.05 * Math.sin(a * 5 - t * 2)); ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+                ctx.closePath(); dim(ctx, 0.55, () => ctx.fill());
+                ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.stroke();
+                dot(ctx, r * 0.12, -r * 0.05, r * 0.42, c); dim(ctx, 0.45, () => dot(ctx, r * 0.12, -r * 0.05, r * 0.2, INK));
+                dot(ctx, -r * 0.5, r * 0.35, r * 0.12, c); dot(ctx, -r * 0.45, -r * 0.45, r * 0.1, c);
+            };
+            /** Trilobite visto desde arriba: escudo de la cabeza, segmentos y antenas */
+            const trilobite = (ctx, r, t, c) => {
+                const w = Math.sin(t * 8) * r * 0.12;
+                line(ctx, [[r * 0.8, -r * 0.2], [r * 1.5, -r * 0.6 + w]], c, 1.1); line(ctx, [[r * 0.8, r * 0.2], [r * 1.5, r * 0.6 - w]], c, 1.1);
+                oval(ctx, -r * 0.15, 0, r * 1.05, r * 0.72, c);
+                ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(r * 0.45, 0, r * 0.62, r * 0.82, 0, -Math.PI / 2, Math.PI / 2); ctx.fill();
+                dim(ctx, 0.4, () => { for (let i = 0; i < 5; i++) line(ctx, [[r * 0.25 - i * r * 0.28, -r * 0.62], [r * 0.25 - i * r * 0.28, r * 0.62]], INK, 1); line(ctx, [[-r * 1.1, -r * 0.24], [r * 0.5, -r * 0.24]], INK, 1); line(ctx, [[-r * 1.1, r * 0.24], [r * 0.5, r * 0.24]], INK, 1); });
+                dot(ctx, r * 0.7, -r * 0.42, r * 0.11, INK); dot(ctx, r * 0.7, r * 0.42, r * 0.11, INK);
+            };
+            /** Patas que caminan, para los animales de cuatro patas */
+            const legs = (ctx, r, t, c, xs, len) => xs.forEach((x, i) => { const sw = Math.sin(t * 9 + i * Math.PI) * r * 0.2; line(ctx, [[x, r * 0.25], [x + sw, r * 0.25 + len]], c, Math.max(1.6, r * 0.2)); });
+            /** Anfibio: cuerpo alargado, cola que se mueve y patas cortas */
+            const amphibian = (ctx, r, t, c) => {
+                const w = Math.sin(t * 7) * r * 0.25;
+                line(ctx, [[-r * 0.7, r * 0.05], [-r * 1.2, r * 0.05 + w * 0.5], [-r * 1.7, r * 0.05 + w]], c, r * 0.28);
+                legs(ctx, r, t, c, [-r * 0.45, r * 0.4], r * 0.45);
+                oval(ctx, 0, r * 0.05, r * 0.95, r * 0.42, c);
+                oval(ctx, r * 0.95, -r * 0.08, r * 0.42, r * 0.36, c);
+                dot(ctx, r * 1.05, -r * 0.22, r * 0.1, INK);
+            };
+            /** Dinosaurio de cuello largo */
+            const dino = (ctx, r, t, c) => {
+                const w = Math.sin(t * 5) * r * 0.12;
+                line(ctx, [[-r * 0.7, 0], [-r * 1.25, r * 0.2], [-r * 1.7, r * 0.1 + w]], c, r * 0.26);
+                legs(ctx, r, t, c, [-r * 0.45, r * 0.4], r * 0.75);
+                oval(ctx, 0, 0, r * 0.95, r * 0.55, c);
+                line(ctx, [[r * 0.65, -r * 0.2], [r * 1.05, -r * 0.9], [r * 1.25, -r * 1.25]], c, r * 0.3);
+                oval(ctx, r * 1.4, -r * 1.28, r * 0.3, r * 0.2, c);
+                dot(ctx, r * 1.45, -r * 1.32, r * 0.07, INK);
+            };
+            /** Mamífero grande: cuerpo macizo, cabeza con oreja y colmillo */
+            const mammal = (ctx, r, t, c) => {
+                line(ctx, [[-r * 0.95, -r * 0.15], [-r * 1.25, r * 0.2 + Math.sin(t * 6) * r * 0.1]], c, r * 0.12);
+                legs(ctx, r, t, c, [-r * 0.6, -r * 0.2, r * 0.3, r * 0.65], r * 0.7);
+                oval(ctx, 0, -r * 0.05, r, r * 0.6, c);
+                oval(ctx, r * 0.95, -r * 0.3, r * 0.46, r * 0.42, c);
+                dim(ctx, 0.5, () => oval(ctx, r * 0.72, -r * 0.42, r * 0.2, r * 0.28, INK));
+                line(ctx, [[r * 1.2, -r * 0.05], [r * 1.55, r * 0.1], [r * 1.7, -r * 0.1]], '#ffffff', r * 0.12);
+                dot(ctx, r * 1.12, -r * 0.42, r * 0.07, INK);
+            };
+            /** Nave: cuanto más rápida (v), más larga y brillante su estela */
+            const rocket = (ctx, r, t, c, label, o, def) => {
+                const v = (def && def.v) || 0.5, L = r * 1.25, fl = r * (0.5 + v * 1.6) * (0.85 + 0.15 * Math.sin(t * 30));
+                poly(ctx, [[-L * 0.8, -r * 0.28], [-L * 0.8 - fl, 0], [-L * 0.8, r * 0.28]], '#ffd166');
+                poly(ctx, [[-L * 0.8, -r * 0.14], [-L * 0.8 - fl * 0.55, 0], [-L * 0.8, r * 0.14]], '#ffffff');
+                poly(ctx, [[-L * 0.5, -r * 0.4], [-L, -r * 0.85], [-L * 0.85, -r * 0.3]], c); poly(ctx, [[-L * 0.5, r * 0.4], [-L, r * 0.85], [-L * 0.85, r * 0.3]], c);
+                ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-L * 0.85, -r * 0.45); ctx.lineTo(L * 0.35, -r * 0.45); ctx.quadraticCurveTo(L * 1.05, -r * 0.2, L * 1.15, 0); ctx.quadraticCurveTo(L * 1.05, r * 0.2, L * 0.35, r * 0.45); ctx.lineTo(-L * 0.85, r * 0.45); ctx.closePath(); ctx.fill();
+                dot(ctx, L * 0.66, 0, r * 0.17, INK);
+                if (label) mText(ctx, label, -L * 0.2, 0.5, r * (label.length > 2 ? 0.46 : 0.54), INK, 'center', 800);
+            };
+            /** Nave de Teseo: velero con una tabla ya cambiada (de otro color) */
+            const sailboat = (ctx, r, t, c) => {
+                const b = Math.sin(t * 3) * r * 0.06;
+                line(ctx, [[0, r * 0.3 + b], [0, -r * 1.15 + b]], c, 1.6);
+                poly(ctx, [[r * 0.1, -r * 1.1 + b], [r * 0.95, r * 0.1 + b], [r * 0.1, r * 0.1 + b]], c);
+                dim(ctx, 0.6, () => poly(ctx, [[-r * 0.1, -r * 0.8 + b], [-r * 0.75, r * 0.1 + b], [-r * 0.1, r * 0.1 + b]], c));
+                poly(ctx, [[-r * 1.1, r * 0.3 + b], [r * 1.2, r * 0.3 + b], [r * 0.8, r * 0.85 + b], [-r * 0.8, r * 0.85 + b]], c);
+                poly(ctx, [[-r * 0.3, r * 0.42 + b], [r * 0.25, r * 0.42 + b], [r * 0.25, r * 0.62 + b], [-r * 0.3, r * 0.62 + b]], '#8fd8ff');
+            };
+            /** Cuerda cerrada que vibra */
+            const string = (ctx, r, t, c, label, o) => {
+                const n = o && o.m ? 2 + Math.round((o.m.dmg || 1) * 2) : 4;
+                ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.beginPath();
+                for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, rr = r * (0.85 + 0.22 * Math.sin(a * n) * Math.sin(t * 9)); ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+                ctx.closePath(); ctx.stroke();
+                dim(ctx, 0.25, () => dot(ctx, 0, 0, r * 0.6, c));
+            };
+            /** Muchos mundos: una línea que se ramifica en dos */
+            const branches = (ctx, r, t, c) => {
+                const k = 0.5 + 0.5 * Math.sin(t * 2.5);
+                line(ctx, [[-r * 1.1, 0], [-r * 0.15, 0]], c, 2.4);
+                line(ctx, [[-r * 0.15, 0], [r * 0.85, -r * 0.75]], c, 2.4); line(ctx, [[-r * 0.15, 0], [r * 0.85, r * 0.75]], c, 2.4);
+                dot(ctx, -r * 1.1, 0, r * 0.3, c);
+                dim(ctx, 0.45 + 0.55 * k, () => dot(ctx, r * 0.9, -r * 0.78, r * 0.36, c)); dim(ctx, 1 - 0.55 * k, () => dot(ctx, r * 0.9, r * 0.78, r * 0.36, c));
+            };
+            /** Satélite de GPS: cuerpo, paneles solares, antena y señal */
+            const satellite = (ctx, r, t, c) => {
+                [-1, 1].forEach(k => {
+                    ctx.fillStyle = '#5cc8ff'; ctx.fillRect(k > 0 ? r * 0.42 : -r * 1.45, -r * 0.34, r * 1.03, r * 0.68);
+                    dim(ctx, 0.5, () => { for (let i = 1; i < 3; i++) line(ctx, [[k * (r * 0.42 + i * r * 0.34), -r * 0.34], [k * (r * 0.42 + i * r * 0.34), r * 0.34]], INK, 1); });
+                });
+                ctx.fillStyle = c; mRound(ctx, -r * 0.42, -r * 0.5, r * 0.84, r, r * 0.15); ctx.fill();
+                line(ctx, [[0, r * 0.5], [0, r * 0.85]], c, 1.6); dot(ctx, 0, r * 0.95, r * 0.16, c);
+                const p = (t * 1.5) % 1; ctx.strokeStyle = c; ctx.lineWidth = 1.2;
+                dim(ctx, 1 - p, () => { ctx.beginPath(); ctx.arc(0, r * 0.95, r * (0.3 + p * 0.7), 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke(); });
+            };
+
+            // ---------- Enemigos ----------
+            /** Calor: llama que tiembla */
+            const flame = (ctx, r, t, c) => {
+                const f = Math.sin(t * 14) * r * 0.12;
+                const shape = (k, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(f * k, -r * 1.35 * k); ctx.bezierCurveTo(r * 1.1 * k, -r * 0.3 * k, r * 0.95 * k, r * 0.95 * k, 0, r * 0.95 * k); ctx.bezierCurveTo(-r * 0.95 * k, r * 0.95 * k, -r * 1.1 * k, -r * 0.3 * k, f * k, -r * 1.35 * k); ctx.fill(); };
+                shape(1, c); ctx.save(); ctx.translate(0, r * 0.35); shape(0.5, '#ffe9b0'); ctx.restore();
+            };
+            /** Ruido: estrella irregular que gira (la figura original de los enemigos) */
+            const burst = (ctx, r, t, c, label, o) => {
+                ctx.fillStyle = c; ctx.beginPath();
+                for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + t * 2 + (o ? o.ph : 0), rr = r * (i % 2 ? 0.62 : 1.1); ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+                ctx.closePath(); ctx.fill();
+            };
+            /** Turbulencia: remolino de tres brazos. Con «label», lleva un signo en el centro */
+            const vortex = (ctx, r, t, c, label) => {
+                ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, r * 0.2); ctx.lineCap = 'round';
+                for (let k = 0; k < 3; k++) { ctx.beginPath(); for (let i = 0; i <= 14; i++) { const a = -t * 2.5 + k * TAU / 3 + i * 0.26, rr = r * (0.25 + i / 14 * 0.9); ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } ctx.stroke(); }
+                dot(ctx, 0, 0, r * 0.42, c);
+                if (label) mText(ctx, label, 0, 0.5, r * 0.7, '#ffffff', 'center', 800);
+            };
+            /** Chispa: rayo */
+            const bolt = (ctx, r, t, c) => {
+                ctx.save(); ctx.rotate(Math.sin(t * 20) * 0.12);
+                poly(ctx, [[r * 0.5, -r * 1.4], [-r * 0.75, r * 0.15], [-r * 0.05, r * 0.15], [-r * 0.5, r * 1.4], [r * 0.8, -r * 0.3], [r * 0.1, -r * 0.3]], c);
+                ctx.restore();
+            };
+            /** Frío: copo de nieve */
+            const snow = (ctx, r, t, c) => {
+                ctx.save(); ctx.rotate(t * 0.8);
+                for (let i = 0; i < 6; i++) { ctx.rotate(TAU / 6); line(ctx, [[0, 0], [0, -r * 1.15]], c, 1.7); line(ctx, [[-r * 0.3, -r * 0.95], [0, -r * 0.65], [r * 0.3, -r * 0.95]], c, 1.4); }
+                ctx.restore(); dot(ctx, 0, 0, r * 0.22, c);
+            };
+            /** Ceniza: nube de humo con partículas */
+            const ash = (ctx, r, t, c) => {
+                dim(ctx, 0.9, () => { dot(ctx, -r * 0.5, r * 0.15, r * 0.6, c); dot(ctx, r * 0.5, r * 0.2, r * 0.55, c); dot(ctx, 0, -r * 0.3, r * 0.7, c); dot(ctx, r * 0.1, r * 0.4, r * 0.55, c); });
+                for (let i = 0; i < 4; i++) dot(ctx, Math.sin(t * 2 + i * 1.7) * r, -r * 0.9 - ((t * 0.6 + i * 0.25) % 1) * r * 0.6, 1.4, c);
+            };
+            /** Gran extinción: asteroide con estela de fuego (avanza hacia la izquierda) */
+            const meteor = (ctx, r, t, c) => {
+                const fl = r * (1.5 + 0.2 * Math.sin(t * 25));
+                dim(ctx, 0.75, () => poly(ctx, [[0, -r * 0.8], [fl + r * 0.6, -r * 0.2], [fl + r, r * 0.1], [0, r * 0.8]], '#ffd166'));
+                dim(ctx, 0.9, () => poly(ctx, [[0, -r * 0.5], [fl, 0], [0, r * 0.5]], '#ffffff'));
+                poly(ctx, [[-r, -r * 0.2], [-r * 0.55, -r * 0.85], [r * 0.3, -r * 0.9], [r * 0.85, -r * 0.25], [r * 0.7, r * 0.6], [-r * 0.1, r * 0.95], [-r * 0.85, r * 0.55]], c);
+                dim(ctx, 0.4, () => { dot(ctx, -r * 0.3, -r * 0.25, r * 0.22, INK); dot(ctx, r * 0.25, r * 0.3, r * 0.16, INK); dot(ctx, -r * 0.45, r * 0.35, r * 0.1, INK); });
+            };
+            /** Plaga: microbio con espículas */
+            const germ = (ctx, r, t, c) => {
+                for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t * 1.5; line(ctx, [[Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6], [Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2]], c, 1.6); dot(ctx, Math.cos(a) * r * 1.25, Math.sin(a) * r * 1.25, 1.7, c); }
+                dot(ctx, 0, 0, r * 0.75, c);
+            };
+            /** Rumor, mito o bulo: globo de diálogo con un signo dentro */
+            const bubble = ch => (ctx, r, t, c) => {
+                const b = Math.sin(t * 6) * r * 0.06;
+                ctx.fillStyle = c; mRound(ctx, -r * 1.1, -r * 0.95 + b, r * 2.2, r * 1.5, r * 0.45); ctx.fill();
+                poly(ctx, [[-r * 0.65, r * 0.5 + b], [-r * 1.05, r * 1.15 + b], [-r * 0.1, r * 0.5 + b]], c);
+                mText(ctx, ch, 0, -r * 0.18 + b, r * 1.05, INK, 'center', 800);
+            };
+
+            return {
+                H: atom(1), He: atom(1), C: atom(2), O: atom(2), Si: atom(3),
+                Ba: bacteria, Eu: cell, Tr: trilobite, An: amphibian, Di: dino, Ma: mammal,
+                v10: rocket, v50: rocket, v80: rocket, v95: rocket, v99: rocket,
+                At: atom(2), Te: sailboat, Cu: string, Mm: branches, Gp: satellite,
+                flame, burst, vortex, bolt, snow, ash, meteor, germ,
+                rumor: bubble('…'), myth: bubble('?'), hoax: bubble('!'), confusion: (ctx, r, t, c) => vortex(ctx, r, t, c, '?')
+            };
+        })();
+        /** Enemigos: mismas reglas en todos los niveles; cada nivel les cambia el nombre y la figura (looks) */
+        const BATTLE_FOES = (names, looks) => ({
+            calor: { n: names[0], look: looks[0], c: '#ff9d85', r: 8,  hp: 34,  dmg: 6,  per: 0.7, sp: 0.065, rng: 0.035 },
+            ruido: { n: names[1], look: looks[1], c: '#ff5a3c', r: 12, hp: 130, dmg: 13, per: 0.9, sp: 0.050, rng: 0.035 },
+            turb:  { n: names[2], look: looks[2], c: '#c2331c', r: 18, hp: 520, dmg: 34, per: 1.5, sp: 0.032, rng: 0.045, area: 0.05 },
+            rayo:  { n: names[3], look: looks[3], c: '#ffd9a0', r: 6,  hp: 24,  dmg: 7,  per: 0.5, sp: 0.125, rng: 0.03 }    // veloz y frágil: se cuela si no hay defensa cerca de casa
         });
         /**
          * Fenómenos que alteran la batalla durante unos segundos (cada nivel elige los suyos en «hazards»).
@@ -3554,7 +3752,7 @@
                     Si: { n: 'silicio',   c: '#b8c0d0', r: 16, cost: 200, hp: 420, dmg: 75, per: 1.6, sp: 0.042, rng: 0.05,  cd: 11, area: 0.06 }
                 },
                 ORDER: ['H', 'He', 'C', 'O', 'Si', 'Fe'], finalColor: '#ff5a3c',
-                E: BATTLE_FOES(['calor', 'ruido', 'turbulencia', 'chispa']),   // metáfora del desorden
+                E: BATTLE_FOES(['calor', 'ruido', 'turbulencia', 'chispa'], ['flame', 'burst', 'vortex', 'bolt']),   // metáfora del desorden
                 hazards: ['rogue'],            // de vez en cuando pasa un agujero negro errante junto a tu estrella
                 QS: BATTLE_QS, bestKey: 'lu4d_battle_best',
                 hole: true,                    // agujero negro: el tiempo corre más lento cerca de él
@@ -3589,7 +3787,7 @@
                     Ma: { n: 'mamíferos grandes',           when: 'Hace 66 millones de años',             c: '#eef1f6', r: 15, cost: 130, hp: 400, dmg: 55, per: 1.2, sp: 0.055, rng: 0.05,  cd: 6,  area: 0.05 }
                 },
                 ORDER: ['Ba', 'Eu', 'Tr', 'An', 'Di', 'Ma'], finalColor: '#eef1f6',
-                E: BATTLE_FOES(['frío', 'ceniza', 'gran extinción', 'plaga']),   // metáfora: las extinciones no son un ejército
+                E: BATTLE_FOES(['frío', 'ceniza', 'gran extinción', 'plaga'], ['snow', 'ash', 'meteor', 'germ']),   // metáfora: las extinciones no son un ejército
                 hazards: ['ice'],              // glaciaciones globales: la vida produce menos energía
                 QS: BATTLE_QS2, quizLevel: 2, bestKey: 'lu4d_battle2_best',
                 hole: false,
@@ -3626,7 +3824,7 @@
                     v99: { sym: '.99', n: 'viajero a 0.99c', v: 0.99, life: 26, c: '#eef1f6', r: 16, cost: 200, hp: 420, dmg: 75, per: 0.225, sp: 0.090, rng: 0.05,  cd: 11, area: 0.06 }
                 },
                 ORDER: ['v10', 'v50', 'v80', 'v95', 'v99', 'c'], finalColor: '#8fd8ff',
-                E: BATTLE_FOES(['calor', 'ruido', 'turbulencia', 'chispa']),
+                E: BATTLE_FOES(['calor', 'ruido', 'turbulencia', 'chispa'], ['flame', 'burst', 'vortex', 'bolt']),
                 hazards: ['worm', 'rogue'],    // se alternan: atajo hipotético y agujero negro errante
                 QS: BATTLE_QS3, quizLevel: 3, bestKey: 'lu4d_battle3_best',
                 hole: true, noFinal: true,     // el último paso (la velocidad de la luz) no se puede dar
@@ -3668,7 +3866,7 @@
                           info: 'Reloj de GPS (hecho): corrige la dilatación del tiempo todos los días. Lo comprobado es lo más firme que tenemos.' }
                 },
                 ORDER: ['At', 'Te', 'Cu', 'Mm', 'Gp', '?'], finalColor: '#94a3b8',
-                E: BATTLE_FOES(['rumor', 'mito', 'gran confusión', 'bulo']),   // metáfora: confundir hipótesis con hechos
+                E: BATTLE_FOES(['rumor', 'mito', 'gran confusión', 'bulo'], ['rumor', 'myth', 'confusion', 'hoax']),   // metáfora: confundir hipótesis con hechos
                 hazards: ['worm'],             // el agujero de gusano es una hipótesis: encaja en este nivel
                 QS: BATTLE_QS4, quizLevel: 4, bestKey: 'lu4d_battle4_best',
                 hole: false, noFinal: true,    // el último paso sería el experimento que decida: todavía no existe
@@ -3711,7 +3909,9 @@
                 const saveNum = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) { /* sin almacenamiento */ } };
                 const FE_COLOR = cfg.finalColor;
                 const SLOTS = ORDER.slice(0, 5);     // los cinco botones de unidad
-                const sym = k => (U[k] && U[k].sym) || k;                                              // texto corto de la unidad
+                const sym = k => (U[k] && U[k].sym) || k;
+                // Texto dentro de la figura: solo donde cabe y ayuda (símbolo del átomo, velocidad de la nave)
+                const spriteLabel = k => (U[k].v != null || /^(H|He|C|O|Si)$/.test(k) ? sym(k) : '');                                              // texto corto de la unidad
                 Object.values(U).forEach(u => { if (u.v != null) u.g = Math.sqrt(1 - u.v * u.v); });   // dilatación por velocidad: √(1 − v²/c²)
                 // Economía por paso (0 a 4): cada mejora da más energía por segundo
                 const RATE = [6, 8, 10, 12.5, 15], CAP = [100, 150, 200, 260, 320];
@@ -4235,23 +4435,22 @@
                         // --- Combatientes: el vaivén también se frena con la dilatación ---
                         const body = (o, def, foe) => {
                             const f = dil(o.x), x = px(o.x), y = laneY + o.oy + Math.sin(t * 6 * f + o.ph) * 2;
-                            if (foe) {
-                                ctx.fillStyle = def.c; ctx.beginPath();
-                                for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + t * 2 * f + o.ph, r = def.r * (i % 2 ? 0.62 : 1.1); ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); }
-                                ctx.closePath(); ctx.fill();
-                            } else {
-                                mDot(ctx, x, y, def.r, def.c);
-                                mText(ctx, sym(o.k), x, y + 0.5, def.r * (sym(o.k).length > 2 ? 0.72 : 0.95), '#05060c', 'center', 800);
+                            // Figura según el tema del nivel; su animación también se frena con la dilatación
+                            const R = def.r * 0.82;
+                            ctx.save(); ctx.translate(x, y);
+                            (BATTLE_SPRITES[foe ? def.look : o.k] || BATTLE_SPRITES.burst)(ctx, R, t * f + o.ph, def.c, foe ? '' : spriteLabel(o.k), o, def);
+                            ctx.restore();
+                            if (!foe) {
                                 // Borde punteado: idea sin comprobar (hipótesis, interpretación o filosofía)
-                                if (def.tag && def.tag !== 'hecho') { ctx.strokeStyle = def.c; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, def.r + 4, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
-                                else if (def.tag) { ctx.strokeStyle = def.c; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, def.r + 4, 0, 7); ctx.stroke(); }
+                                if (def.tag && def.tag !== 'hecho') { ctx.strokeStyle = def.c; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, def.r + 7, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+                                else if (def.tag) { ctx.strokeStyle = def.c; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, def.r + 7, 0, 7); ctx.stroke(); }
                                 // Aro de vida: lo que le queda de sus 90 años de tiempo propio
-                                if (def.life) { ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, def.r + 3.5, -Math.PI / 2, -Math.PI / 2 + Math.max(0, 1 - o.age / def.life) * Math.PI * 2); ctx.stroke(); }
-                                if (o.m) mMono(ctx, o.m.l, x, y - def.r - 12, 9, def.c);
+                                if (def.life) { ctx.strokeStyle = 'rgba(238,241,246,0.7)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, def.r + 6, -Math.PI / 2, -Math.PI / 2 + Math.max(0, 1 - o.age / def.life) * Math.PI * 2); ctx.stroke(); }
+                                if (o.m) mMono(ctx, o.m.l, x, y - def.r - 16, 9, def.c);
                             }
-                            if (o.hp < def.hp) { ctx.fillStyle = '#1c2233'; ctx.fillRect(x - def.r, y - def.r - 6, def.r * 2, 2.5); ctx.fillStyle = foe ? '#ff9d85' : '#34d399'; ctx.fillRect(x - def.r, y - def.r - 6, def.r * 2 * Math.max(0, o.hp / def.hp), 2.5); }
+                            if (o.hp < def.hp) { ctx.fillStyle = '#1c2233'; ctx.fillRect(x - def.r, y - def.r - 10, def.r * 2, 2.5); ctx.fillStyle = foe ? '#ff9d85' : '#34d399'; ctx.fillRect(x - def.r, y - def.r - 10, def.r * 2 * Math.max(0, o.hp / def.hp), 2.5); }
                         };
-                        ctx.globalAlpha = 0.28; S.ghosts.forEach(g => { mDot(ctx, px(g.x), laneY + g.oy, U[g.k].r, U[g.k].c, 0.28); }); ctx.globalAlpha = 1;
+                        ctx.globalAlpha = 0.28; S.ghosts.forEach(g => { ctx.save(); ctx.translate(px(g.x), laneY + g.oy); (BATTLE_SPRITES[g.k] || BATTLE_SPRITES.burst)(ctx, U[g.k].r * 0.82, t + g.ph, U[g.k].c, '', g, U[g.k]); ctx.restore(); }); ctx.globalAlpha = 1;
                         S.foes.forEach(f => body(f, E[f.k], true));
                         S.units.forEach(u => body(u, U[u.k], false));
                         // Reloj de tu unidad más adelantada: así se ve cuánto la frena el agujero negro

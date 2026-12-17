@@ -283,7 +283,7 @@
                         <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">01</span><span>Pulsa <b class="text-white">Jugar</b>. Toca una unidad para enviarla; cada una cuesta energía.</span></li>
                         <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">02</span><span>El botón de <b class="text-white">mejora</b> (fusionar, avanzar, acelerar o explorar) te da más energía y desbloquea la siguiente unidad.</span></li>
                         <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">03</span><span><b class="text-white">Pregunta</b> pausa la batalla. Si aciertas, un destello golpea a todos los enemigos; si no, lees la explicación.</span></li>
-                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">04</span><span>Atiende los <b class="text-white">avisos</b>: agujeros negros errantes y agujeros de gusano cambian las reglas unos segundos. Elige <b class="text-white">dificultad</b>: fácil, normal o reto.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">04</span><span>Atiende los <b class="text-white">avisos</b> y usa tu <b class="text-white">movimiento especial</b>. Elige <b class="text-white">dificultad</b>: fácil, normal o reto.</span></li>
                     </ol>
                     <p class="text-[12px] text-slate-400 mt-3 leading-snug">Los enemigos son una metáfora y las escalas están exageradas para que el efecto se vea. La <b class="text-[#8fd8ff]">Guía científica</b> separa lo que es física real de lo que no. También hay un <b class="text-white">recorrido 3D</b> del Big Bang a tu vida.</p>
                 </article>
@@ -968,6 +968,12 @@
                     case 'flip':    this.sweep(300, 900, 0.12, 'triangle', 0.07); this.sweep(900, 300, 0.14, 'triangle', 0.07, 0.12); break;
                     case 'rogue':   this.sweep(170, 38, 1.0, 'sine', 0.16); this.noise(0.9, 0.04, 400); break;
                     case 'ice':     seq([1568, 1318.51, 1046.5, 783.99], 0.09, 0.25, 'sine', 0.05); break;
+                    case 'special': this.sweep(220, 1320, 0.25, 'triangle', 0.09); this.noise(0.3, 0.06, 3000, 0.1); seq([659.25, 987.77], 0.08, 0.2, 'square', 0.045); break;
+                    case 'foesp':   this.sweep(320, 45, 0.6, 'sawtooth', 0.11); this.noise(0.6, 0.08, 500); break;
+                    case 'magnetar': this.sweep(60, 2200, 0.5, 'sawtooth', 0.07); this.noise(0.4, 0.05, 6000, 0.3); break;
+                    case 'flare':   this.noise(0.22, 0.09, 5200); this.sweep(2400, 300, 0.2, 'square', 0.05); break;
+                    case 'quasar':  this.sweep(90, 720, 0.8, 'sawtooth', 0.08); this.noise(0.8, 0.04, 1200); break;
+                    case 'multi':   seq([392, 415.3, 523.25, 554.37, 783.99], 0.09, 0.3, 'triangle', 0.05); this.sweep(200, 1200, 0.5, 'sine', 0.04, 0.1); break;
                     case 'wave':    this.sweep(110, 165, 0.35, 'sawtooth', 0.06); this.sweep(110, 196, 0.45, 'sawtooth', 0.06, 0.4); break;
                     case 'boss':    this.sweep(90, 60, 0.7, 'sawtooth', 0.1); this.noise(0.5, 0.06, 500); break;
                     case 'danger':  seq([880, 880, 880], 0.14, 0.08, 'square', 0.05); break;
@@ -1350,6 +1356,9 @@
             { tag: 'fact', title: 'Historia de la Tierra y la vida', body: 'El Sistema Solar se formó hace unos 4 600 millones de años a partir de una nube enriquecida por estrellas anteriores. La vida apareció hace al menos 3 500 millones de años y fue microscópica casi todo ese tiempo. Nuestra especie tiene unos 300 000 años.' },
             { tag: 'hypo', title: '¿Un universo de la nada?', body: 'Algunos físicos proponen que el universo surgió de una fluctuación cuántica. Pero esa "nada" no es la nada absoluta: es un vacío cuántico que ya tiene leyes físicas. Nadie sabe qué hubo "antes" del Big Bang, ni siquiera si la pregunta tiene sentido, porque el tiempo pudo empezar ahí. No hay evidencia experimental.' },
             { tag: 'fact', title: 'Agujeros negros errantes', body: 'No todos los agujeros negros están en el centro de una galaxia o junto a otra estrella: algunos vagan solos. Son casi imposibles de ver, pero su gravedad desvía la luz de las estrellas que quedan detrás (microlente gravitacional). En 2022 se midió así la masa de uno, a unos 5 000 años luz. En la batalla, uno cruza el carril de vez en cuando: los relojes cercanos, y la producción de energía de tu base, van más lento mientras pasa. Lo que toca su centro puede ser tragado (hecho: lo que cruza el horizonte no vuelve a salir, y antes de caer la materia se calienta y brilla) o cambiar de bando. Esto último es una licencia del juego: un agujero negro no convierte la materia en su contrario.' },
+            { tag: 'fact', title: 'Magnetares', body: 'Cuando una estrella de gran masa agota su combustible y estalla, puede dejar una estrella de neutrones: una esfera de unos 20 km con más masa que el Sol. Algunas nacen con un campo magnético mil billones de veces más intenso que el de la Tierra: son los magnetares. Cuando su corteza se quiebra (un «terremoto estelar») lanzan una llamarada de rayos gamma. La del 27 de diciembre de 2004 venía de un magnetar a unos 50 000 años luz y aun así alteró la ionosfera de la Tierra. En la batalla del nivel 1, cada llamarada daña y aturde un instante a todo el carril, de los dos bandos.' },
+            { tag: 'fact', title: 'Cuásares y sus chorros', body: 'Un cuásar es el centro muy brillante de una galaxia lejana: un agujero negro de millones o miles de millones de masas solares que traga gas. Parte de ese gas no cae: sale disparado en dos chorros a velocidades cercanas a la de la luz. El chorro de la galaxia M87 mide unos 5 000 años luz y se ha fotografiado. En la batalla del nivel 3, un chorro cruza el carril a pulsos: lo que queda dentro mientras brilla pierde vida muy rápido, sea de quien sea.' },
+            { tag: 'hypo', title: 'Multiverso', body: 'Varias ideas de la física proponen que nuestro universo no es el único: la inflación eterna (otras «burbujas»), la interpretación de muchos mundos de la mecánica cuántica (cada medición ramifica la realidad) o el paisaje de la teoría de cuerdas. Ninguna tiene hoy una prueba observacional, y en casi todas los otros universos serían inalcanzables. En la batalla del nivel 4, la «invasión del multiverso» duplica un momento a los combatientes de los dos bandos: que las ramas se crucen es una licencia del juego, y así se dice.' },
             { tag: 'hypo', title: 'Agujeros de gusano', body: 'Atajos que unirían dos regiones lejanas del espacio-tiempo. Aparecen como solución de las ecuaciones de la relatividad general (puente de Einstein-Rosen, 1935), pero nunca se ha observado ninguno, y para mantener uno abierto haría falta "materia exótica" con energía negativa, que tampoco se ha encontrado. En la batalla se dibujan con línea punteada, como toda idea sin comprobar, y funcionan en los dos sentidos: el enemigo salta hacia tu base y tus unidades hacia el foco.' },
             { tag: 'hypo', title: 'Teoría de cuerdas', body: 'Propone que las partículas son cuerdas diminutas que vibran, y que cada modo de vibración es una partícula distinta. Busca unir la gravedad con la física cuántica y requiere dimensiones extra. Hasta hoy no tiene ninguna confirmación experimental: es una propuesta matemática en espera de pruebas. En el juego son los anillos que vibran al inicio.' },
             { tag: 'fact', title: 'Nucleosíntesis (prólogo)', body: 'El hidrógeno se formó en el Big Bang, hace unos 13 800 millones de años. Las estrellas fusionan núcleos ligeros en otros más pesados: carbono, oxígeno y nitrógeno en su interior; el hierro y otros elementos se dispersan en explosiones estelares. Eres, literalmente, polvo de estrellas.' },
@@ -3841,7 +3850,13 @@
             rogue: { n: 'agujero negro errante', tag: 'hecho', dur: 14, c: '#ff7a5c',
                      info: 'HECHO · Agujero negro errante: existen agujeros negros que vagan solos por la galaxia; en 2022 se midió la masa de uno gracias a cómo desvió la luz de una estrella lejana. Mientras pasa, los relojes cercanos van más lento: también tu producción de energía. Lo que toca su centro puede desaparecer o cambiar de bando, sea tuyo o del enemigo.' },
             ice:   { n: 'glaciación global', tag: 'hecho', dur: 10, c: '#bfe9ff',
-                     info: 'HECHO · Glaciación global: hace entre 720 y 635 millones de años la Tierra se congeló casi por completo («Tierra bola de nieve»). Mientras dura, la vida produce menos energía (×0.6).' }
+                     info: 'HECHO · Glaciación global: hace entre 720 y 635 millones de años la Tierra se congeló casi por completo («Tierra bola de nieve»). Mientras dura, la vida produce menos energía (×0.6).' },
+            magnetar: { n: 'magnetar', tag: 'hecho', dur: 9, c: '#7df9ff', every: 2.4, hit: 0.12, stun: 0.7,
+                     info: 'HECHO · Magnetar: algunas estrellas, al morir, dejan una estrella de neutrones con el campo magnético más intenso que se conoce. Cuando su corteza se quiebra lanza una llamarada de rayos gamma: la de 2004 alteró la atmósfera de la Tierra desde 50 000 años luz. Cada llamarada daña y aturde un instante a todo lo que hay en el carril, sea tuyo o del enemigo.' },
+            quasar: { n: 'chorro de cuásar', tag: 'hecho', dur: 9, c: '#ffe27a', half: 0.045, burn: 0.3, cycle: 3, lit: 1.8,
+                     info: 'HECHO · Chorro de cuásar: el agujero negro gigante del centro de algunas galaxias lanza chorros de materia casi a la velocidad de la luz, de miles de años luz de largo. El chorro cruza el carril a pulsos: lo que esté dentro mientras brilla pierde vida muy rápido, sea tuyo o del enemigo. Cruza cuando se apague.' },
+            multi: { n: 'invasión del multiverso', tag: 'hipótesis', dur: 10, c: '#c9a6ff', max: 8,
+                     info: 'HIPÓTESIS · Multiverso: algunas ideas (la inflación eterna, los «muchos mundos») proponen que hay otros universos o ramas. Ninguna observación lo ha confirmado y, si existieran, no podrían visitarse: que lleguen copias es una LICENCIA DEL JUEGO. Mientras dura, cada combatiente del carril, tuyo o enemigo, recibe una copia de otra rama; al cerrarse, las copias se desvanecen.' }
         };
         /**
          * Dificultad de la batalla: se elige antes de empezar y se recuerda en este dispositivo.
@@ -3879,7 +3894,7 @@
                 },
                 ORDER: ['H', 'He', 'C', 'O', 'Si', 'Fe'], finalColor: '#ff5a3c',
                 E: BATTLE_FOES(['calor', 'ruido', 'turbulencia', 'chispa'], ['flame', 'burst', 'vortex', 'bolt']),   // metáfora del desorden
-                bg: 'stars', hazards: ['rogue'],            // de vez en cuando pasa un agujero negro errante junto a tu estrella
+                bg: 'stars', hazards: ['rogue', 'magnetar'], // se alternan: agujero negro errante y llamaradas de un magnetar (lo que deja otra estrella al morir)
                 QS: BATTLE_QS, bestKey: 'lu4d_battle_best',
                 hole: true,                    // agujero negro: el tiempo corre más lento cerca de él
                 pace: 1.22, focusHp: 1400, finalCost: 150, finalFocusDmg: 0.35, stopIncome: true,
@@ -3898,6 +3913,9 @@
                 winText: 'Mantuviste el orden gastando energía, como hace una estrella. Recuerda: el desorden como enemigo es una metáfora; la fusión y el tiempo lento junto al agujero negro son hechos.',
                 loseGoal: 'El desorden alcanzó tu estrella.',
                 loseHint: 'Pista: mejora el núcleo pronto para ganar más energía, y guarda la supernova para el golpe final.',
+                special: { n: 'Llamarada solar', kind: 'blast', reach: 0.6, dmg: 70, stun: 1.5,
+                           info: 'HECHO · Llamarada solar: las estrellas liberan de golpe energía magnética acumulada. La tuya daña y aturde al desorden que esté en su mitad del carril.' },
+                foeSpecial: { n: 'Estallido de entropía', info: 'METÁFORA DEL JUEGO · El foco de desorden contraataca: empuja y daña a tus átomos y manda refuerzos. En la física real el desorden no «ataca»: simplemente es lo más probable.' },
                 short: 'Nivel 1: la estrella', home: 'star'
             },
             battle2: {
@@ -3935,6 +3953,9 @@
                 winText: 'La vida lleva más de 3 500 millones de años sin interrumpirse, aunque ha pasado por varias grandes extinciones. Recuerda: aquí son enemigos solo como metáfora; el orden y las fechas son hechos.',
                 loseGoal: 'La extinción alcanzó a la vida.',
                 loseHint: 'Pista: avanza de era pronto para tener seres más resistentes; el asteroide elimina a tus dinosaurios, pero trae a los mamíferos.',
+                special: { n: 'Campo magnético', kind: 'shield', dur: 7,
+                           info: 'HECHO · Campo magnético terrestre: desvía el viento solar y protege la atmósfera. Durante 7 segundos la base no recibe daño.' },
+                foeSpecial: { n: 'Erupción masiva', info: 'HECHO · Erupciones masivas: hace 252 millones de años los volcanes de Siberia provocaron la mayor extinción conocida. Tus seres vivos retroceden y pierden vida, y llegan más amenazas.' },
                 short: 'Nivel 2: la vida', home: 'earth'
             },
             battle3: {
@@ -3951,7 +3972,7 @@
                 },
                 ORDER: ['v10', 'v50', 'v80', 'v95', 'v99', 'c'], finalColor: '#8fd8ff',
                 E: BATTLE_FOES(['calor', 'ruido', 'turbulencia', 'chispa'], ['flame', 'burst', 'vortex', 'bolt']),
-                bg: 'warp', hazards: ['worm', 'rogue'],    // se alternan: atajo hipotético y agujero negro errante
+                bg: 'warp', hazards: ['worm', 'rogue', 'quasar'],   // se alternan: atajo hipotético, agujero negro errante y chorro de cuásar
                 QS: BATTLE_QS3, quizLevel: 3, bestKey: 'lu4d_battle3_best',
                 hole: true, noFinal: true,     // el último paso (la velocidad de la luz) no se puede dar
                 pace: 1.5,                     // los viajeros envejecen y se pierden: las oleadas van algo más espaciadas
@@ -3972,6 +3993,9 @@
                 winText: 'Es la paradoja de los gemelos: quien viaja rápido o pasa cerca de una gran masa envejece menos que quien se queda. Recuerda: las velocidades y el agujero negro están exagerados para que el efecto se vea.',
                 loseGoal: 'El desorden alcanzó tu base.',
                 loseHint: 'Pista: los viajeros lentos envejecen antes de llegar. Acelera pronto: los rápidos duran mucho más.',
+                special: { n: 'Asistencia gravitatoria', kind: 'boost', dur: 7,
+                           info: 'HECHO · Asistencia gravitatoria: una nave gana velocidad al pasar junto a un planeta, como hicieron las Voyager. Durante 7 segundos tus viajeros avanzan al doble de rápido.' },
+                foeSpecial: { n: 'Tormenta de radiación', info: 'HECHO · Radiación cósmica: fuera del campo magnético de la Tierra, las partículas de alta energía son un riesgo real para quien viaja. Tus viajeros retroceden y pierden vida, y llega más desorden.' },
                 short: 'Nivel 3: tu vida', home: 'star'
             },
             battle4: {
@@ -3993,7 +4017,7 @@
                 },
                 ORDER: ['At', 'Te', 'Cu', 'Mm', 'Gp', '?'], finalColor: '#94a3b8',
                 E: BATTLE_FOES(['rumor', 'mito', 'gran confusión', 'bulo'], ['rumor', 'myth', 'confusion', 'hoax']),   // metáfora: confundir hipótesis con hechos
-                bg: 'board', hazards: ['worm'],             // el agujero de gusano es una hipótesis: encaja en este nivel
+                bg: 'board', hazards: ['worm', 'multi'],    // agujero de gusano y multiverso son hipótesis: encajan en este nivel
                 QS: BATTLE_QS4, quizLevel: 4, bestKey: 'lu4d_battle4_best',
                 hole: false, noFinal: true,    // el último paso sería el experimento que decida: todavía no existe
                 pace: 1.35,                     // sin agujero negro ni paso final que ayude: oleadas más espaciadas
@@ -4014,6 +4038,9 @@
                 winText: 'Distinguir un hecho de una hipótesis, una interpretación o una pregunta de filosofía es parte de pensar como científico. Las cuerdas y los muchos mundos siguen sin comprobarse; la nave de Teseo no se puede medir.',
                 loseGoal: 'La confusión alcanzó lo que sabemos.',
                 loseHint: 'Pista: explora pronto ideas nuevas. La nave de Teseo se repara sola y el reloj de GPS es la unidad más firme.',
+                special: { n: 'Experimento decisivo', kind: 'blast', reach: 1, dmg: 55, stun: 1,
+                           info: 'HECHO · Experimento decisivo: en 1919 un eclipse permitió medir cuánto desvía el Sol la luz de las estrellas, y la relatividad general pasó la prueba. Un buen experimento golpea a toda la confusión del carril.' },
+                foeSpecial: { n: 'Ola de desinformación', info: 'METÁFORA DEL JUEGO · La confusión contraataca: tus ideas retroceden y pierden fuerza, y llegan más rumores. Se responde con evidencia, no con más ruido.' },
                 short: 'Nivel 4: ideas', home: 'star'
             }
         };
@@ -4057,6 +4084,7 @@
                 };
                 const dil = x => holeDil(x) * well(x);
 
+                const SP_CD = 40, FSP_WARN = 3, FSP_AT = [0.7, 0.35];   // recarga del movimiento especial, aviso del contraataque del foco y fracciones de vida en que lo usa
                 let S, btnEls = {}, lastBtnKey = '';
                 // Quien pide menos movimiento en su sistema no ve temblor ni fondo en movimiento, y ve la mitad de partículas
                 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -4138,7 +4166,8 @@
                           units: [], foes: [], ghosts: [], seen: {}, fx: [], cds: Object.fromEntries(Object.keys(U).map(k => [k, 0])), qcd: 8, spawnT: 5, boss: false, asked: 0, right: 0,
                           hz: null, hzT: 26, hzN: 0,           // fenómeno activo, segundos hasta el siguiente y cuántos van
                           wave: 0, waveT: 45, queue: [], queueT: 0, kills: 0, hurt: 0,
-                          parts: [], shots: [], floats: [], shake: 0, shakeAmp: 0, musL: 0, musHold: 0, full: false };   // capa de detalle: partículas, proyectiles, textos, temblor y tensión de la música
+                          parts: [], shots: [], floats: [], shake: 0, shakeAmp: 0, musL: 0, musHold: 0, full: false,
+                          spcd: SP_CD / 2, shieldT: 0, boostT: 0, fsp: null, fspN: 0 };   // movimientos especiales: recarga propia, efectos en curso y contraataque del foco   // capa de detalle: partículas, proyectiles, textos, temblor y tensión de la música
                     sfx.stopMusic();   // oleadas numeradas: aviso, y enemigos que salen en fila
                     api.goal(cfg.goal);
                     api.msg(cfg.introMsg);
@@ -4195,8 +4224,10 @@
                     const list = SLOTS.map((_, i) => ({ label: slotKey(i), fn: () => deploy(slotKey(i)) }));
                     list.push({ label: 'Mejorar', fn: fuse });
                     list.push({ label: 'Pregunta', fn: ask });
+                    list.push({ label: cfg.special.n, fn: special });
                     const els = api.buttons(list);
-                    btnEls = { slots: els.slice(0, 5), fuse: els[5], ask: els[6] };
+                    btnEls = { slots: els.slice(0, 5), fuse: els[5], ask: els[6], sp: els[7] };
+                    els[7].style.flex = '1 1 100%';
                     btnEls.slots.forEach(e => { e.style.flex = '1 1 16%'; e.style.padding = '4px 2px'; e.style.lineHeight = '1.15'; });
                     els[5].style.flex = els[6].style.flex = '1 1 45%';
                     lastBtnKey = '';
@@ -4215,6 +4246,7 @@
                     const capped = S.nova || (cfg.noFinal && S.tier >= 4);   // ya no hay más pasos
                     st.fuse = capped ? 'N' : S.energy >= fCost ? 'ok' : 'E';
                     st.ask = S.qcd > 0 ? Math.ceil(S.qcd) : 'ok';
+                    st.sp = S.spcd > 0 ? Math.ceil(S.spcd) : 'ok';
                     const key = JSON.stringify(st) + S.tier;
                     if (key === lastBtnKey) return;
                     lastBtnKey = key;
@@ -4239,6 +4271,45 @@
                     const a = btnEls.ask;
                     a.disabled = st.ask !== 'ok';
                     a.textContent = st.ask === 'ok' ? 'Pregunta: destello' : `Pregunta en ${st.ask} s`;
+                    const sp = btnEls.sp;
+                    sp.disabled = st.sp !== 'ok';
+                    sp.className = 'mini-btn' + (st.sp === 'ok' ? ' primary' : '');
+                    sp.textContent = st.sp === 'ok' ? `★ ${cfg.special.n}` : `${cfg.special.n} en ${st.sp} s`;
+                }
+
+                /**
+                 * Movimiento especial de la base (uno por nivel, con recarga propia y sin costo de energía):
+                 * blast = daña y aturde a los enemigos cercanos · shield = la base no recibe daño · boost = las unidades avanzan al doble.
+                 */
+                function special() {
+                    const sp = cfg.special;
+                    if (S.mode !== 'play' || S.spcd > 0) return;
+                    S.spcd = SP_CD;
+                    if (sp.kind === 'blast') {
+                        S.foes.forEach(f => { if (f.x <= sp.reach) { f.hp -= sp.dmg; f.stun = sp.stun; f.hitT = 0.12; burst(f.x, f.oy, '#ffd166', 5, 90); } });
+                        S.fx.push({ t: 0, x: 0, flash: true, c: '#ffd166' }); shake(3, 0.25);
+                    } else if (sp.kind === 'shield') S.shieldT = sp.dur;
+                    else S.boostT = sp.dur;
+                    sfx.fx('special');
+                    floatText(sp.n, px(0.22), laneY - 54, '#ffd166');
+                    if (!S.seen.special) { S.seen.special = true; api.msg(sp.info); }
+                }
+
+                /** Contraataque del foco: al bajar su vida de ciertos umbrales avisa y, tras unos segundos, empuja y daña a tus unidades y manda refuerzos */
+                function tickFoeSpecial(dt) {
+                    if (!S.fsp) {
+                        if (S.fspN < FSP_AT.length && S.focusHp > 0 && S.focusHp <= FOCUS_HP * FSP_AT[S.fspN]) {
+                            S.fspN++; S.fsp = { t: FSP_WARN }; sfx.fx('alarm');
+                            if (!S.seen.foesp) { S.seen.foesp = true; api.msg(cfg.foeSpecial.info, true); }
+                        }
+                        return;
+                    }
+                    if ((S.fsp.t -= dt) > 0) return;
+                    S.fsp = null;
+                    S.units.forEach(u => { u.hp -= U[u.k].hp * 0.18; u.x = Math.max(0.03, u.x - 0.1); u.hitT = 0.12; burst(u.x, u.oy, '#ff5a3c', 4, 80); });
+                    S.queue.push('ruido', 'rayo');
+                    S.fx.push({ t: 0, x: 1, flash: true, c: '#ff5a3c' }); shake(4, 0.3); sfx.fx('foesp', 0, 1);
+                    floatText(cfg.foeSpecial.n, px(0.74), laneY - 54, '#ff9d85');
                 }
 
                 function deploy(k) {
@@ -4316,6 +4387,7 @@
 
                 /** Un combatiente avanza o ataca; su reloj propio corre a dil(x) respecto al reloj lejano */
                 function step(a, def, dir, enemies, dt) {
+                    if (a.stun > 0) { a.stun -= dt; return; }   // aturdido por una llamarada de magnetar: ni avanza ni ataca
                     const d = dt * dil(a.x);
                     let target = null, bd = 1e9;
                     enemies.forEach(e => { const gap = (e.x - a.x) * dir; if (gap > -0.02 && gap < bd) { bd = gap; target = e; } });
@@ -4338,7 +4410,7 @@
                             if (dmg >= 30) { floatText(String(Math.round(dmg)), px(hx), laneY + hoy - 16, def.c); if (def.area) shake(2, 0.15); }
                             sfx.fx(dmg < 12 ? 'hit1' : dmg < 30 ? 'hit2' : 'hit3', 0, hx);
                         }
-                    } else a.x += def.sp * dir * d;
+                    } else a.x += def.sp * dir * d * (dir > 0 && S.boostT > 0 ? 2 : 1);   // asistencia gravitatoria: tus unidades avanzan al doble
                 }
 
                 /** Fenómeno del nivel: aviso, efecto y descanso hasta el siguiente */
@@ -4349,7 +4421,9 @@
                             if ((S.hzT -= dt) <= 0) {
                                 const k = HZ[S.hzN++ % HZ.length];
                                 S.hz = { k, id: S.hzN, phase: 'warn', t: 0, x: 0.55 };
-                                if (!S.seen[k]) { S.seen[k] = true; api.msg(BATTLE_HAZARDS[k].info, k !== 'worm'); }
+                                if (k === 'quasar') S.hz.x = [0.32, 0.5, 0.68][Math.floor(Math.random() * 3)];   // por dónde cruzará el chorro: se ve desde el aviso
+                                if (k === 'magnetar') S.hz.next = 0.8;                                             // segundos hasta la primera llamarada
+                                if (!S.seen[k]) { S.seen[k] = true; api.msg(BATTLE_HAZARDS[k].info, k !== 'worm' && k !== 'multi'); }
                                 sfx.fx('alarm');
                             }
                         } else {
@@ -4359,11 +4433,12 @@
                                     h.phase = 'on'; h.t = 0; sfx.fx(h.k);
                                     // El enemigo aprovecha el atajo: manda por delante a los más veloces
                                     if (h.k === 'worm') S.queue.push('rayo', 'rayo', 'rayo', hard ? 'ruido' : 'calor');
+                                    if (h.k === 'multi') openMulti();
                                 }
                             }
                             else {
                                 if (h.k === 'rogue') h.x = 0.55 - 0.8 * h.t / BATTLE_HAZARDS.rogue.dur;   // cruza de la mitad del carril hasta más allá de tu base
-                                if (h.t >= BATTLE_HAZARDS[h.k].dur) { S.hz = null; S.hzT = D.hz[1]; }
+                                if (h.t >= BATTLE_HAZARDS[h.k].dur) { if (h.k === 'multi') closeMulti(); S.hz = null; S.hzT = D.hz[1]; }
                             }
                         }
                     }
@@ -4376,6 +4451,7 @@
                     if (!(S.nova && cfg.stopIncome)) { const tr = Math.min(S.tier, 4); S.energy = Math.min(CAP[tr], S.energy + RATE[tr] * dt * home); }
                     for (const k in S.cds) S.cds[k] = Math.max(0, S.cds[k] - dt * well(0));
                     S.qcd = Math.max(0, S.qcd - dt);
+                    S.spcd = Math.max(0, S.spcd - dt); S.shieldT = Math.max(0, S.shieldT - dt); S.boostT = Math.max(0, S.boostT - dt);
                 }
 
                 /** Enemigos: goteo continuo, oleadas numeradas y la fila de los que están por salir */
@@ -4402,6 +4478,45 @@
                         S.boss = true; spawnFoe('turb'); spawnFoe('calor');
                         api.msg(cfg.bossMsg, true); sfx.fx('boss'); shake(4, 0.5);
                     }
+                }
+
+                /** Magnetar: cada cierto tiempo, una llamarada daña (fracción de la vida máxima) y aturde a todo el carril, sin distinguir bandos */
+                function tickMagnetar(dt) {
+                    const h = S.hz, M = BATTLE_HAZARDS.magnetar;
+                    if (h.flash > 0) h.flash -= dt;
+                    if ((h.next -= dt) > 0) return;
+                    h.next = M.every; h.flash = 0.35;
+                    const zap = (o, def) => { if (o.hp <= 0) return; o.hp -= def.hp * M.hit; o.stun = M.stun; o.hitT = 0.12; burst(o.x, o.oy, M.c, 3, 60); };
+                    S.units.forEach(u => zap(u, U[u.k])); S.foes.forEach(f => zap(f, E[f.k]));
+                    sfx.fx('flare'); shake(3, 0.25);
+                    if (!S.seen.flare) { S.seen.flare = true; api.msg('Llamarada del magnetar: todo el carril pierde vida y queda aturdido un instante. Las unidades frágiles no la resisten: guarda energía y despliega justo después de cada llamarada.', true); }
+                }
+
+                /** Chorro de cuásar: brilla a pulsos; mientras brilla, lo que está dentro de la franja pierde vida (fracción de la máxima por segundo) */
+                const quasarLit = h => h.t % BATTLE_HAZARDS.quasar.cycle < BATTLE_HAZARDS.quasar.lit;
+                function tickQuasar(dt) {
+                    const h = S.hz, Q = BATTLE_HAZARDS.quasar;
+                    if (!quasarLit(h)) return;
+                    const burn = (o, def) => { if (o.hp > 0 && Math.abs(o.x - h.x) <= Q.half) { o.hp -= def.hp * Q.burn * dt; if (Math.random() < dt * 8) burst(o.x, o.oy, Q.c, 2, 70); } };
+                    S.units.forEach(u => burn(u, U[u.k])); S.foes.forEach(f => burn(f, E[f.k]));
+                }
+
+                /**
+                 * Multiverso: al abrirse, cada combatiente del carril recibe una copia «de otra rama» con la mitad de su vida actual.
+                 * Las copias pelean como cualquiera y se desvanecen al cerrarse. Es una hipótesis, y que se crucen es licencia del juego.
+                 */
+                function openMulti() {
+                    const M = BATTLE_HAZARDS.multi;
+                    const copy = (list, dir) => list.slice(0, M.max).map(o => Object.assign({}, o, { hp: Math.max(1, o.hp * 0.5), at: 0, echo: true, x: Math.min(0.97, Math.max(0.03, o.x - dir * 0.025)), oy: -o.oy - 6, ph: Math.random() * 7, lunge: 0, hitT: 0 }));
+                    const us = copy(S.units, 1), fs = copy(S.foes, -1);
+                    us.concat(fs).forEach(o => { S.fx.push({ t: 0, x: o.x, c: M.c, oy: o.oy }); burst(o.x, o.oy, M.c, 5, 60); });
+                    S.units = S.units.concat(us); S.foes = S.foes.concat(fs);
+                }
+                function closeMulti() {
+                    const c = BATTLE_HAZARDS.multi.c;
+                    S.units.concat(S.foes).forEach(o => { if (o.echo) { S.fx.push({ t: 0, x: o.x, c, oy: o.oy }); burst(o.x, o.oy, c, 5, 50); } });
+                    S.units = S.units.filter(u => !u.echo); S.foes = S.foes.filter(f => !f.echo);
+                    sfx.fx('jump');
                 }
 
                 /** Agujero de gusano abierto: quien cruza una boca sale por la otra (una sola vez por apertura) */
@@ -4514,8 +4629,12 @@
                         const hpBefore = S.starHp;
                         S.units.forEach(u => step(u, U[u.k], 1, S.foes, dt));
                         S.foes.forEach(f => step(f, E[f.k], -1, S.units, dt));
+                        if (S.shieldT > 0) S.starHp = hpBefore;   // campo magnético: la base no recibe daño mientras dura
+                        tickFoeSpecial(dt);
                         if (on === 'worm') tickWorm();
                         if (on === 'rogue') tickRogue();
+                        if (on === 'magnetar') tickMagnetar(dt);
+                        if (on === 'quasar') tickQuasar(dt);
                         // Golpe a la base: destello, y un aviso la primera vez que baja del 30 %
                         if (S.starHp < hpBefore) {
                             S.hurt = 0.35; sfx.fx('base', 0, 0); shake(3, 0.25);
@@ -4542,7 +4661,7 @@
                         S.kills += S.foes.length - alive.length;
                         S.foes = alive;
                         // Música según la tensión: 0 calma · 1 oleada, fenómeno o varios enemigos · 2 base en peligro o enemigo pesado. Baja con retardo para no saltar
-                        const tense = S.starHp < STAR_HP * 0.3 || S.foes.some(f => f.k === 'turb') ? 2 : S.queue.length || on || S.foes.length >= 4 ? 1 : 0;
+                        const tense = S.starHp < STAR_HP * 0.3 || S.fsp || S.foes.some(f => f.k === 'turb') ? 2 : S.queue.length || on || S.foes.length >= 4 ? 1 : 0;
                         if (tense >= S.musL) { S.musL = tense; S.musHold = 4; } else if ((S.musHold -= dt) <= 0) S.musL = tense;
                         sfx.music(kind, S.musL);
                         if (S.focusHp <= 0) { S.focusHp = 0; end(true); }
@@ -4622,6 +4741,26 @@
                                 ctx.globalAlpha = blink; ctx.strokeStyle = info.c; ctx.lineWidth = 1.5; ctx.fillStyle = '#000';
                                 ctx.beginPath(); ctx.arc(hx, hy, 13, 0, 7); ctx.fill(); ctx.stroke();
                                 ctx.globalAlpha = blink * 0.5; ctx.beginPath(); ctx.ellipse(hx, hy, 24, 7, -0.3, 0, 7); ctx.stroke();
+                            } else if (hz.k === 'magnetar') {
+                                // Magnetar: estrella pequeña con líneas de campo; cada llamarada ilumina el carril entero
+                                const mx = px(0.5), my = TOP + 62;
+                                if (hz.flash > 0) { ctx.fillStyle = info.c; ctx.globalAlpha = hz.flash * 0.9; ctx.fillRect(0, TOP, W, H - TOP); }
+                                ctx.globalAlpha = blink * 0.7; ctx.strokeStyle = info.c; ctx.lineWidth = 1.2;
+                                for (let j = 1; j <= 3; j++) [-1, 1].forEach(sd => { ctx.beginPath(); ctx.ellipse(mx + sd * j * 7, my, j * 7, j * 5 + Math.sin(t * 5 + j) * 1, 0, 0, 7); ctx.stroke(); });
+                                ctx.globalAlpha = blink; mDot(ctx, mx, my, 5, '#ffffff'); mDot(ctx, mx, my, 9, info.c, 0.35);
+                                if (hzOn) { ctx.globalAlpha = 0.5; ctx.fillStyle = info.c; ctx.fillRect(mx - 24, my + 16, 48 * Math.max(0, 1 - hz.next / info.every), 2); }   // carga de la siguiente llamarada
+                            } else if (hz.k === 'quasar') {
+                                // Chorro de cuásar: franja vertical que brilla a pulsos; en el aviso se ve dónde caerá
+                                const qx = px(hz.x), qw = (px(1) - px(0)) * info.half * 2, lit = hzOn && quasarLit(hz);
+                                const qy = TOP + 48;   // empieza bajo el rótulo del fenómeno
+                                ctx.globalAlpha = lit ? 0.3 + 0.1 * Math.sin(t * 30) : blink * 0.12; ctx.fillStyle = info.c; ctx.fillRect(qx - qw / 2, qy, qw, H - qy);
+                                if (lit) { ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffffff'; ctx.fillRect(qx - qw / 8, qy, qw / 4, H - qy); }
+                                ctx.globalAlpha = blink * 0.8; ctx.strokeStyle = info.c; ctx.lineWidth = 1; ctx.strokeRect(qx - qw / 2, qy, qw, H - qy);
+                            } else if (hz.k === 'multi') {
+                                // Multiverso: carriles «vecinos» punteados por encima y por debajo del propio
+                                ctx.strokeStyle = info.c; ctx.lineWidth = 1; ctx.setLineDash([2, 5]);
+                                [-34, -22, 38].forEach((dy, j) => { ctx.globalAlpha = blink * (0.85 - j * 0.15); ctx.beginPath(); ctx.moveTo(px(0), laneY + dy + Math.sin(t * 2 + j) * 2); ctx.lineTo(px(1), laneY + dy + Math.sin(t * 2 + j + 1) * 2); ctx.stroke(); });
+                                if (hzOn) { ctx.fillStyle = info.c; ctx.globalAlpha = 0.06 + 0.02 * Math.sin(t * 3); ctx.fillRect(0, TOP, W, H - TOP); }
                             } else if (hzOn) {
                                 // Glaciación: velo de hielo sobre todo el carril
                                 ctx.fillStyle = info.c; ctx.globalAlpha = 0.1 + 0.03 * Math.sin(t * 2); ctx.fillRect(0, TOP, W, H - TOP);
@@ -4629,8 +4768,20 @@
                             ctx.restore();
                             const left = Math.ceil(hzOn ? info.dur - hz.t : HZ_WARN - hz.t);
                             mMono(ctx, `${hzOn ? '' : 'AVISO · '}${info.n.toUpperCase()} (${info.tag}) · ${left} s`, W / 2, TOP + 38, 10, info.c);
-                            if (hzOn && hz.k !== 'worm') mMono(ctx, hz.k === 'ice' ? 'energía ×0.60' : `energía ×${well(0).toFixed(2)}`, 12, 54, 9, info.c, 'left');
+                            if (hzOn && (hz.k === 'ice' || hz.k === 'rogue')) mMono(ctx, hz.k === 'ice' ? 'energía ×0.60' : `energía ×${well(0).toFixed(2)}`, 12, 54, 9, info.c, 'left');
                         }
+                        // Movimientos especiales: aviso del contraataque del foco, escudo de la base e impulso de las unidades
+                        if (S.fsp) {
+                            mMono(ctx, `${L.foe} PREPARA: ${cfg.foeSpecial.n.toUpperCase()} · ${Math.ceil(S.fsp.t)} s`, W / 2, laneY - 58, 10, '#ff5a3c');
+                            ctx.save(); ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 2; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(t * 14);
+                            ctx.beginPath(); ctx.arc(px(1), laneY - 8, 30 + (1 - S.fsp.t / FSP_WARN) * 16, 0, 7); ctx.stroke(); ctx.restore();
+                        }
+                        if (S.shieldT > 0) {
+                            ctx.save(); ctx.strokeStyle = '#8fd8ff'; ctx.lineWidth = 2.5; ctx.globalAlpha = Math.min(1, S.shieldT) * (0.6 + 0.2 * Math.sin(t * 8));
+                            ctx.beginPath(); ctx.arc(px(0) - 8, laneY - 8, 34, -1.1, 1.1); ctx.stroke(); ctx.restore();
+                            mMono(ctx, `escudo ${Math.ceil(S.shieldT)} s`, px(0) + 4, laneY - 74, 9, '#8fd8ff', 'left');
+                        }
+                        if (S.boostT > 0) mMono(ctx, `impulso ×2 · ${Math.ceil(S.boostT)} s`, px(0) + 4, laneY - 74, 9, '#ffd166', 'left');
                         // Aviso de oleada
                         if (S.mode === 'play' && S.waveT < 3) mMono(ctx, `OLEADA ${S.wave + 1} EN ${Math.ceil(S.waveT)}`, W / 2, TOP + (hz ? 52 : 38), 10, '#ff9d85');
                         else if (S.queue.length && S.wave) mMono(ctx, `OLEADA ${S.wave}`, W / 2, TOP + (hz ? 52 : 38), 10, '#ff5a3c');
@@ -4697,6 +4848,7 @@
                             // Figura según el tema del nivel; su animación también se frena con la dilatación
                             const R = def.r * 0.82;
                             ctx.save(); ctx.translate(x, y);
+                            if (o.echo) ctx.globalAlpha = 0.55;   // copia llegada de otra rama (multiverso)
                             (BATTLE_SPRITES[foe ? def.look : o.k] || BATTLE_SPRITES.burst)(ctx, R, t * f + o.ph, def.c, foe ? '' : spriteLabel(o.k), o, def);
                             ctx.restore();
                             if (o.hitT > 0) mDot(ctx, x, y, def.r * 0.95, '#ffffff', 0.5);   // destello al recibir un golpe
@@ -4727,7 +4879,7 @@
                         S.floats.forEach(q => { ctx.globalAlpha = 1 - q.t / 0.8; mText(ctx, q.txt, q.x, q.y - q.t * 28, 12, q.c, 'center', 800); ctx.globalAlpha = 1; });
                         // Efectos
                         S.fx.forEach(f => {
-                            if (f.flash) { ctx.fillStyle = '#8fd8ff'; ctx.globalAlpha = 0.35 * (1 - f.t / 0.6); ctx.fillRect(0, TOP, W, H - TOP); }
+                            if (f.flash) { ctx.fillStyle = f.c || '#8fd8ff'; ctx.globalAlpha = 0.35 * (1 - f.t / 0.6); ctx.fillRect(0, TOP, W, H - TOP); }
                             else if (f.ring) { ctx.strokeStyle = f.c; ctx.lineWidth = 3; ctx.globalAlpha = 1 - f.t / 0.7; ctx.beginPath(); ctx.arc(sx, laneY - 8, 18 + f.t * 90, 0, 7); ctx.stroke(); }
                             else mDot(ctx, px(f.x), laneY + (f.oy || -8), 3 + f.t * 26, f.c, 0.6 * (1 - f.t / 0.25));
                             ctx.globalAlpha = 1;
@@ -5423,9 +5575,13 @@
             <p><b>Fenómenos, oleadas y dificultad.</b> Durante la partida aparecen fenómenos que cambian las reglas unos segundos. Siempre avisan cuatro segundos antes y dicen entre paréntesis si son un hecho o una hipótesis:</p>
             <ul>
                 <li><b>Agujero negro errante (hecho; niveles 1 y 3):</b> cruza el carril hacia la base. Cerca de él los relojes van hasta la mitad de rápido, y con ellos la producción de energía y el despliegue de unidades. Lo que toca su centro, sea del jugador o del enemigo, tiene tres salidas al azar: pasar rozando (55 %), ser tragado (25 %; deja un poco de energía) o cambiar de bando (20 %). Tragar es un hecho; el cambio de bando es una licencia del juego y el propio juego lo dice. Conviene no enviar unidades mientras el agujero negro pasa frente a la base.</li>
+                <li><b>Magnetar (hecho; nivel 1):</b> lanza una llamarada cada 2.4 segundos durante 9. Cada una quita el 12 % de la vida máxima y aturde 0.7 segundos a todo el carril, de los dos bandos. Conviene guardar energía y desplegar justo después de una llamarada. Sirve para hablar de qué queda cuando muere una estrella.</li>
+                <li><b>Chorro de cuásar (hecho; nivel 3):</b> una franja del carril (se ve desde el aviso) brilla 1.8 segundos de cada 3. Lo que esté dentro mientras brilla pierde el 30 % de su vida máxima por segundo, sea de quien sea.</li>
+                <li><b>Invasión del multiverso (hipótesis; nivel 4):</b> al abrirse, cada combatiente del carril (hasta ocho por bando) recibe una copia con la mitad de su vida; a los 10 segundos las copias se desvanecen. Favorece a quien tenga más unidades en el carril en ese momento. El multiverso es una hipótesis sin pruebas, y que las ramas se crucen es una licencia del juego: el aviso lo dice.</li>
                 <li><b>Glaciación global (hecho; nivel 2):</b> la «Tierra bola de nieve» de hace entre 720 y 635 millones de años. La energía se produce a ×0.6 mientras dura.</li>
                 <li><b>Agujero de gusano (hipótesis; niveles 3 y 4):</b> une un punto cercano al foco con otro cercano a la base. Funciona en los dos sentidos: el enemigo lo usa para llegar antes y las unidades propias para llegar al foco. Se dibuja con línea punteada porque nunca se ha observado ninguno.</li>
             </ul>
+            <p><b>Movimientos especiales.</b> La base tiene uno por nivel, en un botón propio que no cuesta energía y se recarga en 40 segundos (el primero está listo a los 20): <b>Llamarada solar</b> (nivel 1; daña y aturde al desorden de la mitad cercana del carril), <b>Campo magnético</b> (nivel 2; la base no recibe daño 7 segundos), <b>Asistencia gravitatoria</b> (nivel 3; los viajeros avanzan al doble 7 segundos) y <b>Experimento decisivo</b> (nivel 4; golpea a toda la confusión). Los cuatro son hechos. El foco enemigo contraataca dos veces, al bajar del 70 % y del 35 % de su vida: avisa tres segundos antes y después empuja y daña (18 % de la vida máxima) a todas las unidades y manda refuerzos. En los niveles 2 y 3 el contraataque es un hecho (erupciones masivas, radiación cósmica); en los niveles 1 y 4 es una metáfora del juego, y el aviso lo dice.</p>
             <p>Además llegan <b>oleadas numeradas</b>, cada una con un enemigo más, y un enemigo veloz que se cuela si no queda defensa cerca de la base. Al ganar se obtienen de una a tres <b>estrellas</b>: una por ganar, otra por conservar al menos la mitad de la base y otra por acertar al menos dos de cada tres preguntas (con un mínimo de tres preguntas). Antes de empezar cada batalla se elige la <b>dificultad</b>, que se recuerda en el dispositivo: en <b>fácil</b> la base aguanta un 30 % más, el foco un 20 % menos, y las oleadas y los fenómenos llegan más espaciados; <b>normal</b> es la partida equilibrada; en <b>reto</b> el foco aguanta un 50 % más, las oleadas llegan antes y los fenómenos se repiten más. Sugerencia: fácil para primaria o para una primera partida, normal para secundaria y bachillerato, y reto para quien ya ganó. Las estrellas se obtienen igual en las tres; el mejor tiempo se guarda por separado para cada dificultad y la portada muestra los tres. En la misma pantalla están los botones «Sonido: sí/no» y «Música: sí/no», que se pueden apagar por separado: útil si el grupo juega sin audífonos. La música se genera en el propio juego, cambia con cada nivel y se vuelve más intensa durante las oleadas y cuando la base está en peligro. La tercera estrella sirve como meta de clase: no se consigue sin contestar preguntas.</p>
             <p><b>Aclaración para el grupo:</b> el «desorden», la «extinción» y la «confusión» aparecen como enemigos solo como metáfora, y que el agujero negro errante cambie de bando a una unidad es una licencia del juego. La fusión, la dilatación del tiempo y el orden y las fechas de la historia de la vida sí son hechos. En el nivel 4, lo que hace cada unidad solo ilustra la idea: que la copia de «muchos mundos» se vea en pantalla no significa que exista.</p>
 
@@ -5439,7 +5595,7 @@
                     <br>P3. Dos viajeros salen a la vez, uno a 0.1c y otro a 0.99c. ¿Cuál llega más lejos antes de cumplir 90 años de su propio reloj?
                     <br>P4. ¿Cuáles de estas ideas son hechos medidos: los átomos, las cuerdas, los muchos mundos, el reloj de los satélites GPS?
                     <br>P5 (opcional). Agujero negro y agujero de gusano: ¿cuál se ha observado?</li>
-                <li>Acuerda con el grupo la dificultad (fácil, normal o reto; se elige antes de «Empezar batalla») para que los marcadores sean comparables. Forma parejas y explica los tres botones (enviar unidades, mejorar y «Pregunta») y los avisos: cada fenómeno se anuncia cuatro segundos antes y dice si es hecho o hipótesis.</li>
+                <li>Acuerda con el grupo la dificultad (fácil, normal o reto; se elige antes de «Empezar batalla») para que los marcadores sean comparables. Forma parejas y explica los cuatro botones (enviar unidades, mejorar, «Pregunta» y el movimiento especial) y los avisos: cada fenómeno se anuncia cuatro segundos antes y dice si es hecho o hipótesis.</li>
             </ol>
             <p><b>Durante (20 min): cuatro batallas</b></p>
             <ol>
@@ -5450,7 +5606,7 @@
                     <br>Nivel 2: el orden en que se desbloquearon los seres vivos y qué cambió con el asteroide.
                     <br>Nivel 3: qué viajeros desaparecieron antes de llegar y cuál duró más.
                     <br>Nivel 4: qué unidades tenían borde liso y cuáles punteado.
-                    <br>Fenómenos: qué marcó «energía ×…» al pasar el agujero negro errante (niveles 1 y 3) y quién aprovechó mejor el agujero de gusano (niveles 3 y 4).</li>
+                    <br>Fenómenos: qué marcó «energía ×…» al pasar el agujero negro errante (niveles 1 y 3) y quién aprovechó mejor el agujero de gusano (niveles 3 y 4). También: cuándo convino desplegar frente al magnetar (nivel 1) o al chorro de cuásar (nivel 3), y a quién ayudó la invasión del multiverso (nivel 4).</li>
                 <li>Si falta tiempo, prioriza los niveles 1 y 3 (dilatación del tiempo). Quien termine antes repite en dificultad reto el nivel que ganó o abre la «Guía científica» y prepara la explicación de un concepto.</li>
             </ol>
             <p><b>Después (20 min): contrastar y explicar</b></p>
@@ -5497,6 +5653,7 @@
                 ['Batalla, nivel 4: ¿qué unidades eran hechos y cómo lo sabes?', 'Los átomos y el reloj de GPS (borde liso): se han medido. La cuerda es una hipótesis, muchos mundos una interpretación y la nave de Teseo una pregunta de filosofía: ninguna tiene un experimento que la decida.'],
                 ['Batalla, fenómenos: ¿por qué bajó tu producción de energía cuando pasó el agujero negro errante?', 'Porque la base quedó dentro de su pozo gravitacional: visto desde lejos, su reloj corrió más despacio, y con él todo lo que hace. Es la misma fórmula, √(1 − r_s/r). Los agujeros negros errantes existen: en 2022 se midió la masa de uno por microlente gravitacional.'],
                 ['Batalla, fenómenos: el agujero negro errante tragó unas unidades y cambió de bando a otras. ¿Qué parte es física real?', 'Que las trague: lo que cruza el horizonte de sucesos no vuelve a salir, y la materia que cae se calienta y brilla (por eso el juego da un poco de energía). El cambio de bando no ocurre en la realidad: es una licencia del juego, igual que dibujar el desorden como enemigos.'],
+                ['Batalla, fenómenos: magnetar, chorro de cuásar e invasión del multiverso. ¿Cuáles se han observado y cuál no?', 'El magnetar y el chorro de cuásar son hechos: se han medido llamaradas de magnetares (la de 2004 alteró la ionosfera terrestre) y se han fotografiado chorros como el de M87. El multiverso es una hipótesis sin ninguna observación; que sus copias entren al carril es una licencia del juego.'],
                 ['Batalla, fenómenos: el agujero de gusano se dibuja con línea punteada. ¿Por qué? ¿A quién ayudó más?', 'Porque es una hipótesis: aparece en las ecuaciones de la relatividad general, pero nunca se ha observado ninguno. En el juego funciona en los dos sentidos: ayuda al enemigo si no queda defensa cerca de la base, y a quien lo aprovecha para llegar al foco.'],
                 ['¿Qué camino acumuló menos tiempo propio y por qué?', 'La vida veloz: se mueve más rápido (hasta 0.84c) y pasa más cerca del agujero negro; ambas cosas hacen que su reloj avance más lento.'],
                 ['¿Por qué ambos equipos tienen el mismo τ hasta los 29 años?', 'Comparten la misma trayectoria hasta la bifurcación: el tiempo propio depende del camino recorrido.'],

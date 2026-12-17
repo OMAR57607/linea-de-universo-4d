@@ -1,6 +1,6 @@
 // Service worker de Línea de Universo 4D: permite jugar sin conexión después de la primera visita.
 // Sube el número de versión al cambiar la lista de recursos.
-const CACHE = 'lu4d-v9'; // v9: fenómenos (agujero de gusano, agujero negro errante, glaciación), oleadas, estrellas y modo reto; al cambiar el nombre se descarta la caché anterior
+const CACHE = 'lu4d-v10'; // v10: selector de dificultad y efectos de sonido de la batalla; al cambiar el nombre se descarta la caché anterior
 const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const EXTERNAL = [
     "https://cdn.tailwindcss.com",

@@ -906,7 +906,7 @@
              */
             fx(name, n = 0) {
                 if (!this.enabled) return;
-                const now = performance.now(), gap = { hit: 90, kill: 110, base: 160, jump: 80 }[name];
+                const now = performance.now(), gap = { hit: 90, kill: 110, base: 160, jump: 80, swallow: 120, flip: 120 }[name];
                 this.last = this.last || {};
                 if (gap && now - (this.last[name] || 0) < gap) return;
                 this.last[name] = now;
@@ -924,6 +924,8 @@
                     case 'alarm':   seq([660, 520, 660, 520], 0.16, 0.13, 'square', 0.045); break;
                     case 'worm':    this.sweep(180, 1400, 0.45, 'sine', 0.09); this.sweep(1400, 700, 0.3, 'sine', 0.05, 0.45); break;
                     case 'jump':    this.sweep(1100, 300, 0.1, 'sine', 0.06); break;
+                    case 'swallow': this.sweep(420, 35, 0.35, 'sine', 0.1); break;
+                    case 'flip':    this.sweep(300, 900, 0.12, 'triangle', 0.07); this.sweep(900, 300, 0.14, 'triangle', 0.07, 0.12); break;
                     case 'rogue':   this.sweep(170, 38, 1.0, 'sine', 0.16); this.noise(0.9, 0.04, 400); break;
                     case 'ice':     seq([1568, 1318.51, 1046.5, 783.99], 0.09, 0.25, 'sine', 0.05); break;
                     case 'wave':    this.sweep(110, 165, 0.35, 'sawtooth', 0.06); this.sweep(110, 196, 0.45, 'sawtooth', 0.06, 0.4); break;
@@ -1222,7 +1224,7 @@
             { tag: 'interp', title: 'Las primeras estrellas', body: 'La teoría predice que las primeras estrellas fueron enormes, de solo hidrógeno y helio, y que vivieron pocos millones de años. Todavía no se ha observado ninguna directamente: es uno de los objetivos del telescopio James Webb.' },
             { tag: 'fact', title: 'Historia de la Tierra y la vida', body: 'El Sistema Solar se formó hace unos 4 600 millones de años a partir de una nube enriquecida por estrellas anteriores. La vida apareció hace al menos 3 500 millones de años y fue microscópica casi todo ese tiempo. Nuestra especie tiene unos 300 000 años.' },
             { tag: 'hypo', title: '¿Un universo de la nada?', body: 'Algunos físicos proponen que el universo surgió de una fluctuación cuántica. Pero esa "nada" no es la nada absoluta: es un vacío cuántico que ya tiene leyes físicas. Nadie sabe qué hubo "antes" del Big Bang, ni siquiera si la pregunta tiene sentido, porque el tiempo pudo empezar ahí. No hay evidencia experimental.' },
-            { tag: 'fact', title: 'Agujeros negros errantes', body: 'No todos los agujeros negros están en el centro de una galaxia o junto a otra estrella: algunos vagan solos. Son casi imposibles de ver, pero su gravedad desvía la luz de las estrellas que quedan detrás (microlente gravitacional). En 2022 se midió así la masa de uno, a unos 5 000 años luz. En la batalla, uno cruza el carril de vez en cuando: los relojes cercanos, y la producción de energía de tu base, van más lento mientras pasa.' },
+            { tag: 'fact', title: 'Agujeros negros errantes', body: 'No todos los agujeros negros están en el centro de una galaxia o junto a otra estrella: algunos vagan solos. Son casi imposibles de ver, pero su gravedad desvía la luz de las estrellas que quedan detrás (microlente gravitacional). En 2022 se midió así la masa de uno, a unos 5 000 años luz. En la batalla, uno cruza el carril de vez en cuando: los relojes cercanos, y la producción de energía de tu base, van más lento mientras pasa. Lo que toca su centro puede ser tragado (hecho: lo que cruza el horizonte no vuelve a salir, y antes de caer la materia se calienta y brilla) o cambiar de bando. Esto último es una licencia del juego: un agujero negro no convierte la materia en su contrario.' },
             { tag: 'hypo', title: 'Agujeros de gusano', body: 'Atajos que unirían dos regiones lejanas del espacio-tiempo. Aparecen como solución de las ecuaciones de la relatividad general (puente de Einstein-Rosen, 1935), pero nunca se ha observado ninguno, y para mantener uno abierto haría falta "materia exótica" con energía negativa, que tampoco se ha encontrado. En la batalla se dibujan con línea punteada, como toda idea sin comprobar, y funcionan en los dos sentidos: el enemigo salta hacia tu base y tus unidades hacia el foco.' },
             { tag: 'hypo', title: 'Teoría de cuerdas', body: 'Propone que las partículas son cuerdas diminutas que vibran, y que cada modo de vibración es una partícula distinta. Busca unir la gravedad con la física cuántica y requiere dimensiones extra. Hasta hoy no tiene ninguna confirmación experimental: es una propuesta matemática en espera de pruebas. En el juego son los anillos que vibran al inicio.' },
             { tag: 'fact', title: 'Nucleosíntesis (prólogo)', body: 'El hidrógeno se formó en el Big Bang, hace unos 13 800 millones de años. Las estrellas fusionan núcleos ligeros en otros más pesados: carbono, oxígeno y nitrógeno en su interior; el hierro y otros elementos se dispersan en explosiones estelares. Eres, literalmente, polvo de estrellas.' },
@@ -3443,6 +3445,8 @@
          * Metáfora: el desorden (entropía) no es un ejército; aquí se dibuja como enemigos para poder jugarlo.
          */
         const BATTLE_QS = [
+            { q: 'En el juego, el agujero negro errante a veces traga una unidad y a veces la cambia de bando. ¿Qué parte ocurre en la realidad?', opts: ['Las dos', 'Solo que la trague: lo que cruza el horizonte no vuelve a salir', 'Solo el cambio de bando'], ok: 1,
+              why: 'Lo que cruza el horizonte de sucesos no puede salir, y antes de caer la materia se calienta y brilla. Que algo «cambie de bando» es una licencia del juego: un agujero negro no convierte la materia en su contrario.' },
             { q: 'Un agujero negro errante pasa junto a tu estrella. Visto desde lejos, ¿qué le ocurre a su producción de energía?', opts: ['Se ve más lenta, porque su reloj corre más despacio', 'Se acelera por la gravedad extra', 'No cambia en nada'], ok: 0,
               why: 'Junto a una gran masa todo ocurre más despacio visto desde lejos: √(1 − r_s/r). Existen agujeros negros que vagan solos; en 2022 se midió la masa de uno por cómo desvió la luz de una estrella de fondo.' },
             { q: '¿Por qué todo se mueve más lento cerca del agujero negro?', opts: ['Porque las unidades se cansan', 'Porque junto a una gran masa el tiempo corre más lento', 'Porque ahí el espacio está más frío'], ok: 1,
@@ -3511,7 +3515,7 @@
             worm:  { n: 'agujero de gusano', tag: 'hipótesis', dur: 11, c: '#b79cff',
                      info: 'HIPÓTESIS · Agujero de gusano: un atajo entre dos puntos del espacio-tiempo. Las ecuaciones de Einstein lo permiten (puente de Einstein-Rosen, 1935), pero nunca se ha observado ninguno. Funciona en los dos sentidos: el enemigo salta hacia tu base y tus unidades saltan hacia el foco.' },
             rogue: { n: 'agujero negro errante', tag: 'hecho', dur: 14, c: '#ff7a5c',
-                     info: 'HECHO · Agujero negro errante: existen agujeros negros que vagan solos por la galaxia; en 2022 se midió la masa de uno gracias a cómo desvió la luz de una estrella lejana. Mientras pasa, los relojes cercanos van más lento: también tu producción de energía.' },
+                     info: 'HECHO · Agujero negro errante: existen agujeros negros que vagan solos por la galaxia; en 2022 se midió la masa de uno gracias a cómo desvió la luz de una estrella lejana. Mientras pasa, los relojes cercanos van más lento: también tu producción de energía. Lo que toca su centro puede desaparecer o cambiar de bando, sea tuyo o del enemigo.' },
             ice:   { n: 'glaciación global', tag: 'hecho', dur: 10, c: '#bfe9ff',
                      info: 'HECHO · Glaciación global: hace entre 720 y 635 millones de años la Tierra se congeló casi por completo («Tierra bola de nieve»). Mientras dura, la vida produce menos energía (×0.6).' }
         };
@@ -3554,7 +3558,7 @@
                 hazards: ['rogue'],            // de vez en cuando pasa un agujero negro errante junto a tu estrella
                 QS: BATTLE_QS, bestKey: 'lu4d_battle_best',
                 hole: true,                    // agujero negro: el tiempo corre más lento cerca de él
-                pace: 1.12, focusHp: 1400, finalCost: 150, finalFocusDmg: 0.35, stopIncome: true,
+                pace: 1.22, focusHp: 1400, finalCost: 150, finalFocusDmg: 0.35, stopIncome: true,
                 L: { chain: 'NÚCLEO', home: 'TU ESTRELLA', foe: 'DESORDEN', locked: 'fusiona', done: 'Estrella apagada' },
                 goal: 'Envía átomos por el carril y apaga el foco de desorden antes de que alcance tu estrella.',
                 introMsg: 'Hecho: la fusión y el tiempo lento junto al agujero negro son reales. Metáfora: el desorden dibujado como enemigos.',
@@ -3702,7 +3706,7 @@
                 let diff = battleDiff(), D = BATTLE_DIFFS[diff], hard = diff === 'reto', FOCUS_HP = cfg.focusHp, STAR_HP = 700;
                 const HZ = cfg.hazards || [], HZ_WARN = 4;   // fenómenos del nivel y segundos de aviso previo
                 const WORM_A = 0.78, WORM_B = 0.34;          // bocas del agujero de gusano: junto al foco y junto a tu base
-                const STARS_KEY = cfg.bestKey.replace('_best', '_stars'), RETO_KEY = cfg.bestKey.replace('_best', '_reto');
+                const STARS_KEY = cfg.bestKey.replace('_best', '_stars');
                 const readNum = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
                 const saveNum = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) { /* sin almacenamiento */ } };
                 const FE_COLOR = cfg.finalColor;
@@ -3730,8 +3734,11 @@
                 let S, btnEls = {}, lastBtnKey = '';
                 const QS = cfg.QS.concat(cfg.quizLevel ? QUIZ_BANK[cfg.quizLevel] : []);   // preguntas propias más, si se indica, las del cuestionario del nivel
                 const qOrder = QS.map((_, i) => i).sort(() => Math.random() - 0.5);
-                let qIdx = 0, best = 0;
-                try { best = +localStorage.getItem(cfg.bestKey) || 0; } catch (e) { best = 0; }
+                let qIdx = 0;
+                // Mejor tiempo por dificultad (claves …_facil, …_normal y …_reto). La clave antigua, sin dificultad, cuenta como «normal»
+                const bestKeyOf = d => cfg.bestKey.replace('_best', '_' + d);
+                const bestOf = d => readNum(bestKeyOf(d)) || (d === 'normal' ? readNum(cfg.bestKey) : 0);
+                let best = bestOf(diff);
                 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
                 function reset() {
@@ -3747,7 +3754,7 @@
 
                 /** Fija la dificultad y recalcula lo que depende de ella */
                 function setDiff(d) {
-                    diff = d; D = BATTLE_DIFFS[d]; hard = d === 'reto';
+                    diff = d; D = BATTLE_DIFFS[d]; hard = d === 'reto'; best = bestOf(d);
                     try { localStorage.setItem(BATTLE_DIFF_KEY, d); } catch (e) { /* sin almacenamiento */ }
                     FOCUS_HP = Math.round(cfg.focusHp * D.focus);
                     STAR_HP = Math.round(700 * D.base);
@@ -3757,7 +3764,7 @@
                 function introButtons() {
                     const diffs = Object.keys(BATTLE_DIFFS);
                     const list = [{ label: `Empezar batalla · ${D.n.toLowerCase()}`, primary: true, fn: start }]
-                        .concat(diffs.map(d => ({ label: BATTLE_DIFFS[d].n + (d === 'reto' && readNum(RETO_KEY) ? ' ✓' : ''), fn: () => { setDiff(d); sfx.fx('select'); api.msg(D.tip); introButtons(); } })))
+                        .concat(diffs.map(d => ({ label: BATTLE_DIFFS[d].n + (bestOf(d) ? ' ✓' : ''), fn: () => { setDiff(d); sfx.fx('select'); api.msg(D.tip); introButtons(); } })))
                         .concat([{ label: sfx.enabled ? 'Sonido: sí' : 'Sonido: no', fn: () => { sfx.enabled = !sfx.enabled; sfx.fx('select'); introButtons(); } }])
                         .concat(Object.keys(BATTLE_LEVELS).filter(k => k !== kind).map(k => ({ label: BATTLE_LEVELS[k].short, fn: () => api.switchTo(k) })));
                     const els = api.buttons(list);
@@ -3992,20 +3999,61 @@
                     S.units.forEach(u => { if (u.w !== id && u.x >= WORM_B && u.x < WORM_B + 0.05) jump(u, WORM_A); });
                 }
 
+                /**
+                 * Centro del agujero negro errante: lo que lo toca (de cualquier bando, una vez por paso) puede pasar rozando,
+                 * ser tragado o cambiar de bando. Tragar es un hecho; el cambio de bando es una licencia del juego y así se dice.
+                 */
+                function tickRogue() {
+                    const h = S.hz, cap = CAP[Math.min(S.tier, 4)];
+                    const toFoe = [], toUnit = [];
+                    const touch = (o, def, isUnit) => {
+                        if (o.bh === h.id || o.hp <= 0 || Math.abs(o.x - h.x) > 0.03) return;
+                        o.bh = h.id;
+                        const r = Math.random();
+                        if (r < 0.55) return;   // pasó rozando
+                        o.gone = true;
+                        if (r < 0.8) {
+                            // Tragado: antes de cruzar el horizonte la materia se calienta y brilla
+                            S.energy = Math.min(cap, S.energy + 8);
+                            S.fx.push({ t: 0, x: o.x, c: '#ff7a5c', oy: o.oy }); sfx.fx('swallow');
+                            if (!S.seen.swallow) { S.seen.swallow = true; api.msg('HECHO · Lo que cruza el horizonte de un agujero negro no vuelve a salir. Antes de caer, la materia se calienta y brilla: por eso recibes un poco de energía cada vez que traga algo, sea tuyo o del enemigo.', isUnit); }
+                            return;
+                        }
+                        // Cambio de bando: sale como una unidad contraria de tamaño parecido y con la misma fracción de vida
+                        const frac = Math.max(0.2, o.hp / def.hp), base = { x: o.x, at: 0, age: 0, oy: o.oy, ph: o.ph, bh: h.id };
+                        if (isUnit) {
+                            const slot = Math.max(0, SLOTS.findIndex((k, i) => k === o.k || slotKey(i) === o.k));
+                            const k = ['calor', 'calor', 'calor', 'ruido', 'ruido'][slot];   // nunca sale el enemigo más pesado
+                            toFoe.push(Object.assign(base, { k, hp: E[k].hp * frac }));
+                        } else {
+                            const k = slotKey({ calor: 0, rayo: 0, ruido: 2, turb: 4 }[o.k]), u = U[k];
+                            const n = Object.assign(base, { k, hp: u.hp * frac });
+                            if (u.modes) n.m = u.modes[Math.floor(Math.random() * u.modes.length)];
+                            toUnit.push(n);
+                        }
+                        S.fx.push({ t: 0, x: o.x, c: '#b79cff', oy: o.oy }); sfx.fx('flip');
+                        if (!S.seen.flip) { S.seen.flip = true; api.msg('LICENCIA DEL JUEGO · El agujero negro cambió de bando a una unidad. En la realidad no ocurre: un agujero negro traga, desvía o despedaza la materia, pero no la convierte en su contrario.', isUnit); }
+                    };
+                    S.units.forEach(u => touch(u, U[u.k], true));
+                    S.foes.forEach(f => touch(f, E[f.k], false));
+                    S.units = S.units.filter(u => !u.gone).concat(toUnit);
+                    S.foes = S.foes.filter(f => !f.gone).concat(toFoe);
+                }
+
                 function end(won) {
                     S.mode = 'over';
                     btnEls = {};
                     const score = `Acertaste ${S.right} de ${S.asked} preguntas. Enemigos vencidos: ${S.kills}${S.wave ? `, en ${S.wave} oleada${S.wave > 1 ? 's' : ''}` : ''}.`;
                     if (won) {
                         const t = S.T;
-                        if (!best || t < best) { best = t; saveNum(cfg.bestKey, Math.max(1, Math.round(t))); }
+                        const record = !best || t < best;
+                        if (record) { best = Math.max(1, Math.round(t)); saveNum(bestKeyOf(diff), best); }
                         // Estrellas: ganar, conservar al menos media base y acertar al menos 2 de cada 3 preguntas (mínimo 3 preguntas)
                         const kept = S.starHp >= STAR_HP * 0.5, knew = S.asked >= 3 && S.right / S.asked >= 2 / 3;
                         const stars = 1 + (kept ? 1 : 0) + (knew ? 1 : 0);
                         if (stars > readNum(STARS_KEY)) saveNum(STARS_KEY, stars);
-                        if (hard && (!readNum(RETO_KEY) || t < readNum(RETO_KEY))) saveNum(RETO_KEY, Math.max(1, Math.round(t)));
                         const miss = stars === 3 ? '' : ' Para las tres estrellas: ' + [kept ? '' : `conserva al menos la mitad de ${L.home.toLowerCase()}`, knew ? '' : 'acierta al menos 2 de cada 3 preguntas (mínimo 3)'].filter(Boolean).join(' y ') + '.';
-                        api.goal(`${cfg.winGoal} ${fmt(t)}${diff === 'normal' ? '' : ` en ${D.n.toLowerCase()}`} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} (${stars} de 3 estrellas). ${score}${miss}`);
+                        api.goal(`${cfg.winGoal} ${fmt(t)} en ${D.n.toLowerCase()}${record ? ' (tu mejor tiempo en esta dificultad)' : `, mejor ${fmt(best)}`} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} (${stars} de 3 estrellas). ${score}${miss}`);
                         api.win(cfg.winText);
                         api.msg(cfg.winText);   // api.win solo actúa la primera vez; al repetir el nivel hay que escribir el texto aquí
                         sfx.fx('win');
@@ -4042,6 +4090,7 @@
                         S.units.forEach(u => step(u, U[u.k], 1, S.foes, dt));
                         S.foes.forEach(f => step(f, E[f.k], -1, S.units, dt));
                         if (on === 'worm') tickWorm();
+                        if (on === 'rogue') tickRogue();
                         // Golpe a la base: destello, y un aviso la primera vez que baja del 30 %
                         if (S.starHp < hpBefore) {
                             S.hurt = 0.35; sfx.fx('base');
@@ -4243,14 +4292,22 @@
         }
         /** Modo batalla: niveles en orden, su mejor tiempo guardado y el siguiente sin ganar */
         const BATTLE_KINDS = ['battle', 'battle2', 'battle3', 'battle4'];
+        /** Nivel ganado en alguna dificultad (la clave sin dificultad es de versiones anteriores) */
         function battleBest(n) {
             try { return +localStorage.getItem(BATTLE_LEVELS[BATTLE_KINDS[n - 1]].bestKey) || 0; } catch (e) { return 0; }
         }
-        /** Estrellas (0 a 3) y mejor tiempo en modo reto guardados para el nivel n */
+        /** Mejores tiempos del nivel n por dificultad: { facil, normal, reto }, 0 si no se ha ganado en ella */
+        function battleTimes(n) {
+            const t = {};
+            Object.keys(BATTLE_DIFFS).forEach(d => { t[d] = battleExtra(n, d) || (d === 'normal' ? battleBest(n) : 0); });
+            return t;
+        }
+        /** Estrellas (0 a 3) o mejor tiempo de una dificultad guardados para el nivel n */
         function battleExtra(n, what) {
             try { return +localStorage.getItem(BATTLE_LEVELS[BATTLE_KINDS[n - 1]].bestKey.replace('_best', '_' + what)) || 0; } catch (e) { return 0; }
         }
-        const nextBattleLevel = () => [1, 2, 3, 4].find(n => !battleBest(n)) || 1;
+        const battleWon = n => Object.values(battleTimes(n)).some(Boolean);
+        const nextBattleLevel = () => [1, 2, 3, 4].find(n => !battleWon(n)) || 1;
         /** Abre la batalla del nivel n; al terminar o salir vuelve a la portada con el avance actualizado */
         function startBattle(n) {
             sfx.init();
@@ -4263,14 +4320,15 @@
             const label = document.getElementById('battle-next-label');
             if (label) label.textContent = `batalla · nivel ${nextUp}`;
             box.innerHTML = [1, 2, 3, 4].map(n => {
-                const L = LEVELS[n], B = BATTLE_LEVELS[BATTLE_KINDS[n - 1]], best = battleBest(n), won = !!best, hot = n === nextUp && !won;
-                const stars = Math.max(won ? 1 : 0, battleExtra(n, 'stars')), reto = battleExtra(n, 'reto');
-                const medal = won ? ` · <span class="text-[#ffd166]" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span><span class="sr-only">${stars} de 3 estrellas</span>${reto ? ' · reto ✓' : ''}` : '';
+                const L = LEVELS[n], B = BATTLE_LEVELS[BATTLE_KINDS[n - 1]], times = battleTimes(n), won = battleWon(n), hot = n === nextUp && !won;
+                const stars = Math.max(won ? 1 : 0, battleExtra(n, 'stars'));
+                const record = Object.keys(times).filter(d => times[d]).map(d => `${BATTLE_DIFFS[d].n.toLowerCase()} ${fmt(times[d])}`).join(' · ');
+                const medal = won ? ` · <span class="text-[#ffd166]" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span><span class="sr-only">${stars} de 3 estrellas</span>` : '';
                 // Fila plana con filete inferior. Botón grande: la batalla del nivel (✓ si ya se ganó). Botón pequeño: su recorrido 3D.
                 return `<div class="cover-row w-full flex items-center gap-2 py-1.5">
                     <button data-battle="${n}" class="min-w-0 flex-1 min-h-[48px] flex items-center gap-3.5 text-left transition">
                         <span class="shrink-0 w-6 font-mono text-xs ${won ? 'text-emerald-300' : (hot ? 'text-[#ffd166]' : 'text-slate-400')}">${won ? '✓<span class="sr-only"> batalla ganada</span>' : '0' + n}</span>
-                        <span class="min-w-0 flex-1"><span class="cover-row-title flex items-center gap-2 flex-wrap text-[17px] font-bold leading-tight text-[#eef1f6]">${L.title}${n === 4 ? '<span class="guide-tag tag-hypo font-mono">Hipótesis</span>' : ''}</span><span class="block text-[12.5px] leading-snug text-slate-400 mt-0.5">${B.title}${won ? ` · mejor ${fmt(best)}` : ''}${medal}</span></span>
+                        <span class="min-w-0 flex-1"><span class="cover-row-title flex items-center gap-2 flex-wrap text-[17px] font-bold leading-tight text-[#eef1f6]">${L.title}${n === 4 ? '<span class="guide-tag tag-hypo font-mono">Hipótesis</span>' : ''}</span><span class="block text-[12.5px] leading-snug text-slate-400 mt-0.5">${B.title}${medal}${won ? `<span class="block font-mono text-[11px] text-slate-400"><span class="sr-only">Mejores tiempos: </span>${record}</span>` : ''}</span></span>
                     </button>
                     <button data-level="${n}" class="shrink-0 min-h-[44px] pl-2 font-mono text-[11px] text-[#8fd8ff] hover:text-white text-right transition" aria-label="Recorrido 3D del nivel ${n}, ${L.title}: ${L.min} minutos${levelsDone[n] ? ', completado' : ''}">${levelsDone[n] ? '✓ ' : ''}3D · ${L.min} min</button>
                 </div>`;
@@ -4895,12 +4953,12 @@
             </ol>
             <p><b>Fenómenos, oleadas y dificultad.</b> Durante la partida aparecen fenómenos que cambian las reglas unos segundos. Siempre avisan cuatro segundos antes y dicen entre paréntesis si son un hecho o una hipótesis:</p>
             <ul>
-                <li><b>Agujero negro errante (hecho; niveles 1 y 3):</b> cruza el carril hacia la base. Cerca de él los relojes van hasta la mitad de rápido, y con ellos la producción de energía y el despliegue de unidades.</li>
+                <li><b>Agujero negro errante (hecho; niveles 1 y 3):</b> cruza el carril hacia la base. Cerca de él los relojes van hasta la mitad de rápido, y con ellos la producción de energía y el despliegue de unidades. Lo que toca su centro, sea del jugador o del enemigo, tiene tres salidas al azar: pasar rozando (55 %), ser tragado (25 %; deja un poco de energía) o cambiar de bando (20 %). Tragar es un hecho; el cambio de bando es una licencia del juego y el propio juego lo dice. Conviene no enviar unidades mientras el agujero negro pasa frente a la base.</li>
                 <li><b>Glaciación global (hecho; nivel 2):</b> la «Tierra bola de nieve» de hace entre 720 y 635 millones de años. La energía se produce a ×0.6 mientras dura.</li>
                 <li><b>Agujero de gusano (hipótesis; niveles 3 y 4):</b> une un punto cercano al foco con otro cercano a la base. Funciona en los dos sentidos: el enemigo lo usa para llegar antes y las unidades propias para llegar al foco. Se dibuja con línea punteada porque nunca se ha observado ninguno.</li>
             </ul>
-            <p>Además llegan <b>oleadas numeradas</b>, cada una con un enemigo más, y un enemigo veloz que se cuela si no queda defensa cerca de la base. Al ganar se obtienen de una a tres <b>estrellas</b>: una por ganar, otra por conservar al menos la mitad de la base y otra por acertar al menos dos de cada tres preguntas (con un mínimo de tres preguntas). Antes de empezar cada batalla se elige la <b>dificultad</b>, que se recuerda en el dispositivo: en <b>fácil</b> la base aguanta un 30 % más, el foco un 20 % menos, y las oleadas y los fenómenos llegan más espaciados; <b>normal</b> es la partida equilibrada; en <b>reto</b> el foco aguanta un 50 % más, las oleadas llegan antes y los fenómenos se repiten más. Sugerencia: fácil para primaria o para una primera partida, normal para secundaria y bachillerato, y reto para quien ya ganó. Las estrellas se obtienen igual en las tres; ganar en reto deja además una marca «reto ✓» en la portada. En la misma pantalla está el botón «Sonido: sí/no», útil si el grupo juega sin audífonos. La tercera estrella sirve como meta de clase: no se consigue sin contestar preguntas.</p>
-            <p><b>Aclaración para el grupo:</b> el «desorden», la «extinción» y la «confusión» aparecen como enemigos solo como metáfora. La fusión, la dilatación del tiempo y el orden y las fechas de la historia de la vida sí son hechos. En el nivel 4, lo que hace cada unidad solo ilustra la idea: que la copia de «muchos mundos» se vea en pantalla no significa que exista.</p>
+            <p>Además llegan <b>oleadas numeradas</b>, cada una con un enemigo más, y un enemigo veloz que se cuela si no queda defensa cerca de la base. Al ganar se obtienen de una a tres <b>estrellas</b>: una por ganar, otra por conservar al menos la mitad de la base y otra por acertar al menos dos de cada tres preguntas (con un mínimo de tres preguntas). Antes de empezar cada batalla se elige la <b>dificultad</b>, que se recuerda en el dispositivo: en <b>fácil</b> la base aguanta un 30 % más, el foco un 20 % menos, y las oleadas y los fenómenos llegan más espaciados; <b>normal</b> es la partida equilibrada; en <b>reto</b> el foco aguanta un 50 % más, las oleadas llegan antes y los fenómenos se repiten más. Sugerencia: fácil para primaria o para una primera partida, normal para secundaria y bachillerato, y reto para quien ya ganó. Las estrellas se obtienen igual en las tres; el mejor tiempo se guarda por separado para cada dificultad y la portada muestra los tres. En la misma pantalla está el botón «Sonido: sí/no», útil si el grupo juega sin audífonos. La tercera estrella sirve como meta de clase: no se consigue sin contestar preguntas.</p>
+            <p><b>Aclaración para el grupo:</b> el «desorden», la «extinción» y la «confusión» aparecen como enemigos solo como metáfora, y que el agujero negro errante cambie de bando a una unidad es una licencia del juego. La fusión, la dilatación del tiempo y el orden y las fechas de la historia de la vida sí son hechos. En el nivel 4, lo que hace cada unidad solo ilustra la idea: que la copia de «muchos mundos» se vea en pantalla no significa que exista.</p>
 
             <h3>Secuencia didáctica con la batalla (50 min)</h3>
             <p><b>Antes (10 min): hoja de predicciones</b></p>
@@ -4960,7 +5018,7 @@
             <p><b>Evidencia:</b> cada nivel hace 3 preguntas propias antes de jugarlo (con opción «No lo sé») y las repite al terminar; la pantalla muestra los aciertos «antes → después» de ese nivel. Complementa con un párrafo que explique, con sus datos, por qué su τ fue menor que 90 años.</p>
 
             <h3>Preguntas de reflexión</h3>
-            <p class="muted">Toca cada pregunta para ver la respuesta esperada. Las ocho primeras son de la batalla; las demás, del recorrido 3D (valores aproximados: vida tranquila ≈ 78 años, vida veloz ≈ 58).</p>
+            <p class="muted">Toca cada pregunta para ver la respuesta esperada. Las nueve primeras son de la batalla; las demás, del recorrido 3D (valores aproximados: vida tranquila ≈ 78 años, vida veloz ≈ 58).</p>
             ${[
                 ['Batalla, nivel 1: ¿por qué no convenía llegar al hierro demasiado pronto?', 'Porque fusionar hierro no da energía: la estrella estalla y deja de producir. Conviene hacerlo solo como golpe final, con energía guardada.'],
                 ['Batalla, nivel 1: ¿por qué tus unidades tardaban tanto en rematar el foco?', 'Junto al agujero negro, visto desde lejos, todo ocurre más despacio: moverse y atacar. Es la dilatación gravitacional, √(1 − r_s/r).'],
@@ -4969,6 +5027,7 @@
                 ['Batalla, nivel 3: ¿por qué el botón de la velocidad de la luz está bloqueado?', 'Nada con masa alcanza c: la energía necesaria crece sin límite al acercarse.'],
                 ['Batalla, nivel 4: ¿qué unidades eran hechos y cómo lo sabes?', 'Los átomos y el reloj de GPS (borde liso): se han medido. La cuerda es una hipótesis, muchos mundos una interpretación y la nave de Teseo una pregunta de filosofía: ninguna tiene un experimento que la decida.'],
                 ['Batalla, fenómenos: ¿por qué bajó tu producción de energía cuando pasó el agujero negro errante?', 'Porque la base quedó dentro de su pozo gravitacional: visto desde lejos, su reloj corrió más despacio, y con él todo lo que hace. Es la misma fórmula, √(1 − r_s/r). Los agujeros negros errantes existen: en 2022 se midió la masa de uno por microlente gravitacional.'],
+                ['Batalla, fenómenos: el agujero negro errante tragó unas unidades y cambió de bando a otras. ¿Qué parte es física real?', 'Que las trague: lo que cruza el horizonte de sucesos no vuelve a salir, y la materia que cae se calienta y brilla (por eso el juego da un poco de energía). El cambio de bando no ocurre en la realidad: es una licencia del juego, igual que dibujar el desorden como enemigos.'],
                 ['Batalla, fenómenos: el agujero de gusano se dibuja con línea punteada. ¿Por qué? ¿A quién ayudó más?', 'Porque es una hipótesis: aparece en las ecuaciones de la relatividad general, pero nunca se ha observado ninguno. En el juego funciona en los dos sentidos: ayuda al enemigo si no queda defensa cerca de la base, y a quien lo aprovecha para llegar al foco.'],
                 ['¿Qué camino acumuló menos tiempo propio y por qué?', 'La vida veloz: se mueve más rápido (hasta 0.84c) y pasa más cerca del agujero negro; ambas cosas hacen que su reloj avance más lento.'],
                 ['¿Por qué ambos equipos tienen el mismo τ hasta los 29 años?', 'Comparten la misma trayectoria hasta la bifurcación: el tiempo propio depende del camino recorrido.'],

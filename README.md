@@ -35,7 +35,7 @@ La interfaz usa una sola dirección visual en todas las pantallas:
 - **Tipografía:** Syne para titulares, IBM Plex Sans para el texto e IBM Plex Mono para rótulos, cifras y fórmulas.
 - **Superficies planas:** fondo `#05060c`, paneles con un filete fino (`#1c2233`) y un solo botón principal en ámbar por pantalla.
 - **Avance por segmentos:** las etapas, los cuestionarios y la presentación muestran el progreso con la misma barra segmentada.
-- **Marca:** el diagrama de la portada (reloj lejano recto, línea de universo curva y agujero negro) es también el icono y el favicon. La imagen para compartir (`social.png`) muestra la batalla: la cadena de fusión, tu estrella, los átomos en el carril y el agujero negro.
+- **Marca:** el diagrama de la portada (reloj lejano recto, línea de universo curva y agujero negro) es también el icono y el favicon. La imagen para compartir (`social.png`) muestra la batalla con las figuras del juego: una por nivel (átomos, vida, naves, ideas), tu estrella, los átomos frente al desorden en el carril y el agujero negro.
 
 ## Cómo usarlo
 

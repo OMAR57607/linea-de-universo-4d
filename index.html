@@ -3851,7 +3851,7 @@
                      info: 'HECHO · Agujero negro errante: existen agujeros negros que vagan solos por la galaxia; en 2022 se midió la masa de uno gracias a cómo desvió la luz de una estrella lejana. Mientras pasa, los relojes cercanos van más lento: también tu producción de energía. Lo que toca su centro puede desaparecer o cambiar de bando, sea tuyo o del enemigo.' },
             ice:   { n: 'glaciación global', tag: 'hecho', dur: 10, c: '#bfe9ff',
                      info: 'HECHO · Glaciación global: hace entre 720 y 635 millones de años la Tierra se congeló casi por completo («Tierra bola de nieve»). Mientras dura, la vida produce menos energía (×0.6).' },
-            magnetar: { n: 'magnetar', tag: 'hecho', dur: 9, c: '#7df9ff', every: 2.4, hit: 0.12, stun: 0.7,
+            magnetar: { n: 'magnetar', tag: 'hecho', dur: 9, c: '#7df9ff', every: 2.4, hit: 0.1, stun: 0.7,
                      info: 'HECHO · Magnetar: algunas estrellas, al morir, dejan una estrella de neutrones con el campo magnético más intenso que se conoce. Cuando su corteza se quiebra lanza una llamarada de rayos gamma: la de 2004 alteró la atmósfera de la Tierra desde 50 000 años luz. Cada llamarada daña y aturde un instante a todo lo que hay en el carril, sea tuyo o del enemigo.' },
             quasar: { n: 'chorro de cuásar', tag: 'hecho', dur: 9, c: '#ffe27a', half: 0.045, burn: 0.3, cycle: 3, lit: 1.8,
                      info: 'HECHO · Chorro de cuásar: el agujero negro gigante del centro de algunas galaxias lanza chorros de materia casi a la velocidad de la luz, de miles de años luz de largo. El chorro cruza el carril a pulsos: lo que esté dentro mientras brilla pierde vida muy rápido, sea tuyo o del enemigo. Cruza cuando se apague.' },
@@ -3897,7 +3897,7 @@
                 bg: 'stars', hazards: ['rogue', 'magnetar'], // se alternan: agujero negro errante y llamaradas de un magnetar (lo que deja otra estrella al morir)
                 QS: BATTLE_QS, bestKey: 'lu4d_battle_best',
                 hole: true,                    // agujero negro: el tiempo corre más lento cerca de él
-                pace: 1.22, focusHp: 1400, finalCost: 150, finalFocusDmg: 0.35, stopIncome: true,
+                pace: 1.32, focusHp: 1400, finalCost: 150, finalFocusDmg: 0.35, stopIncome: true,
                 L: { chain: 'NÚCLEO', home: 'TU ESTRELLA', foe: 'DESORDEN', locked: 'fusiona', done: 'Estrella apagada' },
                 goal: 'Envía átomos por el carril y apaga el foco de desorden antes de que alcance tu estrella.',
                 introMsg: 'Hecho: la fusión y el tiempo lento junto al agujero negro son reales. Metáfora: el desorden dibujado como enemigos.',
@@ -3935,7 +3935,7 @@
                 bg: 'ocean', hazards: ['ice'],              // glaciaciones globales: la vida produce menos energía
                 QS: BATTLE_QS2, quizLevel: 2, bestKey: 'lu4d_battle2_best',
                 hole: false,
-                pace: 1.95,                    // sin agujero negro los enemigos no se frenan al salir: sus oleadas van más espaciadas
+                pace: 2.1,                     // sin agujero negro los enemigos no se frenan al salir: sus oleadas van más espaciadas
                 focusHp: 1250, finalCost: 120, finalFocusDmg: 0.15, stopIncome: false,
                 finalKills: 'Di', finalSwap: { Di: 'Ma' },   // el asteroide acaba con los dinosaurios; su lugar lo ocupan los mamíferos
                 L: { chain: 'ERA', home: 'LA VIDA', foe: 'EXTINCIÓN', locked: 'avanza', done: 'Era de los mamíferos' },
@@ -3975,7 +3975,7 @@
                 bg: 'warp', hazards: ['worm', 'rogue', 'quasar'],   // se alternan: atajo hipotético, agujero negro errante y chorro de cuásar
                 QS: BATTLE_QS3, quizLevel: 3, bestKey: 'lu4d_battle3_best',
                 hole: true, noFinal: true,     // el último paso (la velocidad de la luz) no se puede dar
-                pace: 1.5,                     // los viajeros envejecen y se pierden: las oleadas van algo más espaciadas
+                pace: 1.7,                     // los viajeros envejecen y se pierden: las oleadas van algo más espaciadas
                 focusHp: 1000, finalCost: 0, finalFocusDmg: 0, stopIncome: false,
                 agedMsg: 'Un viajero cumplió 90 años de su propio reloj antes de llegar. Los rápidos envejecen más despacio vistos desde lejos.',
                 L: { chain: 'VELOCIDAD', home: 'TU BASE', foe: 'DESORDEN', locked: 'acelera', done: 'c: inalcanzable con masa' },
@@ -4084,7 +4084,9 @@
                 };
                 const dil = x => holeDil(x) * well(x);
 
-                const SP_CD = 40, FSP_WARN = 3, FSP_AT = [0.7, 0.35];   // recarga del movimiento especial, aviso del contraataque del foco y fracciones de vida en que lo usa
+                const SP_CD = 40, FSP_WARN = 3;   // recarga del movimiento especial y segundos de aviso del contraataque del foco
+                // Contraataque del foco según la dificultad: fracciones de vida en que lo usa, daño (fracción de la vida máxima) y refuerzos
+                const FSP_BY = { facil: { at: [0.4], hit: 0.12, q: ['rayo'] }, normal: { at: [0.7, 0.35], hit: 0.15, q: ['ruido', 'rayo'] }, reto: { at: [0.7, 0.35], hit: 0.2, q: ['ruido', 'ruido', 'rayo'] } };
                 let S, btnEls = {}, lastBtnKey = '';
                 // Quien pide menos movimiento en su sistema no ve temblor ni fondo en movimiento, y ve la mitad de partículas
                 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -4297,8 +4299,9 @@
 
                 /** Contraataque del foco: al bajar su vida de ciertos umbrales avisa y, tras unos segundos, empuja y daña a tus unidades y manda refuerzos */
                 function tickFoeSpecial(dt) {
+                    const F = FSP_BY[diff] || FSP_BY.normal;
                     if (!S.fsp) {
-                        if (S.fspN < FSP_AT.length && S.focusHp > 0 && S.focusHp <= FOCUS_HP * FSP_AT[S.fspN]) {
+                        if (S.fspN < F.at.length && S.focusHp > 0 && S.focusHp <= FOCUS_HP * F.at[S.fspN]) {
                             S.fspN++; S.fsp = { t: FSP_WARN }; sfx.fx('alarm');
                             if (!S.seen.foesp) { S.seen.foesp = true; api.msg(cfg.foeSpecial.info, true); }
                         }
@@ -4306,8 +4309,8 @@
                     }
                     if ((S.fsp.t -= dt) > 0) return;
                     S.fsp = null;
-                    S.units.forEach(u => { u.hp -= U[u.k].hp * 0.18; u.x = Math.max(0.03, u.x - 0.1); u.hitT = 0.12; burst(u.x, u.oy, '#ff5a3c', 4, 80); });
-                    S.queue.push('ruido', 'rayo');
+                    S.units.forEach(u => { u.hp -= U[u.k].hp * F.hit; u.x = Math.max(0.03, u.x - 0.1); u.hitT = 0.12; burst(u.x, u.oy, '#ff5a3c', 4, 80); });
+                    S.queue.push(...F.q);
                     S.fx.push({ t: 0, x: 1, flash: true, c: '#ff5a3c' }); shake(4, 0.3); sfx.fx('foesp', 0, 1);
                     floatText(cfg.foeSpecial.n, px(0.74), laneY - 54, '#ff9d85');
                 }
@@ -5575,13 +5578,13 @@
             <p><b>Fenómenos, oleadas y dificultad.</b> Durante la partida aparecen fenómenos que cambian las reglas unos segundos. Siempre avisan cuatro segundos antes y dicen entre paréntesis si son un hecho o una hipótesis:</p>
             <ul>
                 <li><b>Agujero negro errante (hecho; niveles 1 y 3):</b> cruza el carril hacia la base. Cerca de él los relojes van hasta la mitad de rápido, y con ellos la producción de energía y el despliegue de unidades. Lo que toca su centro, sea del jugador o del enemigo, tiene tres salidas al azar: pasar rozando (55 %), ser tragado (25 %; deja un poco de energía) o cambiar de bando (20 %). Tragar es un hecho; el cambio de bando es una licencia del juego y el propio juego lo dice. Conviene no enviar unidades mientras el agujero negro pasa frente a la base.</li>
-                <li><b>Magnetar (hecho; nivel 1):</b> lanza una llamarada cada 2.4 segundos durante 9. Cada una quita el 12 % de la vida máxima y aturde 0.7 segundos a todo el carril, de los dos bandos. Conviene guardar energía y desplegar justo después de una llamarada. Sirve para hablar de qué queda cuando muere una estrella.</li>
+                <li><b>Magnetar (hecho; nivel 1):</b> lanza una llamarada cada 2.4 segundos durante 9. Cada una quita el 10 % de la vida máxima y aturde 0.7 segundos a todo el carril, de los dos bandos. Conviene guardar energía y desplegar justo después de una llamarada. Sirve para hablar de qué queda cuando muere una estrella.</li>
                 <li><b>Chorro de cuásar (hecho; nivel 3):</b> una franja del carril (se ve desde el aviso) brilla 1.8 segundos de cada 3. Lo que esté dentro mientras brilla pierde el 30 % de su vida máxima por segundo, sea de quien sea.</li>
                 <li><b>Invasión del multiverso (hipótesis; nivel 4):</b> al abrirse, cada combatiente del carril (hasta ocho por bando) recibe una copia con la mitad de su vida; a los 10 segundos las copias se desvanecen. Favorece a quien tenga más unidades en el carril en ese momento. El multiverso es una hipótesis sin pruebas, y que las ramas se crucen es una licencia del juego: el aviso lo dice.</li>
                 <li><b>Glaciación global (hecho; nivel 2):</b> la «Tierra bola de nieve» de hace entre 720 y 635 millones de años. La energía se produce a ×0.6 mientras dura.</li>
                 <li><b>Agujero de gusano (hipótesis; niveles 3 y 4):</b> une un punto cercano al foco con otro cercano a la base. Funciona en los dos sentidos: el enemigo lo usa para llegar antes y las unidades propias para llegar al foco. Se dibuja con línea punteada porque nunca se ha observado ninguno.</li>
             </ul>
-            <p><b>Movimientos especiales.</b> La base tiene uno por nivel, en un botón propio que no cuesta energía y se recarga en 40 segundos (el primero está listo a los 20): <b>Llamarada solar</b> (nivel 1; daña y aturde al desorden de la mitad cercana del carril), <b>Campo magnético</b> (nivel 2; la base no recibe daño 7 segundos), <b>Asistencia gravitatoria</b> (nivel 3; los viajeros avanzan al doble 7 segundos) y <b>Experimento decisivo</b> (nivel 4; golpea a toda la confusión). Los cuatro son hechos. El foco enemigo contraataca dos veces, al bajar del 70 % y del 35 % de su vida: avisa tres segundos antes y después empuja y daña (18 % de la vida máxima) a todas las unidades y manda refuerzos. En los niveles 2 y 3 el contraataque es un hecho (erupciones masivas, radiación cósmica); en los niveles 1 y 4 es una metáfora del juego, y el aviso lo dice.</p>
+            <p><b>Movimientos especiales.</b> La base tiene uno por nivel, en un botón propio que no cuesta energía y se recarga en 40 segundos (el primero está listo a los 20): <b>Llamarada solar</b> (nivel 1; daña y aturde al desorden de la mitad cercana del carril), <b>Campo magnético</b> (nivel 2; la base no recibe daño 7 segundos), <b>Asistencia gravitatoria</b> (nivel 3; los viajeros avanzan al doble 7 segundos) y <b>Experimento decisivo</b> (nivel 4; golpea a toda la confusión). Los cuatro son hechos. El foco enemigo contraataca al bajar del 70 % y del 35 % de su vida (en fácil, una sola vez, al 40 %): avisa tres segundos antes y después empuja y daña a todas las unidades (12 %, 15 % o 20 % de su vida máxima en fácil, normal y reto) y manda refuerzos. En los niveles 2 y 3 el contraataque es un hecho (erupciones masivas, radiación cósmica); en los niveles 1 y 4 es una metáfora del juego, y el aviso lo dice.</p>
             <p>Además llegan <b>oleadas numeradas</b>, cada una con un enemigo más, y un enemigo veloz que se cuela si no queda defensa cerca de la base. Al ganar se obtienen de una a tres <b>estrellas</b>: una por ganar, otra por conservar al menos la mitad de la base y otra por acertar al menos dos de cada tres preguntas (con un mínimo de tres preguntas). Antes de empezar cada batalla se elige la <b>dificultad</b>, que se recuerda en el dispositivo: en <b>fácil</b> la base aguanta un 30 % más, el foco un 20 % menos, y las oleadas y los fenómenos llegan más espaciados; <b>normal</b> es la partida equilibrada; en <b>reto</b> el foco aguanta un 50 % más, las oleadas llegan antes y los fenómenos se repiten más. Sugerencia: fácil para primaria o para una primera partida, normal para secundaria y bachillerato, y reto para quien ya ganó. Las estrellas se obtienen igual en las tres; el mejor tiempo se guarda por separado para cada dificultad y la portada muestra los tres. En la misma pantalla están los botones «Sonido: sí/no» y «Música: sí/no», que se pueden apagar por separado: útil si el grupo juega sin audífonos. La música se genera en el propio juego, cambia con cada nivel y se vuelve más intensa durante las oleadas y cuando la base está en peligro. La tercera estrella sirve como meta de clase: no se consigue sin contestar preguntas.</p>
             <p><b>Aclaración para el grupo:</b> el «desorden», la «extinción» y la «confusión» aparecen como enemigos solo como metáfora, y que el agujero negro errante cambie de bando a una unidad es una licencia del juego. La fusión, la dilatación del tiempo y el orden y las fechas de la historia de la vida sí son hechos. En el nivel 4, lo que hace cada unidad solo ilustra la idea: que la copia de «muchos mundos» se vea en pantalla no significa que exista.</p>
 

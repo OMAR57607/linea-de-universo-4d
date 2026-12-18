@@ -73,9 +73,11 @@ function openMini(kind, onDone) {
     $('mini-skip').textContent = def.skipLabel || 'Saltar este minijuego';
     $('mini-skip').onclick = () => api.win('', true);
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-    cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ } const p = pt(e); if (game.down) game.down(p.x, p.y); };
-    cv.onpointermove = e => { const p = pt(e); if (game.move) game.move(p.x, p.y, e.buttons > 0 || e.pointerType === 'touch'); };
-    cv.onpointerup = e => { const p = pt(e); if (game.up) game.up(p.x, p.y); };
+    // El último argumento es el identificador del puntero: la campaña lo usa para distinguir un dedo de otro
+    cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ } const p = pt(e); if (game.down) game.down(p.x, p.y, e.pointerId); };
+    cv.onpointermove = e => { const p = pt(e); if (game.move) game.move(p.x, p.y, e.buttons > 0 || e.pointerType === 'touch', e.pointerId); };
+    cv.onpointerup = e => { const p = pt(e); if (game.up) game.up(p.x, p.y, e.pointerId); };
+    cv.onpointercancel = e => { if (game.cancel) game.cancel(e.pointerId); };   // el sistema interrumpe el gesto (p. ej. una llamada)
     let last = performance.now();
     const loop = now => {
         if (!miniState) return;

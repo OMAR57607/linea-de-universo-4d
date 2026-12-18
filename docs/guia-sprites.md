@@ -53,7 +53,7 @@ No hace falta que queden perfectas: los detalles pequeños se corrigen después.
 - Las imágenes salen **grandes y cuadradas** aunque la guía hable de 32×32. Es lo esperado.
 - Si el generador le hace una pregunta en vez de crear la imagen, responda «No preguntes, genera la imagen siguiendo el archivo».
 
-**Qué pasa en el juego.** La campaña ya muestra estas imágenes: cada nave, obstáculo y jefe usa su sprite de `assets/voyage/`. Si alguna imagen falta, el juego pinta la figura antigua, dibujada por programa, así que nunca se queda sin figura. Para cambiar una figura basta con generar la imagen de nuevo y entregarla.
+**Qué pasa en el juego.** La campaña ya muestra estas imágenes: cada nave, obstáculo y jefe usa su sprite de `assets/voyage/`, y también están puestos los cuatro iconos de mejoras y los fondos de los capítulos. Si alguna imagen falta, el juego pinta la figura antigua, dibujada por programa, así que nunca se queda sin figura. Para cambiar una figura basta con generar la imagen de nuevo y entregarla.
 
 ---
 
@@ -412,6 +412,8 @@ Son tan pequeños que un generador no los hace bien, y el juego ya los pinta por
 
 El juego ya pinta un fondo por capítulo: degradado de dos colores más nubes, estrellas, estelas, la curva de la Tierra o la Luna. Si se sustituyen, tienen que **repetirse en vertical sin costura** y ser **poco contrastados**, para no competir con las naves.
 
+**Estado actual.** Siete capítulos ya usan una ilustración (`sky-1`, `sky-2`, `sky-3`, `sky-5`, `sky-6`, `sky-7` y `sky-8`). No hace falta que se repita sin costura: el juego la desliza una sola vez, de abajo arriba, a lo largo del capítulo. Tampoco hace falta entregarla oscura: `tools/sprites.py` la reduce a 180×320 y la oscurece para que las naves y los rótulos se lean encima. El capítulo de 1969 conserva el cielo negro con la Luna dibujados por programa, y el fondo de la tormenta solar (`sky-4-boss`) entra solo con su obstáculo final.
+
 | Código | Capítulo | Colores del cielo | Sujeto |
 |---|---|---|---|
 | F-01 | 1903 | `#16233b` a `#8a5f4a` | `dawn sky seen from above, soft thin clouds, dusky blue fading to warm brown` |
@@ -532,16 +534,18 @@ assets/
     ship-probe.png      ship-sail.png     ship-ark.png       ship-seed.png
     foe-drift.png       foe-zig.png       foe-dive.png       foe-hold.png
     foe-heavy.png       boss-1.png ... boss-8.png
+    icon-rate.png       icon-guns.png     icon-wing.png      icon-hull.png
+    sky-1.png  sky-2.png  sky-3.png  sky-4-boss.png  sky-5.png ... sky-8.png
 ```
 
-Lo demás sigue por programa: las llamas de los motores, las naves de escolta (el mismo sprite, a la mitad de tamaño), los disparos, los fenómenos, los fondos y la interfaz. La batalla todavía no usa sprites; si los llega a usar, irían en `assets/battle/` con el mismo criterio de nombres.
+Lo demás sigue por programa: las llamas de los motores, las naves de escolta (el mismo sprite, a la mitad de tamaño), los disparos, los fenómenos y la interfaz. La batalla todavía no usa sprites; si los llega a usar, irían en `assets/battle/` con el mismo criterio de nombres.
 
 Reglas:
 
 - Solo minúsculas, sin espacios, sin tildes y sin «ñ»; palabras separadas por guion.
-- Formato **PNG con transparencia**. Nada de JPG: destroza los bordes.
-- Todo sprite nuevo se añade a tres sitios: la lista `NAMES` de `js/voyage-art.js`, `tools/sprites.json` y la lista `LOCAL` de `sw.js`. Una prueba automática comprueba que los tres coinciden.
-- Peso: los 21 sprites actuales suman unos 100 kB (cada uno, menos de 20 kB). El juego funciona sin conexión y guarda todo en caché, así que conviene mantenerlo en ese orden.
+- Formato **PNG con transparencia** (los fondos, PNG opaco). Nada de JPG: destroza los bordes.
+- Todo sprite, icono o fondo nuevo se añade a tres sitios: la lista `NAMES` de `js/voyage-art.js`, `tools/sprites.json` y la lista `LOCAL` de `sw.js`. En la tabla, un fondo (nombre que empieza por `sky-`) puede llevar su propia luz: `["archivo.jpg", 0.15]`. Una prueba automática comprueba que los tres coinciden.
+- Peso: los 21 sprites y los 4 iconos suman unos 100 kB (cada uno, menos de 20 kB) y los 8 fondos, unos 400 kB (cada uno, menos de 80 kB). El juego funciona sin conexión y guarda todo en caché, así que conviene mantenerlo en ese orden.
 
 ---
 

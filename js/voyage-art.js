@@ -1,6 +1,7 @@
 /* ---------- Campaña: gráficos en pixel art ---------- */
 /**
  * Las naves, los obstáculos y los jefes de la campaña tienen un sprite en assets/voyage/ (se preparan con tools/sprites.py).
+ * También están ahí los iconos de las mejoras (icon-*) y los fondos de los capítulos (sky-*; «sky-4-boss» solo se ve con el obstáculo final).
  * Este módulo solo los carga y los pinta. Si una imagen falta o no llega a cargar, get() devuelve null
  * y el motor usa su dibujo por código de siempre: el juego nunca se queda sin figura.
  */
@@ -9,7 +10,9 @@ const VOYAGE_ART = (() => {
     const NAMES = [
         'ship-flyer', 'ship-x1', 'ship-capsule', 'ship-lander', 'ship-probe', 'ship-sail', 'ship-ark', 'ship-seed',
         'foe-drift', 'foe-zig', 'foe-dive', 'foe-hold', 'foe-heavy',
-        'boss-1', 'boss-2', 'boss-3', 'boss-4', 'boss-5', 'boss-6', 'boss-7', 'boss-8'
+        'boss-1', 'boss-2', 'boss-3', 'boss-4', 'boss-5', 'boss-6', 'boss-7', 'boss-8',
+        'icon-rate', 'icon-guns', 'icon-wing', 'icon-hull',
+        'sky-1', 'sky-2', 'sky-3', 'sky-4-boss', 'sky-5', 'sky-6', 'sky-7', 'sky-8'
     ];
     const ready = {};        // nombre → { img, white }: solo las que ya cargaron bien
     let asked = false;
@@ -33,7 +36,8 @@ const VOYAGE_ART = (() => {
             asked = true;
             NAMES.forEach(name => {
                 const img = new Image();
-                img.onload = () => { try { ready[name] = { img, white: whiteCopy(img) }; } catch (e) { /* sin lienzo auxiliar: se queda el dibujo por código */ } };
+                // Los iconos y los fondos no destellan: no necesitan la copia en blanco
+                img.onload = () => { try { ready[name] = { img, white: /^(icon|sky)-/.test(name) ? null : whiteCopy(img) }; } catch (e) { /* sin lienzo auxiliar: se queda el dibujo por código */ } };
                 img.src = DIR + name + '.png';
             });
         },

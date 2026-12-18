@@ -4,8 +4,8 @@
 Uso:
     python3 tools/sprites.py <carpeta-con-las-imagenes> [--hoja hoja.png]
 
-Lee `tools/sprites.json` (nombre del sprite -> archivo de entrada) y escribe un PNG con
-transparencia por figura en `assets/voyage/`. Solo hace falta para preparar los gráficos:
+Lee `tools/sprites.json` (nombre del sprite -> archivo de entrada) y escribe un PNG por figura
+en `assets/voyage/`: con transparencia las naves, los obstáculos, los jefes y los iconos; opacos los fondos. Solo hace falta para preparar los gráficos:
 el juego no lo usa y la CI no lo ejecuta. Requiere Pillow y NumPy.
 
 Qué espera de cada imagen (es lo que pide docs/guia-sprites.md):
@@ -17,6 +17,10 @@ Pasos:
   2. Toma el color del centro de cada celda: así se quita el ruido de compresión de los bordes.
   3. Las celdas magenta pasan a ser transparentes.
   4. Recorta al contenido, lo centra en un lienzo cuadrado y reduce la paleta a 16 colores, sin tramado.
+
+Los fondos (nombres que empiezan por `sky-`) siguen otro camino: son ilustraciones verticales sin magenta.
+Se reducen a 180×320, se oscurecen hasta una luz media fija (para que las naves, los obstáculos y los
+rótulos se lean encima) y se dejan en 32 colores. En la tabla pueden llevar su propia luz: ["archivo", 0.3].
 """
 import argparse
 import json
@@ -34,6 +38,9 @@ REJILLAS = (16, 32, 64, 128, 256)   # celdas por lado que se prueban, de la más
 COLORES = 16                        # tope de colores por sprite
 MARGEN = 1                          # celdas transparentes alrededor de la figura
 FONDO_HOJA = (5, 6, 12)             # el fondo de contraste alto del juego: ahí tienen que verse bien
+FONDO_LADO = (180, 320)             # tamaño de los fondos: el juego los amplía sin suavizar
+FONDO_COLORES = 32                  # tope de colores por fondo
+FONDO_LUZ = 0.22                    # luz media (0 a 1) a la que se oscurece un fondo, salvo que la tabla diga otra
 
 
 def es_magenta(px):
@@ -101,6 +108,19 @@ def limpiar(ruta):
     return Image.fromarray(lienzo, 'RGBA'), n
 
 
+def fondo(ruta, luz):
+    """Devuelve el fondo como imagen RGB de 180×320, oscurecido hasta la luz media pedida."""
+    original = Image.open(ruta).convert('RGB')
+    if abs(original.width / original.height - FONDO_LADO[0] / FONDO_LADO[1]) > 0.01:
+        raise SystemExit(f'{ruta.name}: un fondo tiene que ser vertical, de proporción 9:16 ({original.width}×{original.height})')
+    chico = np.asarray(original.resize(FONDO_LADO, Image.Resampling.BOX)).astype(np.float32) / 255
+    media = float((chico @ np.array([0.2126, 0.7152, 0.0722], np.float32)).mean())
+    if media > luz:
+        chico *= luz / media
+    plano = Image.fromarray((chico * 255).round().astype(np.uint8), 'RGB')
+    return plano.quantize(colors=FONDO_COLORES, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
+
+
 def hoja(sprites, ruta):
     """Hoja de contactos: todos los sprites ampliados sin suavizar, sobre el fondo oscuro del juego."""
     casilla, columnas = 150, 7
@@ -108,10 +128,14 @@ def hoja(sprites, ruta):
     lamina = Image.new('RGB', (columnas * casilla, filas * casilla), FONDO_HOJA)
     for i, (_, sprite) in enumerate(sprites):
         k = max(1, (casilla - 14) // sprite.width)
-        grande = sprite.resize((sprite.width * k, sprite.height * k), Image.Resampling.NEAREST)
+        if sprite.height > casilla - 14:   # los fondos son más altos que la casilla: se encogen
+            k = (casilla - 14) / sprite.height
+            grande = sprite.resize((round(sprite.width * k), casilla - 14), Image.Resampling.BOX)
+        else:
+            grande = sprite.resize((sprite.width * k, sprite.height * k), Image.Resampling.NEAREST)
         x = (i % columnas) * casilla + (casilla - grande.width) // 2
         y = (i // columnas) * casilla + (casilla - grande.height) // 2
-        lamina.paste(grande, (x, y), grande)
+        lamina.paste(grande, (x, y), grande if grande.mode == 'RGBA' else None)
     lamina.save(ruta)
 
 
@@ -124,16 +148,22 @@ def main():
     tabla = json.loads(TABLA.read_text(encoding='utf-8'))
     SALIDA.mkdir(parents=True, exist_ok=True)
     hechos, faltan = [], []
-    for nombre, archivo in tabla.items():
+    for nombre, valor in tabla.items():
+        archivo, luz = valor if isinstance(valor, list) else (valor, FONDO_LUZ)
         entrada = args.carpeta / archivo
         if not entrada.is_file():
             faltan.append(f'{nombre} ({archivo})')
             continue
-        sprite, n = limpiar(entrada)
         destino = SALIDA / f'{nombre}.png'
-        sprite.save(destino, optimize=True)
-        colores = len(sprite.convert('RGB').getcolors(1 << 16)) - 1
-        print(f'{nombre:14} rejilla {n:3}  sprite {sprite.width:3}×{sprite.height:<3}  {colores:2} colores  {destino.stat().st_size:5} bytes')
+        if nombre.startswith('sky-'):
+            sprite = fondo(entrada, luz)
+            sprite.save(destino, optimize=True)
+            print(f'{nombre:14} fondo  luz {luz:.2f}  {sprite.width:3}×{sprite.height:<3}  {len(sprite.getcolors(1 << 16)):2} colores  {destino.stat().st_size:5} bytes')
+        else:
+            sprite, n = limpiar(entrada)
+            sprite.save(destino, optimize=True)
+            colores = len(sprite.convert('RGB').getcolors(1 << 16)) - 1
+            print(f'{nombre:14} rejilla {n:3}  sprite {sprite.width:3}×{sprite.height:<3}  {colores:2} colores  {destino.stat().st_size:5} bytes')
         hechos.append((nombre, sprite))
     if args.hoja and hechos:
         hoja(hechos, args.hoja)

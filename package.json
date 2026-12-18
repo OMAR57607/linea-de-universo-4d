@@ -1,0 +1,15 @@
+{
+  "name": "linea-de-universo-4d",
+  "private": true,
+  "description": "Herramientas de desarrollo del juego (pruebas y compilación del CSS). El juego en sí no necesita instalación: basta con servir la carpeta.",
+  "scripts": {
+    "test": "node --test --test-timeout=120000 tests/*.test.js",
+    "build:css": "tailwindcss -c tools/tailwind.config.js -i tools/tailwind.input.css -o css/tailwind.css --minify",
+    "check:css": "tailwindcss -c tools/tailwind.config.js -i tools/tailwind.input.css -o /tmp/lu4d-tailwind.css --minify && cmp /tmp/lu4d-tailwind.css css/tailwind.css",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "tailwindcss": "3.4.19"
+  }
+}

@@ -18,6 +18,9 @@ Juego educativo gratuito sobre relatividad, entropía y el origen estelar de los
   - Nivel 4: ideas con etiqueta (hecho, filosofía, hipótesis, interpretación); las no comprobadas llevan borde punteado y el «experimento» final aún no existe.
 - **Figuras temáticas:** cada unidad y cada enemigo se dibuja según su nivel, sin imágenes externas: átomos con órbitas, bacterias, células, trilobites, anfibios, dinosaurios y mamíferos, naves con estela, velero de Teseo, cuerda que vibra, ramas de «muchos mundos» y satélite de GPS; los enemigos son llamas, remolinos y rayos, copos, ceniza, asteroide y microbios, o globos de rumor, mito y bulo.
 - **Música y detalle:** cada nivel tiene su propio tema musical, generado en el navegador con Web Audio (sin archivos de audio), que sube de intensidad con las oleadas y cuando la base está en peligro; se apaga aparte de los efectos. La batalla tiene fondo propio por nivel, partículas en golpes y bajas, proyectiles, sombras, números de daño, temblor de pantalla en los golpes fuertes y la figura de cada unidad en su botón. Con «reducir movimiento» activado en el sistema no hay temblor ni fondo en movimiento.
+- **Informe, logros y reto del día:** «Progreso e informe» resume aciertos por tema, marca los temas a reforzar y lista las preguntas falladas con su explicación; se imprime, se guarda como PDF o se copia. Los datos no salen del dispositivo. Hay diez logros y un reto diario (un nivel con una condición especial, igual para todos ese día).
+- **Tutorial y accesibilidad:** la primera partida del nivel 1 es guiada en cuatro pasos. El modo de contraste alto aclara textos y bordes y marca el bando de cada figura con una flecha, sin depender del color.
+- **Preguntas ligadas a lo que pasa:** tras un fenómeno, un movimiento especial o un contraataque, la siguiente pregunta trata de eso. Cada nivel tiene al menos once preguntas y no las repite hasta agotarlas.
 - **Fenómenos, oleadas y dificultad:** durante la batalla pasan agujeros negros errantes que frenan los relojes y la producción de energía (hecho; niveles 1 y 3) y cuyo centro puede tragar una unidad de cualquier bando (hecho) o cambiarla de bando (licencia del juego, y así se indica), glaciaciones globales (hecho; nivel 2) y agujeros de gusano que acortan el camino en los dos sentidos (hipótesis; niveles 3 y 4). Además: llamaradas de un magnetar que dañan y aturden a todo el carril (hecho; nivel 1), un chorro de cuásar que cruza el carril a pulsos (hecho; nivel 3) y una invasión del multiverso que duplica un momento a los combatientes de los dos bandos (hipótesis, con licencia del juego; nivel 4). Todos avisan antes y dicen si son hecho o hipótesis. La base tiene un movimiento especial por nivel (llamarada solar, campo magnético, asistencia gravitatoria, experimento decisivo) y el foco enemigo contraataca con aviso previo (una vez en fácil, dos en normal y reto). Hay oleadas numeradas, un enemigo veloz, calificación de una a tres estrellas (la tercera exige acertar al menos dos de cada tres preguntas), selector de dificultad (fácil, normal y reto) que se recuerda en el dispositivo, con mejor tiempo guardado por dificultad, y efectos de sonido sintetizados (despliegue, golpes, alarmas, oleadas, victoria) que se pueden apagar antes de empezar.
 - Textos en lenguaje sencillo, pensados para todas las edades.
 - Cada idea se etiqueta como hecho, interpretación, metáfora o hipótesis (por ejemplo, el «universo de la nada» y la teoría de cuerdas aparecen como hipótesis sin confirmar).
@@ -39,7 +42,38 @@ La interfaz usa una sola dirección visual en todas las pantallas:
 
 ## Cómo usarlo
 
-El juego es un solo archivo: `index.html`. La primera vez necesita conexión para cargar Three.js r128, Tailwind y las fuentes desde sus CDN. El modo batalla no usa WebGL; el recorrido 3D sí.
+No necesita instalación ni compilación para jugarse: basta con servir la carpeta (por ejemplo, `python3 -m http.server 8080`) y abrir `index.html`. Three.js r128 y el CSS de Tailwind se sirven desde el propio sitio (`vendor/three` y `css/tailwind.css`); lo único externo son las fuentes, y si no cargan se usan las del sistema. El modo batalla no usa WebGL; el recorrido 3D sí.
+
+### Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `index.html` | Marcado y estilos propios |
+| `js/audio.js` | Música por nivel y sintetizador |
+| `js/world-data.js`, `js/scene3d.js`, `js/game.js` | Recorrido 3D: datos, escena y flujo |
+| `js/minis.js` | Motor de minijuegos 2D |
+| `js/battle-data.js`, `js/battle.js` | Batalla: preguntas, niveles, fenómenos y motor |
+| `js/progress.js` | Portada de la batalla, informe, logros, reto del día y contraste alto |
+| `js/teachers.js`, `js/quiz-lab.js`, `js/main.js` | Guía docente, cuestionarios, laboratorio y arranque |
+| `css/tailwind.css` | CSS compilado (no se edita a mano) |
+| `vendor/three/` | Three.js r128 y su posprocesado |
+| `tests/` | Pruebas automáticas |
+| `tools/balance.js` | Simulación de equilibrio: dos bots juegan cada nivel y dificultad |
+| `sw.js`, `manifest.webmanifest` | Aplicación instalable y uso sin conexión |
+
+Los archivos de `js/` son scripts clásicos que comparten el ámbito global; el orden de carga está en `index.html`.
+
+### Desarrollo
+
+```bash
+npm ci                            # Playwright y Tailwind (solo para desarrollar)
+npx playwright install chromium   # navegador de las pruebas
+npm test                          # pruebas de datos y del juego en Chromium sin interfaz
+npm run build:css                 # recompila css/tailwind.css tras cambiar clases en index.html o js/
+node tools/balance.js 30          # simulación de equilibrio (tras tocar js/battle-data.js; tarda varios minutos)
+```
+
+Al cambiar cualquier archivo que el juego carga hay que subir la versión de `CACHE` en `sw.js` y, si es un archivo nuevo, añadirlo a su lista `LOCAL`. Las pruebas y la comprobación del CSS se ejecutan en cada *pull request* (`.github/workflows/ci.yml`).
 
 En GitHub Pages funciona además como aplicación instalable: después de la primera visita se puede jugar sin conexión (`sw.js` y `manifest.webmanifest`). `social.png` es la imagen de vista previa al compartir el enlace.
 

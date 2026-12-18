@@ -19,6 +19,7 @@ function voyageLoad() {
 /** Abre la campaña; al salir vuelve a la portada con el avance actualizado */
 function startVoyage() {
     sfx.init();
+    VOYAGE_ART.load();   // sprites de la campaña: mientras llegan (o si faltan) se ve el dibujo por código
     openMini('voyage', () => { renderLevelList(); const b = document.getElementById('btn-voyage'); if (b) b.focus(); });
 }
 
@@ -31,6 +32,7 @@ const VOYAGE_SHIPS = (() => {
     /** Llama del motor: parpadea para dar sensación de empuje */
     const flame = (ctx, y, w, len, t, c = '#ffd166') => { const k = 0.75 + 0.25 * Math.sin(t * 38); poly(ctx, [[-w, y], [w, y], [0, y + len * k]], c); poly(ctx, [[-w * 0.5, y], [w * 0.5, y], [0, y + len * k * 0.6]], '#ffffff'); };
     return {
+        flame,   // a la vista del motor: las naves con sprite conservan esta llama animada
         // 1903: biplano de madera y tela, con el timón de profundidad delante y dos hélices detrás
         flyer(ctx, r, t) {
             box(ctx, 0, 0.3 * r, 2.7 * r, 0.42 * r, '#b9a57e');
@@ -595,7 +597,19 @@ MINIS.voyage = {
             const flash = f.hitT > 0;
             ctx.save(); ctx.translate(px(f.x), px(f.y));
             const R = px(r);
-            if (k === 'drift') {
+            // Con sprite: la misma figura y el mismo movimiento, pero en pixel art. El jefe tiene uno por capítulo
+            const art = VOYAGE_ART.get(k === 'boss' ? 'boss-' + (S.ci + 1) : 'foe-' + k);
+            if (art) {
+                const spin = REDUCED ? 0 : t;
+                let size = R * VOYAGE_ART_FOES[k];
+                if (k === 'drift') ctx.rotate(spin * 1.6 + f.ph);
+                else if (k === 'zig') ctx.rotate(spin * 2 + f.ph);
+                else if (k === 'dive') ctx.rotate(Math.atan2(f.vy, f.vx) - Math.PI / 2);   // el sprite apunta hacia abajo
+                else if (k === 'boss') ctx.rotate(spin * 0.5);
+                else size *= 1 + 0.05 * Math.sin(spin * 6 + (f.ph || 0));                   // hold y heavy laten
+                VOYAGE_ART.draw(ctx, art, size, flash);
+                if (k === 'boss') { ctx.rotate(-spin * 0.5); for (let i = 0; i < 6; i++) { const a = -t * 0.9 + i * 1.047; ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.arc(Math.cos(a) * R * 1.25, Math.sin(a) * R * 1.25, R * 0.13, 0, 7); ctx.fill(); } }
+            } else if (k === 'drift') {
                 ctx.fillStyle = flash ? '#fff' : '#ff9d85'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
                 ctx.strokeStyle = '#7a2a1a'; ctx.lineWidth = Math.max(1, R * 0.18); ctx.beginPath(); ctx.arc(0, 0, R * 0.55, t * 3 + f.ph, t * 3 + f.ph + 4); ctx.stroke();
             } else if (k === 'zig') {
@@ -617,8 +631,18 @@ MINIS.voyage = {
             ctx.restore();
         }
         function drawShip(ctx, ch, x, y, r, tilt, alpha) {
-            ctx.save(); ctx.translate(x, y); ctx.rotate(tilt * 0.22); ctx.globalAlpha = alpha;
-            VOYAGE_SHIPS[ch.ship](ctx, r, S.T);
+            ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha;
+            const art = VOYAGE_ART.get('ship-' + ch.ship);
+            if (art) {
+                // Con sprite: al ladearse se estrecha en vez de girar, para que los píxeles sigan rectos. La llama la pinta el código
+                const look = VOYAGE_ART_SHIPS[ch.ship], fl = look.flame;
+                ctx.scale(1 - 0.16 * Math.min(1, Math.abs(tilt)), 1);
+                if (fl) VOYAGE_SHIPS.flame(ctx, fl[0] * r, fl[1] * r, fl[2] * r, S.T, fl[3]);
+                VOYAGE_ART.draw(ctx, art, look.size * r, false);
+            } else {
+                ctx.rotate(tilt * 0.22);
+                VOYAGE_SHIPS[ch.ship](ctx, r, S.T);
+            }
             ctx.restore();
             if (HC) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r * 1.7, 0, 7); ctx.stroke(); }
         }

@@ -53,7 +53,7 @@ No hace falta que queden perfectas: los detalles pequeños se corrigen después.
 - Las imágenes salen **grandes y cuadradas** aunque la guía hable de 32×32. Es lo esperado.
 - Si el generador le hace una pregunta en vez de crear la imagen, responda «No preguntes, genera la imagen siguiendo el archivo».
 
-**Qué pasa hoy en el juego.** El juego todavía dibuja sus figuras por programa y no sabe mostrar archivos de imagen. Las imágenes que genere no aparecerán hasta que se programe esa parte (el «cargador de imágenes»). Es un trabajo aparte, que hay que pedir a quien programa.
+**Qué pasa en el juego.** La campaña ya muestra estas imágenes: cada nave, obstáculo y jefe usa su sprite de `assets/voyage/`. Si alguna imagen falta, el juego pinta la figura antigua, dibujada por programa, así que nunca se queda sin figura. Para cambiar una figura basta con generar la imagen de nuevo y entregarla.
 
 ---
 
@@ -493,32 +493,29 @@ Para la coherencia entre las ocho naves: mismo prompt maestro sin tocar, misma s
 
 **Usted no tiene que hacer esta parte**: es el trabajo de quien recibe las imágenes en el paso 6 de la sección 1.
 
-Lo que sale de un generador casi nunca es pixel art exacto: los «píxeles» no caen en una rejilla regular y hay cientos de colores. Estos pasos lo arreglan.
+Lo que sale del generador es una imagen grande (2048×2048 en las pruebas), en JPG, con fondo magenta y cientos de colores por el ruido de compresión. La herramienta `tools/sprites.py` la convierte en el sprite que usa el juego:
 
-1. **Quitar el fondo magenta** y dejarlo transparente.
-2. **Reducir al tamaño real** (32×32, 16×16, etc.) con el método «vecino más cercano», nunca con suavizado.
-3. **Reducir la paleta** a 16 colores o menos, sin tramado.
-4. **Retocar a mano**: cerrar el contorno de 1 píxel, borrar píxeles sueltos, centrar la figura, igualar los colores con los de la sección 3.3 y comprobar la simetría.
-5. **Exportar** en PNG con transparencia, a tamaño real y ampliado ×4.
+1. **Detecta la rejilla**: el tamaño de los «píxeles» grandes de la imagen.
+2. **Toma el color del centro de cada celda**, con lo que desaparece el ruido de los bordes.
+3. **Quita el fondo magenta** y el borde rosado, y los deja transparentes.
+4. **Recorta al contenido**, centra la figura en un lienzo cuadrado y **reduce la paleta a 16 colores**, sin tramado.
+5. **Guarda un PNG con transparencia** en `assets/voyage/`.
 
-Editores para el paso 4: Aseprite (de pago), LibreSprite y Piskel (gratuitos), o cualquier editor con lápiz de 1 píxel y sin suavizado.
-
-Los pasos 1, 2, 3 y 5 se pueden hacer con ImageMagick. Estas órdenes están probadas con la versión 6; en la versión 7 se escribe `magick` en lugar de `convert`.
+Cómo se usa (requiere Python 3 con Pillow y NumPy):
 
 ```
-convert entrada.png -fuzz 12% -transparent "#FF00FF" sin-fondo.png
-convert sin-fondo.png -sample 32x32 nave-32.png
-convert nave-32.png -dither None -colors 16 nave-32.png
-convert nave-32.png -scale 400% nave-128.png
+python3 tools/sprites.py carpeta-con-las-imagenes --hoja hoja.png
 ```
 
-Para unir cuadros sueltos en una hoja horizontal:
+- `tools/sprites.json` dice qué archivo de entrada corresponde a cada sprite. Para cambiar una figura, ponga ahí el nombre del archivo nuevo y vuelva a ejecutar la herramienta.
+- `--hoja` escribe además una lámina con todos los sprites ampliados sobre el fondo oscuro del juego, para revisarlos de un vistazo.
+- Las imágenes originales no se guardan en el repositorio (pesan unos 6 MB en total); consérvelas aparte.
+- La herramienta espera una imagen cuadrada con la rejilla alineada al borde, que es lo que entrega el generador cuando sigue esta guía. Si no reconoce la rejilla, lo dice y no escribe nada.
+- Los sprites conservan la rejilla original, aunque sea más fina que la pedida (64×64 celdas para las naves en lugar de 32×32): el juego los escala al tamaño de la figura que sustituyen.
 
-```
-convert cuadro-1.png cuadro-2.png cuadro-3.png cuadro-4.png +append hoja.png
-```
+Después de cambiar un sprite hay que subir la versión de `CACHE` en `sw.js`, para que los teléfonos que ya tienen el juego guardado reciban el nuevo.
 
-Si al quitar el fondo queda un borde rosado alrededor de la figura, suba el valor de `-fuzz` (hasta un 20 %) o bórrelo a mano en el paso 4.
+Si un sprite necesita retoque a mano (un píxel suelto, un contorno abierto), sirven Aseprite (de pago), LibreSprite y Piskel (gratuitos), o cualquier editor con lápiz de 1 píxel y sin suavizado.
 
 ---
 
@@ -526,30 +523,25 @@ Si al quitar el fondo queda un borde rosado alrededor de la figura, suba el valo
 
 **Usted no tiene que renombrar nada**: basta con decir qué es cada imagen al entregarla.
 
-**Propuesta para cuando exista el cargador de imágenes** (sección 1). Los nombres coinciden con los identificadores del código para que el cargador los encuentre sin una tabla aparte.
+Los nombres coinciden con los identificadores del código, y `js/voyage-art.js` los carga de `assets/voyage/`:
 
 ```
 assets/
   voyage/
     ship-flyer.png      ship-x1.png       ship-capsule.png   ship-lander.png
     ship-probe.png      ship-sail.png     ship-ark.png       ship-seed.png
-    wing-flyer.png      (una por nave, 16x16)
     foe-drift.png       foe-zig.png       foe-dive.png       foe-hold.png
-    foe-heavy.png       boss.png          (o boss-1.png ... boss-8.png)
-    shot.png            bolt.png          burst.png          pulse.png
-    bg-1.png ... bg-8.png
-    up-rate.png         up-guns.png       up-wing.png        up-hull.png
-  battle/
-    unit-<id>.png       foe-<figura>.png
+    foe-heavy.png       boss-1.png ... boss-8.png
 ```
+
+Lo demás sigue por programa: las llamas de los motores, las naves de escolta (el mismo sprite, a la mitad de tamaño), los disparos, los fenómenos, los fondos y la interfaz. La batalla todavía no usa sprites; si los llega a usar, irían en `assets/battle/` con el mismo criterio de nombres.
 
 Reglas:
 
 - Solo minúsculas, sin espacios, sin tildes y sin «ñ»; palabras separadas por guion.
 - Formato **PNG con transparencia**. Nada de JPG: destroza los bordes.
-- Las hojas de sprites llevan los cuadros en fila horizontal. Anote cuántos cuadros tiene cada una.
-- Opción B de obstáculos: `foe-drift-1.png` a `foe-drift-8.png`, con el número del capítulo.
-- Peso orientativo: un sprite de 32×32 pesa menos de 1 kB. El juego funciona sin conexión y guarda todo en caché, así que conviene no pasar de unos 200 kB en total.
+- Todo sprite nuevo se añade a tres sitios: la lista `NAMES` de `js/voyage-art.js`, `tools/sprites.json` y la lista `LOCAL` de `sw.js`. Una prueba automática comprueba que los tres coinciden.
+- Peso: los 21 sprites actuales suman unos 100 kB (cada uno, menos de 20 kB). El juego funciona sin conexión y guarda todo en caché, así que conviene mantenerlo en ese orden.
 
 ---
 
@@ -661,9 +653,8 @@ Las dos bases de cada nivel y los fenómenos espaciales (agujero negro errante, 
 
 ## 13. Límites de este método
 
-- Un generador **no entrega pixel art exacto**: la limpieza de la sección 8 es obligatoria.
+- Lo que entrega el generador **no se puede usar directamente**: la limpieza de la sección 8 es obligatoria.
 - **La coherencia entre imágenes no está garantizada.** Cuente con varios intentos por recurso y con retoque a mano para que las ocho naves parezcan del mismo juego.
 - **Los tamaños muy pequeños (16×16) salen mal generados.** Suele ser más rápido dibujarlos a mano tomando como referencia el sprite grande.
 - **Las animaciones generadas rara vez sirven tal cual.** Genere un cuadro y dibuje el resto.
-- Esta guía no cambia el juego: hasta que se programe el cargador de imágenes, el juego seguirá dibujando sus figuras por código.
 - **Reparto del trabajo:** el generador hace las 21 imágenes; la persona solo las revisa, las descarga y las entrega; la limpieza y la programación son de quien mantiene el código.

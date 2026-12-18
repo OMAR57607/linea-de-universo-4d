@@ -165,6 +165,148 @@ test('contraste alto: se activa desde la portada y se recuerda', () => withGame(
     await page.evaluate(() => { const g = miniState.game; for (let i = 0; i < 200; i++) g.update(0.05); g.draw(document.querySelector('#mini canvas').getContext('2d')); });
 }));
 
+test('campaña: datos completos (ocho capítulos con narración, etiqueta, nave y dos preguntas válidas)', () => withGame({}, async page => {
+    const bad = await page.evaluate(() => {
+        const out = [], seen = new Set(BATTLE_QS.concat(BATTLE_QS2, BATTLE_QS3, BATTLE_QS4).map(q => q.q));
+        if (VOYAGE_CHAPTERS.length !== 8) out.push('no hay ocho capítulos');
+        VOYAGE_CHAPTERS.forEach((ch, i) => {
+            const id = `capítulo ${i + 1}`;
+            if (!VOYAGE_TAGS[ch.tag]) out.push(id + ': etiqueta desconocida');
+            if (!ch.note.startsWith(VOYAGE_TAGS[ch.tag].n)) out.push(id + ': la nota no empieza por su etiqueta');
+            if (!VOYAGE_SHIPS[ch.ship]) out.push(id + ': nave sin figura');
+            if (!BATTLE_MUSIC[ch.music]) out.push(id + ': música desconocida');
+            if (ch.story.length < 120 || !ch.title || !ch.year || !ch.hud || !ch.hazardMsg) out.push(id + ': falta texto');
+            if (ch.hazard && !['wind', 'shock', 'well', 'dust'].includes(ch.hazard)) out.push(id + ': mecánica desconocida');
+            Object.keys(ch.mix).forEach(k => { if (!VOYAGE_FOES[k]) out.push(id + ': obstáculo desconocido ' + k); });
+            if (ch.QS.length < 2) out.push(id + ': menos de dos preguntas');
+            ch.QS.forEach(q => {
+                if (!q.q || !q.why || !q.t || q.opts.length !== 3 || !(q.ok >= 0 && q.ok < 3)) out.push(id + ': pregunta incompleta');
+                if (seen.has(q.q)) out.push(id + ': pregunta repetida'); seen.add(q.q);
+                if (PROGRESS.find(q.q) !== q) out.push(id + ': el informe no encuentra la pregunta');
+            });
+        });
+        // Los cinco primeros capítulos son historia, el sexto hipótesis y los dos últimos ficción
+        if (VOYAGE_CHAPTERS.map(c => c.tag).join() !== 'hecho,hecho,hecho,hecho,hecho,hipotesis,ficcion,ficcion') out.push('orden de etiquetas inesperado');
+        return out;
+    });
+    assert.deepEqual(bad, []);
+}));
+
+test('campaña: se entra desde la portada, la nave se mueve y dispara a voluntad, y el mando cabe en un teléfono', () => withGame({}, async page => {
+    await page.click('#btn-voyage');
+    assert.match(await page.textContent('#mini-goal'), /Registro recuperado/);
+    await page.click('#mini-btns button');                               // Empezar → ficha del capítulo 1
+    assert.match(await page.textContent('#mini-kicker'), /Capítulo 1 de 8 · 1903 · HECHO/);
+    assert.match(await page.textContent('#mini-msg'), /^HECHO/);
+    await page.click('#mini-btns button');                               // Despegar
+    const pad = await page.evaluate(() => [...document.querySelectorAll('.pad button')].map(b => { const r = b.getBoundingClientRect(); return { label: b.getAttribute('aria-label'), w: r.width, h: r.height, in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; }));
+    assert.equal(pad.length, 6, 'cuatro direcciones, disparo y pulso');
+    pad.forEach(b => { assert.ok(b.label, 'botón sin nombre accesible'); assert.ok(b.in, `${b.label} queda fuera de la pantalla`); assert.ok(b.w >= 44 && b.h >= 44, `${b.label} mide menos de 44 px`); });
+    // Sin pulsar nada no dispara; manteniendo «Disparar» sí, y la cruceta mueve la nave
+    const r = await page.evaluate(() => {
+        const g = miniState.game, S = g.state, P = g.player, out = {};
+        for (let i = 0; i < 20; i++) g.update(0.05);
+        out.idle = S.fired; out.x0 = P.x; out.y0 = P.y;
+        g.input.fire = true; g.input.left = true; g.input.up = true;
+        for (let i = 0; i < 20; i++) g.update(0.05);
+        g.input.fire = g.input.left = g.input.up = false;
+        out.fired = S.fired; out.x1 = P.x; out.y1 = P.y; out.mode = S.mode;
+        return out;
+    });
+    assert.equal(r.idle, 0, 'no debe disparar sola en modo manual');
+    assert.ok(r.fired >= 3, 'debe disparar mientras se mantiene el botón');
+    assert.ok(r.x1 < r.x0 - 10 && r.y1 < r.y0 - 10, 'la cruceta debe mover la nave');
+    // Botón real: pulsar y soltar «Disparar» con el puntero, y las flechas del teclado
+    const before = await page.evaluate(() => miniState.game.state.fired);
+    await page.locator('.pad-fire').dispatchEvent('pointerdown');
+    await page.evaluate(() => { for (let i = 0; i < 10; i++) miniState.game.update(0.05); });
+    await page.locator('.pad-fire').dispatchEvent('pointerup');
+    assert.ok(await page.evaluate(() => miniState.game.state.fired) > before, 'el botón «Disparar» debe disparar');
+    assert.equal(await page.evaluate(() => miniState.game.input.fire), false, 'al soltar deja de disparar');
+    await page.keyboard.down('ArrowRight');
+    assert.equal(await page.evaluate(() => miniState.game.input.right), true);
+    await page.keyboard.up('ArrowRight');
+    assert.equal(await page.evaluate(() => miniState.game.input.right), false);
+}));
+
+test('campaña: cada capítulo activa su mecánica, termina con su obstáculo final y hace una pregunta que queda en el informe', () => withGame({}, async page => {
+    const r = await page.evaluate(() => {
+        closeMini(); startVoyage();
+        const g = miniState.game, S = g.state, P = g.player, B = () => [...document.querySelectorAll('#mini-btns button')];
+        const out = { chapters: [], hazards: new Set() };
+        B()[0].click();
+        for (let ci = 0; ci < VOYAGE_CHAPTERS.length; ci++) {
+            if (S.mode !== 'story' || S.ci !== ci) { out.stuck = `capítulo ${ci + 1}: ${S.mode}`; break; }
+            B()[0].click();   // Despegar
+            let sawBoss = false, n = 0;
+            while (S.mode === 'play' && n++ < 6000) {
+                P.hp = P.max; g.input.fire = true;                           // piloto de prueba: no puede caer
+                const t = S.boss || S.foes.filter(f => f.y > 0).sort((a, b) => b.y - a.y)[0], dx = (t ? t.x : 50) - P.x;
+                g.input.left = dx < -2; g.input.right = dx > 2;
+                if (S.boss) { sawBoss = true; if (S.boss.age > 4) S.boss.hp = Math.min(S.boss.hp, 20); }
+                S.haz.forEach(h => out.hazards.add(h.k)); if (Math.abs(S.wind) > 5) out.hazards.add('wind');
+                g.update(0.05);
+            }
+            if (S.mode !== 'quiz') { out.stuck = `capítulo ${ci + 1}: acabó en ${S.mode}`; break; }
+            const Q = VOYAGE_QS.find(q => q.q === document.getElementById('mini-goal').textContent);
+            B()[Q.ok].click();                                               // respuesta correcta
+            out.chapters.push({ sawBoss, t: Math.round(S.t), pulse: S.pulse });
+            B()[0].click();                                                  // siguiente capítulo o final
+        }
+        out.mode = S.mode; out.hazards = [...out.hazards].sort();
+        out.save = JSON.parse(localStorage.getItem('lu4d_voyage'));
+        out.answers = JSON.parse(localStorage.getItem('lu4d_answers') || '[]').filter(a => a.k === 'voyage');
+        out.ach = JSON.parse(localStorage.getItem('lu4d_ach') || '[]');
+        out.topics = progressData().topics.map(t => t.t);
+        return out;
+    });
+    assert.equal(r.stuck, undefined);
+    assert.equal(r.mode, 'end');
+    assert.equal(r.chapters.length, 8);
+    r.chapters.forEach((c, i) => { assert.ok(c.sawBoss, `capítulo ${i + 1} sin obstáculo final`); assert.ok(c.t >= 30, `capítulo ${i + 1} demasiado corto`); });
+    assert.deepEqual(r.hazards, ['dust', 'shock', 'well', 'wind']);
+    assert.equal(r.save.done, 1); assert.equal(r.save.max, 8); assert.equal(r.save.ch, 0);
+    assert.equal(r.answers.length, 8); assert.ok(r.answers.every(a => a.ok === 1));
+    assert.ok(r.ach.includes('vuelo') && r.ach.includes('cronista'));
+    assert.ok(r.topics.includes('Historia del vuelo y del espacio'));
+    assert.equal(r.chapters[7].pulse, 3, 'los aciertos dan pulsos, con tope de tres');
+    // El final ofrece volver a la portada, y la portada refleja el avance
+    assert.match(await page.textContent('#mini-title'), /Fin del registro/);
+    await page.click('#mini-btns button');
+    assert.match(await page.textContent('#voyage-status'), /completada/);
+}));
+
+test('campaña: al caer se reintenta con ayuda, las mejoras se compran con energía y el avance se recuerda', () => withGame({ storage: { lu4d_voyage: JSON.stringify({ ch: 2, max: 2, up: { rate: 0, guns: 0, wing: 0, hull: 0 }, energy: 100, pulse: 1, done: 0 }) } }, async page => {
+    assert.match(await page.textContent('#voyage-status'), /capítulo 3 de 8/);
+    await page.click('#btn-voyage');
+    assert.match(await page.textContent('#mini-btns button'), /Continuar · capítulo 3/);
+    await page.click('#mini-btns button');
+    // Taller: con 100 de energía alcanza para Cadencia (50) y no para Escolta (90) después
+    const shop = await page.evaluate(() => { const b = [...document.querySelectorAll('#mini-btns button')]; b[1].click(); const a = [...document.querySelectorAll('#mini-btns button')]; return { labels: a.map(e => e.textContent), disabled: a.map(e => e.disabled), save: JSON.parse(localStorage.getItem('lu4d_voyage')) }; });
+    assert.equal(shop.save.up.rate, 1); assert.equal(shop.save.energy, 50);
+    assert.match(shop.labels[1], /Cadencia 2 · 90/);
+    assert.deepEqual(shop.disabled, [false, true, true, true, true]);
+    await page.click('#mini-btns button');                               // Despegar
+    const over = await page.evaluate(() => {
+        const g = miniState.game, S = g.state, P = g.player;
+        const max0 = P.max; S.energy += 30; P.inv = 0; P.hp = 1; S.bolts.push({ x: P.x, y: P.y, vx: 0, vy: 0, r: 2, d: 9 });
+        g.update(0.05);
+        const mode = S.mode, saved = JSON.parse(localStorage.getItem('lu4d_voyage')).energy;
+        document.querySelector('#mini-btns button').click();             // Reintentar el capítulo
+        return { mode, saved, again: S.mode, ci: S.ci, max0, max1: P.max, hp: P.hp };
+    });
+    assert.equal(over.mode, 'over');
+    assert.equal(over.saved, 80, 'la energía recogida se conserva al caer');
+    assert.equal(over.again, 'play'); assert.equal(over.ci, 2);
+    assert.equal(over.max1, over.max0 + 25, 'el reintento refuerza el casco');
+    // El pulso borra los disparos enemigos y gasta una carga; al salir se retiran los atajos de teclado
+    const pulse = await page.evaluate(() => { const g = miniState.game, S = g.state; for (let i = 0; i < 5; i++) S.bolts.push({ x: 10, y: 10, vx: 0, vy: 0, r: 1, d: 9 }); document.querySelector('.pad-pulse').click(); return { bolts: S.bolts.length, pulse: S.pulse, disabled: document.querySelector('.pad-pulse').disabled }; });
+    assert.deepEqual(pulse, { bolts: 0, pulse: 0, disabled: true });
+    await page.click('#mini-skip');
+    assert.equal(await page.evaluate(() => miniState), null);
+    await page.keyboard.press('ArrowLeft');                              // no debe fallar sin campaña abierta
+}));
+
 test('recorrido 3D: un nivel arranca y avanza varios cuadros sin errores', () => withGame({}, async page => {
     // Se arranca sin pasar por el cuestionario previo, que tiene su propia ventana
     const r = await page.evaluate(() => { currentLevel = 1; chosenBranch = 'balanced'; startNewGame(); for (let i = 0; i < 120; i++) stepFrame(1); return { w: currentW, state: gameState }; });
@@ -180,7 +322,8 @@ test('ventanas de ayuda: guía científica, guía docente y progreso abren con c
     assert.ok(teachers.includes('Movimientos especiales') && teachers.includes('Informe del alumno'));
     await page.keyboard.press('Escape');
     await page.locator('#btn-open-progress').click();
-    assert.ok((await page.locator('#progress-body').innerText()).includes('Logros (0 de 10)'));
+    const progress = await page.locator('#progress-body').innerText();
+    assert.ok(progress.includes('Logros (0 de 12)') && progress.includes('Campaña «Del primer vuelo a las estrellas»: sin empezar'));
 }));
 
 test('sin conexión: tras la primera visita el juego vuelve a cargar desde la caché', async () => {

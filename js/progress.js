@@ -39,7 +39,7 @@ const PROGRESS = {
     sawHazard(k) { const a = lu4dStore.get(this.SEEN, []); if (!a.includes(k)) { a.push(k); lu4dStore.set(this.SEEN, a); } },
     /** Busca una pregunta por su texto en todos los bancos (para recuperar la respuesta correcta, la explicación y el tema) */
     find(q) {
-        const all = BATTLE_QS.concat(BATTLE_QS2, BATTLE_QS3, BATTLE_QS4, ...Object.values(QUIZ_BANK));
+        const all = BATTLE_QS.concat(BATTLE_QS2, BATTLE_QS3, BATTLE_QS4, VOYAGE_QS, ...Object.values(QUIZ_BANK));
         return all.find(x => x.q === q) || null;
     }
 };
@@ -55,7 +55,9 @@ const ACHIEVEMENTS = [
     { id: 'veloz',   n: 'Contra reloj',       d: 'Gana un nivel en menos de 2 minutos.',                       check: r => r.won && r.T < 120 },
     { id: 'testigo', n: 'Testigo del cosmos', d: 'Presencia los seis fenómenos de la batalla.',                check: () => Object.keys(BATTLE_HAZARDS).every(k => lu4dStore.get(PROGRESS.SEEN, []).includes(k)) },
     { id: 'diario',  n: 'Reto del día',       d: 'Completa un reto del día.',                                  check: r => r.won && r.daily },
-    { id: 'racha',   n: 'Tres días seguidos', d: 'Completa el reto del día tres días seguidos.',               check: r => r.won && r.daily && (lu4dStore.get(PROGRESS.DAILY, {}).streak || 0) >= 3 }
+    { id: 'racha',   n: 'Tres días seguidos', d: 'Completa el reto del día tres días seguidos.',               check: r => r.won && r.daily && (lu4dStore.get(PROGRESS.DAILY, {}).streak || 0) >= 3 },
+    { id: 'vuelo',   n: 'Doce segundos',      d: 'Completa el primer capítulo de la campaña.',                 check: r => !!r.voyage && r.ch >= 1 },
+    { id: 'cronista', n: 'Fin del registro',  d: 'Completa los ocho capítulos de la campaña.',                 check: r => !!r.voyage && !!r.done }
 ];
 /** Concede los logros que la partida haya cumplido; devuelve los nuevos */
 function grantAchievements(result) {
@@ -143,6 +145,8 @@ function renderLevelList() {
         </div>`;
     }).join('');
     document.getElementById('daily-slot').innerHTML = dailyRowHtml(fmt);
+    const voyage = document.getElementById('voyage-status');
+    if (voyage) { const v = voyageLoad(); voyage.textContent = v.ch > 0 ? `capítulo ${v.ch + 1} de ${VOYAGE_CHAPTERS.length}` : v.done ? 'completada ✓' : 'pilota una nave · 8 capítulos'; }
     box.querySelectorAll('[data-battle]').forEach(b => b.addEventListener('click', () => startBattle(Number(b.dataset.battle))));
     document.getElementById('btn-daily').addEventListener('click', startDaily);
     box.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(Number(b.dataset.level))));
@@ -178,6 +182,7 @@ function progressData() {
         topics: Object.values(topics).sort((a, b) => a.right / a.total - b.right / b.total),
         missed: Object.values(missed).sort((a, b) => b.n - a.n).slice(0, 12),
         levels: [1, 2, 3, 4].map(n => ({ n, title: LEVELS[n].title, times: battleTimes(n), stars: Math.max(battleWon(n) ? 1 : 0, battleExtra(n, 'stars')) })),
+        voyage: voyageLoad(),
         ach: lu4dStore.get(PROGRESS.ACH, []),
         daily: lu4dStore.get(PROGRESS.DAILY, {})
     };
@@ -197,6 +202,7 @@ function renderProgress() {
         <table><thead><tr><th>Nivel</th><th>Mejor tiempo</th><th>Estrellas</th></tr></thead><tbody>
         ${d.levels.map(L => `<tr><td>${L.n}. ${escHtml(L.title)}</td><td>${times(L)}</td><td>${L.stars} de 3</td></tr>`).join('')}
         </tbody></table>
+        <p>Campaña «${escHtml(VOYAGE_FRAME.title)}»: ${d.voyage.done ? `completada${d.voyage.done > 1 ? ` ${d.voyage.done} veces` : ''}` : d.voyage.max ? `capítulo ${Math.min(VOYAGE_CHAPTERS.length, d.voyage.max + 1)} de ${VOYAGE_CHAPTERS.length} alcanzado` : 'sin empezar'}.</p>
         <h3>Temas</h3>
         ${d.topics.length ? `<table><thead><tr><th>Tema</th><th>Aciertos</th><th></th></tr></thead><tbody>
         ${d.topics.map(t => `<tr><td>${escHtml(t.t)}</td><td>${t.right} de ${t.total} (${d.pct(t.right, t.total)} %)</td><td>${isWeak(t) ? '<span class="weak">a reforzar</span>' : ''}</td></tr>`).join('')}
@@ -218,6 +224,7 @@ function progressText() {
     L.push(`Línea de Universo 4D · Informe${d.name ? ' de ' + d.name : ''} · ${new Date().toLocaleDateString('es-MX')}`);
     L.push(`Batallas: ${d.games} (ganadas ${d.wins}). Preguntas: ${d.answered}; aciertos: ${d.right}${d.answered ? ` (${d.pct(d.right, d.answered)} %)` : ''}.`);
     d.levels.forEach(v => L.push(`Nivel ${v.n} (${v.title}): ${v.stars} de 3 estrellas`));
+    L.push(`Campaña: ${d.voyage.done ? 'completada' : d.voyage.max ? `capítulo ${Math.min(VOYAGE_CHAPTERS.length, d.voyage.max + 1)} de ${VOYAGE_CHAPTERS.length}` : 'sin empezar'}`);
     if (d.topics.length) { L.push('', 'TEMAS'); d.topics.forEach(t => L.push(`- ${t.t}: ${t.right} de ${t.total}${isWeak(t) ? ' (a reforzar)' : ''}`)); }
     if (d.missed.length) { L.push('', 'PREGUNTAS FALLADAS'); d.missed.forEach(m => L.push(`- ${m.Q.q} → ${m.Q.opts[m.Q.ok]}`)); }
     L.push('', `Logros: ${d.ach.length} de ${ACHIEVEMENTS.length}`);
@@ -249,5 +256,6 @@ function initProgress() {
         renderProgress();
     });
     document.getElementById('btn-contrast').addEventListener('click', () => applyContrast(!HC));
+    document.getElementById('btn-voyage').addEventListener('click', startVoyage);
     applyContrast();
 }

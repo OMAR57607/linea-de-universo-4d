@@ -255,7 +255,7 @@ function makeBattle(kind) {
                 e.disabled = !st[i].endsWith('ok');
                 e.setAttribute('aria-label', locked ? `${u.n}: todavía no disponible` : `Enviar ${u.n}${u.tag ? ' (' + u.tag + ')' : ''}, cuesta ${u.cost} de energía`);
                 // Figura de la unidad (la misma del carril) y, debajo, su símbolo y su costo
-                // (el lienzo va dentro de un marco de tamaño fijo: la hoja de estilos estira todo <canvas> al 100 % de su contenedor)
+                // (el lienzo va dentro de un marco de tamaño fijo: la regla «.mini-btn canvas» lo estira al 100 % de ese marco)
                 const icon = `<span aria-hidden="true" style="display:block;width:36px;height:22px;margin:0 auto 1px;${locked ? 'opacity:.35' : ''}"><canvas width="72" height="44"></canvas></span>`;
                 e.innerHTML = icon + (locked
                     ? `<span style="display:block;font:400 10px 'IBM Plex Mono',monospace;color:#94a3b8">${sym(k)} · ${L.locked}</span>`
@@ -906,7 +906,11 @@ function makeBattle(kind) {
                     ctx.globalAlpha = 1;
                 });
                 ctx.restore();   // fin del temblor: la pausa se dibuja quieta
-                if (S.mode === 'quiz') { ctx.fillStyle = 'rgba(5,6,12,.72)'; ctx.fillRect(0, TOP - 5, W, H - TOP + 5); mMono(ctx, 'PAUSA · RESPONDE ABAJO', W / 2, laneY - 8, 11, '#8fd8ff'); }
+                if (S.mode === 'quiz') { ctx.fillStyle = 'rgba(5,6,12,.72)'; ctx.fillRect(0, TOP - 5, W, H - TOP + 5); 
+                    // Con la pregunta abierta el pie crece y el lienzo se recorta por abajo: el rótulo va al centro de lo que queda a la vista
+                    const vis = Math.min(H, document.getElementById('mini-canvas').parentElement.clientHeight || H);
+                    mMono(ctx, 'PAUSA · RESPONDE ABAJO', W / 2, Math.min(laneY - 8, TOP + Math.max(14, (vis - TOP) / 2)), 11, '#8fd8ff');
+                }
             }
         };
     }

@@ -11,6 +11,7 @@ let pendingMini = null;   // Minijuego en espera (p. ej. hasta elegir camino a l
 function closeMini() {
     if (!miniState) return;
     cancelAnimationFrame(miniState.raf);
+    if (miniState.game.destroy) miniState.game.destroy();   // p. ej. la campaña retira sus atajos de teclado
     sfx.stopMusic();   // la música de la batalla termina al salir
     document.getElementById('mini').classList.add('hidden');
     miniState = null;
@@ -28,7 +29,9 @@ function openMini(kind, onDone) {
     $('mini-goal').textContent = '';
     $('mini-msg').textContent = '';
     $('mini-btns').innerHTML = '';
+    $('mini-skip').removeAttribute('aria-label');   // la campaña le pone uno propio mientras muestra el enlace abreviado
     root.classList.remove('hidden');
+    root.dataset.layout = def.layout || '';   // disposición propia del minijuego (la campaña reduce la cabecera para dar alto al lienzo)
     // Altura reservada para los botones (modo batalla): se aplica antes de medir el lienzo
     $('mini-btns').style.minHeight = def.footMin ? def.footMin + 'px' : '';
     cv.style.width = cv.style.height = '';

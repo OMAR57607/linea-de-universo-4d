@@ -19,7 +19,14 @@ const BATTLE_MUSIC = {
     battle3: { bpm: 126, root: 52, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 0, 5, 6], arp: [0, 4, 2, 4], wave: ['sawtooth', 'square', 'triangle'],
                lead: [0, null, 2, 4, null, 4, null, 2, 7, null, 4, null, 2, 4, null, null] },                   // mi menor: rápida, con pulso
     battle4: { bpm: 104, root: 48, scale: [0, 2, 4, 6, 7, 9, 11], prog: [0, 1, 4, 1], arp: [0, 4, 2, 6], wave: ['triangle', 'sine', 'triangle'],
-               lead: [4, null, null, 3, null, null, 6, null, null, 4, null, null, 1, null, null, null] }        // do lidio: ambigua, sin resolver
+               lead: [4, null, null, 3, null, null, 6, null, null, 4, null, null, 1, null, null, null] },        // do lidio: ambigua, sin resolver
+    // Campaña: tres épocas (el aire, la órbita y el futuro lejano)
+    voyage1: { bpm: 112, root: 55, scale: [0, 2, 4, 5, 7, 9, 11], prog: [0, 4, 5, 3], arp: [0, 2, 4, 7], wave: ['triangle', 'square', 'triangle'],
+               lead: [0, null, 2, 4, null, 2, 4, null, 5, null, 4, null, 2, null, null, null] },                // sol mayor: luminosa, de aventura
+    voyage2: { bpm: 100, root: 50, scale: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 6, 4], arp: [0, 4, 2, 4], wave: ['triangle', 'sine', 'triangle'],
+               lead: [4, null, null, 2, null, 4, null, null, 6, null, 4, null, 2, null, null, null] },          // re dórico: abierta, de espacio
+    voyage3: { bpm: 88,  root: 47, scale: [0, 2, 4, 6, 7, 9, 11], prog: [0, 1, 0, 4], arp: [0, 4, 6, 4], wave: ['sine', 'triangle', 'sine'],
+               lead: [6, null, null, null, 4, null, null, 3, null, null, null, 1, null, null, null, null] }     // si lidio: lenta y extraña
 };
 class CosmicSynth {
     constructor() {
@@ -113,7 +120,7 @@ class CosmicSynth {
      */
     fx(name, n = 0, x = null) {
         if (!this.enabled) return;
-        const now = performance.now(), gap = { hit: 90, hit1: 80, hit2: 100, hit3: 130, kill: 110, base: 160, jump: 80, swallow: 120, flip: 120, full: 4000, aged: 300 }[name];
+        const now = performance.now(), gap = { hit: 90, hit1: 80, hit2: 100, hit3: 130, kill: 110, base: 160, jump: 80, swallow: 120, flip: 120, full: 4000, aged: 300, shot: 70, pick: 90 }[name];
         this.last = this.last || {};
         if (gap && now - (this.last[name] || 0) < gap) return;
         this.last[name] = now;
@@ -158,6 +165,8 @@ class CosmicSynth {
             case 'danger':  seq([880, 880, 880], 0.14, 0.08, 'square', 0.05); break;
             case 'win':     seq([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], 0.11, 0.2, 'square', 0.055); this.sweep(1046.5, 1046.5, 0.6, 'triangle', 0.08, 0.66); break;
             case 'lose':    seq([392, 329.63, 261.63, 196], 0.18, 0.3, 'sawtooth', 0.05); break;
+            case 'shot':    this.sweep(1250, 620, 0.045, 'square', 0.016); break;                                            // disparo de la campaña
+            case 'pick':    this.sweep(880, 1320, 0.05, 'sine', 0.03); break;                                                // energía recogida
         }
     }
 

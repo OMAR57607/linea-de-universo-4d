@@ -1,6 +1,6 @@
 // Service worker de Línea de Universo 4D: permite jugar sin conexión después de la primera visita.
 // Sube el número de versión al cambiar la lista de recursos.
-const CACHE = 'lu4d-v17'; // v17: sprites en pixel art de la campaña (assets/voyage/); al cambiar el nombre se descarta la caché anterior
+const CACHE = 'lu4d-v18'; // v18: campaña táctil, con etapas, ideas de época, fondos, iconos y escoltas (assets/voyage/); al cambiar el nombre se descarta la caché anterior
 // Recursos propios: se guardan todos al instalar. Three.js y el CSS de Tailwind ya no vienen de un CDN.
 const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
     'css/tailwind.css',
@@ -27,9 +27,13 @@ const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon
     'vendor/three/examples/js/postprocessing/UnrealBloomPass.js',
     'assets/voyage/ship-flyer.png', 'assets/voyage/ship-x1.png', 'assets/voyage/ship-capsule.png', 'assets/voyage/ship-lander.png',
     'assets/voyage/ship-probe.png', 'assets/voyage/ship-sail.png', 'assets/voyage/ship-ark.png', 'assets/voyage/ship-seed.png',
+    'assets/voyage/escort-1.png', 'assets/voyage/escort-2.png', 'assets/voyage/escort-3.png', 'assets/voyage/escort-4.png',
     'assets/voyage/foe-drift.png', 'assets/voyage/foe-zig.png', 'assets/voyage/foe-dive.png', 'assets/voyage/foe-hold.png', 'assets/voyage/foe-heavy.png',
     'assets/voyage/boss-1.png', 'assets/voyage/boss-2.png', 'assets/voyage/boss-3.png', 'assets/voyage/boss-4.png',
-    'assets/voyage/boss-5.png', 'assets/voyage/boss-6.png', 'assets/voyage/boss-7.png', 'assets/voyage/boss-8.png'];
+    'assets/voyage/boss-5.png', 'assets/voyage/boss-6.png', 'assets/voyage/boss-7.png', 'assets/voyage/boss-8.png',
+    'assets/voyage/icon-rate.png', 'assets/voyage/icon-guns.png', 'assets/voyage/icon-wing.png', 'assets/voyage/icon-hull.png',
+    'assets/voyage/sky-1.png', 'assets/voyage/sky-2.png', 'assets/voyage/sky-3.png', 'assets/voyage/sky-4-boss.png',
+    'assets/voyage/sky-5.png', 'assets/voyage/sky-6.png', 'assets/voyage/sky-7.png', 'assets/voyage/sky-8.png'];
 // Lo único externo que queda son las fuentes; si no cargan, el juego usa las del sistema
 const EXTERNAL = [
     "https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"

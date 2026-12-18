@@ -27,15 +27,16 @@ test('index.html no carga código de otros dominios', () => {
     assert.deepEqual(scripts, []);
 });
 
-test('los sprites de la campaña existen, son PNG ligeros, están en la caché y en la tabla de la herramienta', () => {
+test('los sprites, iconos y fondos de la campaña existen, son PNG ligeros, están en la caché y en la tabla de la herramienta', () => {
     const names = JSON.parse(read('js/voyage-art.js').match(/const NAMES = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
     const sw = read('sw.js'), table = JSON.parse(read('tools/sprites.json'));
-    assert.equal(names.length, 21);
+    assert.equal(names.length, 37);   // 21 sprites, 4 escoltas, 4 iconos de mejoras y 8 fondos
     assert.deepEqual(Object.keys(table).sort(), names.slice().sort(), 'tools/sprites.json y js/voyage-art.js no nombran los mismos sprites');
     names.forEach(n => {
         const file = `assets/voyage/${n}.png`, bytes = fs.readFileSync(path.join(ROOT, file));
         assert.equal(bytes.subarray(1, 4).toString('latin1'), 'PNG', `${file} no es un PNG`);
-        assert.ok(bytes.length < 20000, `${file} pesa demasiado (${bytes.length} bytes)`);
+        const tope = n.startsWith('sky-') ? 80000 : 20000;   // un fondo cubre toda la pantalla: se le deja más
+        assert.ok(bytes.length < tope, `${file} pesa demasiado (${bytes.length} bytes)`);
         assert.ok(sw.includes(`'${file}'`), `sw.js no guarda ${file}`);
     });
 });

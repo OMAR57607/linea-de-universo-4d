@@ -1,51 +1,101 @@
 # Guía para generar el pixel art y los sprites
 
-Instrucciones completas para producir los gráficos del juego **Línea de Universo 4D** con un generador de imágenes, con un ilustrador o a mano. Sirve de dos maneras:
+Todo lo necesario para producir los gráficos del juego **Línea de Universo 4D** con un generador de imágenes (Gemini, ChatGPT u otro), **sin saber de diseño ni de programación**.
 
-- **Como guía para una persona**: siga las secciones en orden.
-- **Como archivo de instrucciones para un asistente con generador de imágenes**: súbalo o péguelo entero como instrucciones del proyecto y después pida cada recurso por su código, por ejemplo «genera el recurso N-02». La sección 2 está escrita para que el asistente la obedezca.
-
-Los textos que se envían al generador van **en inglés** porque los generadores responden mejor así. Todo lo demás está en español.
-
-## Índice
-
-1. Estado actual del juego
-2. Instrucciones para el asistente generador
-3. Guía de estilo
-4. Prompt maestro y prompt negativo
-5. Recursos de la campaña (naves, obstáculos, jefes, disparos, fondos, iconos)
-6. Animación y hojas de sprites
-7. Consejos según la herramienta
-8. Limpieza después de generar
-9. Nombres de archivo y carpetas
-10. Lista de control antes de dar un sprite por bueno
-11. Rigor histórico, originalidad y licencias
-12. Apéndice: recursos de la batalla (los cuatro niveles)
-13. Límites de este método
+- **Usted solo tiene que hacer la sección 1.** Son seis pasos y se hacen desde el teléfono.
+- El resto del archivo lo lee el generador de imágenes (sección 2 en adelante) o quien programa el juego (secciones 6 a 9). No hace falta que usted lo entienda.
 
 ---
 
-## 1. Estado actual del juego
+## 1. Empiece aquí: qué hacer, paso a paso
 
-- **Hoy el juego no usa ningún archivo de imagen para sus figuras.** Todas se dibujan por código sobre un lienzo: las naves en `js/voyage.js` (`VOYAGE_SHIPS`), los obstáculos en la función `drawFoe` del mismo archivo y las unidades de la batalla en `js/battle.js`.
-- Por eso, **los sprites que se generen con esta guía no se verán en el juego hasta que se programe un cargador de imágenes**. Ese cargador no existe todavía. Los nombres de archivo de la sección 9 son una propuesta para cuando exista.
-- La guía describe las figuras tal como son ahora en el código (forma, tamaño y color), para que los sprites nuevos las sustituyan sin cambiar las reglas del juego ni el tamaño de lo que se puede tocar o esquivar.
+**Paso 1. Abra una conversación nueva** en su generador de imágenes. Tiene que ser nueva: si usa una antigua, mezclará instrucciones.
+
+**Paso 2. Adjunte este archivo completo** y escriba solo esto:
+
+```
+Empieza
+```
+
+El generador empezará a crear las imágenes por su cuenta, en orden, y pondrá encima de cada una su código (por ejemplo «N-02 · avión cohete de 1947»). **No tiene que elegir nada.**
+
+**Paso 3. Cada vez que se detenga, escriba:**
+
+```
+Sigue
+```
+
+Repítalo hasta que diga que ha terminado. En total son **21 imágenes**: 8 naves, 5 obstáculos y 8 jefes.
+
+**Paso 4. Mire cada imagen y hágase cuatro preguntas:**
+
+1. ¿Se ve **desde arriba**, con la punta de la nave hacia **arriba**?
+2. ¿El fondo es **rosa fuerte liso**, sin nada más?
+3. ¿Está **sin letras, números ni banderas**?
+4. ¿Se **parece en estilo** a las anteriores?
+
+Si alguna respuesta es «no», pida que la repita diciendo qué falla, por ejemplo:
+
+```
+Repite N-03: el fondo no es rosa liso
+```
+
+No hace falta que queden perfectas: los detalles pequeños se corrigen después.
+
+**Paso 5. Descargue cada imagen.** Toque la imagen y use el botón de descargar o guardar. **No haga captura de pantalla**: pierde calidad y se cuela el resto de la pantalla.
+
+**Paso 6. Entregue las imágenes a quien programa el juego.** Si trabaja con un asistente de programación, súbalas a la conversación del proyecto y diga qué son («estas son las naves»). Desde ahí ya no le toca nada: quitar el fondo rosa, reducirlas al tamaño exacto, ajustar los colores y hacer que el juego las muestre es trabajo de programación.
+
+**Consejos:**
+
+- **Pruebe primero con una sola.** Tras la primera imagen (N-02), descárguela y entréguela antes de seguir. Así se comprueba que todo el proceso funciona sin haber generado las 21.
+- **Hágalo todo en la misma conversación.** Si abre otra a mitad, el estilo cambia.
+- Las imágenes salen **grandes y cuadradas** aunque la guía hable de 32×32. Es lo esperado.
+- Si el generador le hace una pregunta en vez de crear la imagen, responda «No preguntes, genera la imagen siguiendo el archivo».
+
+**Qué pasa hoy en el juego.** El juego todavía dibuja sus figuras por programa y no sabe mostrar archivos de imagen. Las imágenes que genere no aparecerán hasta que se programe esa parte (el «cargador de imágenes»). Es un trabajo aparte, que hay que pedir a quien programa.
 
 ---
 
-## 2. Instrucciones para el asistente generador
+## 2. Órdenes para el asistente que genera las imágenes
 
-Si eres un asistente al que se le ha dado este archivo, sigue estas reglas en cada imagen:
+Si eres un asistente con generador de imágenes y has recibido este archivo, este es tu encargo. **El usuario no es técnico: no le pidas que elija códigos, tamaños, estilos ni opciones.** Todo lo que necesitas está en este archivo.
 
-1. Genera **un solo recurso por imagen**, salvo que se pida una hoja de sprites (sección 6).
-2. Usa siempre el **prompt maestro** de la sección 4 completo y sin cambiarlo. Sustituye solo `[SIZE]` y `[SUBJECT]` con los datos del recurso pedido (sección 5 o 12).
-3. Respeta la **vista y la orientación** del recurso: en la campaña, vista desde arriba con la proa hacia arriba; en la batalla, vista lateral.
-4. **Nada de texto** dentro de la imagen: ni letras, ni números, ni firmas, ni marcas de agua, ni insignias, ni banderas.
-5. **Fondo liso magenta `#FF00FF`**, sin suelo, sin sombra proyectada y sin decorado.
-6. Mantén **el mismo estilo** que las imágenes anteriores de la conversación: misma paleta, mismo grosor de contorno, misma dirección de la luz.
-7. En los recursos marcados como **HECHO**, el vehículo tiene que reconocerse como el real. No añadas piezas que no tenía (sección 11).
+### 2.1 Cómo trabajar
+
+1. **Empieza a generar de inmediato**, sin hacer preguntas y sin resumir el archivo, en cuanto lo recibas o cuando el usuario escriba «Empieza».
+2. Sigue el **orden de producción** de la sección 2.2, de principio a fin.
+3. **Una imagen por recurso.** En cada respuesta genera tantas como puedas; si solo puedes una, genera una.
+4. Encima de cada imagen escribe **una línea con su código y su nombre**, por ejemplo «N-02 · avión cohete de 1947». El código va en el texto de tu respuesta, **nunca dentro de la imagen**.
+5. Al final de cada respuesta di qué recurso toca después y pide al usuario que escriba «Sigue».
+6. Si el usuario escribe **«Sigue»**, continúa por donde ibas. Si escribe **«Repite»** y un código, vuelve a generar ese recurso corrigiendo lo que indique, y después continúa.
+7. Para cada imagen usa el **prompt maestro de la sección 4.1 completo y sin cambiarlo**. Sustituye solo `[SIZE]` por el lienzo del recurso y `[SUBJECT]` por su texto de la sección 5. Añade la lista de la sección 4.3 como cosas a evitar.
+8. La imagen que entregues será grande (por ejemplo 1024×1024). Lo que importa es que **parezca una rejilla de `[SIZE]` píxeles grandes y cuadrados**, no que el archivo mida eso.
+9. Cuando termines el lote 3, di que el trabajo está completo y recuerda al usuario los pasos 5 y 6 de la sección 1. **No generes los recursos opcionales** salvo que te los pida.
+
+### 2.2 Orden de producción
+
+| Lote | Recursos, en este orden | Lienzo |
+|---|---|---|
+| 1 · Naves | N-02, N-01, N-03, N-04, N-05, N-06, N-07, N-08 | 32×32 |
+| 2 · Obstáculos | O-01, O-02, O-03, O-04, O-05 | 16×16, 16×16, 16×16, 24×24, 32×32 |
+| 3 · Jefes | J-01, J-02, J-03, J-04, J-05, J-06, J-07, J-08 | 64×64 |
+
+La primera es N-02 porque su forma es la más sencilla y fija el estilo de todas las demás.
+
+Opcionales, solo si el usuario los pide: obstáculos por capítulo (sección 5.2, opción B), fondos (5.5), iconos (5.6), animaciones (6) y recursos de la batalla (12).
+
+### 2.3 Reglas de cada imagen
+
+1. Vista **desde arriba**, con la proa hacia **arriba**. Los obstáculos y jefes, simétricos respecto al centro.
+2. **Un solo objeto**, centrado.
+3. **Fondo liso magenta `#FF00FF`**, sin suelo, sin sombra proyectada y sin decorado.
+4. **Nada de texto** dentro de la imagen: ni letras, ni números, ni firmas, ni insignias, ni banderas.
+5. **Naves sin llama de motor**: la llama la pinta y la anima el juego.
+6. **El mismo estilo en todas**: misma paleta (sección 3.3), mismo grosor de contorno, misma dirección de la luz. Toma como referencia la primera imagen aprobada.
+7. En los recursos marcados como **HECHO**, el vehículo tiene que reconocerse como el real. No añadas piezas que no tenía (tabla de la sección 11).
 8. No imites el estilo de ningún juego, película, libro o artista concreto, y no uses sus nombres.
-9. Si el resultado no cumple la lista de control de la sección 10, dilo y vuelve a generarlo en vez de darlo por bueno.
+9. Antes de entregar, comprueba la lista de la sección 10. Si la imagen no la cumple, vuelve a generarla en vez de entregarla.
 
 ---
 
@@ -165,7 +215,7 @@ off-center, multiple views, character, pilot figure
 
 ## 5. Recursos de la campaña
 
-Cada recurso tiene un **código** para pedirlo, el **identificador** que usa el código del juego, la etiqueta del capítulo (HECHO, HIPÓTESIS o FICCIÓN) y el texto que sustituye a `[SUBJECT]`.
+Cada recurso tiene un **código** que lo identifica, el **identificador** que usa el código del juego, la etiqueta del capítulo (HECHO, HIPÓTESIS o FICCIÓN) y el texto que sustituye a `[SUBJECT]`.
 
 ### 5.1 Naves del jugador (32×32)
 
@@ -180,7 +230,7 @@ behind the wings, open wooden frame with no cabin and no wheels. Colors: cream
 #f1e3c4, tan #b9a57e, wood brown #6b5a3c, dark brown #3b3220.
 ```
 
-Animación: hélices girando (4 cuadros).
+Animación opcional: hélices girando (4 cuadros).
 
 **N-02 · `x1` · 1947 «El muro invisible» · HECHO**
 Avión cohete que superó la velocidad del sonido. Fuselaje con forma de bala, alas rectas y finas, sin hélice y sin toma de aire.
@@ -188,12 +238,12 @@ Avión cohete que superó la velocidad del sonido. Fuselaje con forma de bala, a
 ```
 1947 experimental rocket plane seen from above: smooth bullet-shaped fuselage
 with a pointed nose, short thin straight wings, small straight tailplane, a
-small dark flush cockpit window near the nose, rocket exhaust flame at the
-tail, no propeller and no air intake. Colors: bright orange #ff8a3c, darker
-orange #e06a1c, navy glass #1c2233, flame yellow #ffd166 and white.
+small dark flush cockpit window near the nose, a small rocket nozzle at the
+tail, no flame, no propeller and no air intake. Colors: bright orange #ff8a3c,
+darker orange #e06a1c, navy glass #1c2233.
 ```
 
-Animación: llama del motor parpadeando (4 cuadros).
+Animación: la llama la pinta el juego.
 
 **N-03 · `capsule` · 1957–1961 «Caer sin tocar el suelo» · HECHO**
 Primera cápsula tripulada: una esfera con un módulo de servicio cónico detrás y antenas.
@@ -201,12 +251,11 @@ Primera cápsula tripulada: una esfera con un módulo de servicio cónico detrá
 ```
 Early 1960s crewed space capsule seen from above: a large silver-white sphere
 with one small round dark porthole, a short gray conical service module behind
-it, two thin whip antennas angled outward from the sphere, a small pale blue
-thruster flame at the back. Colors: white #dfe6f2, gray #8b98b5, light gray
-#cbd5e1, navy glass #1c2233, pale blue flame #8fd8ff.
+it, two thin whip antennas angled outward from the sphere, no flame. Colors:
+white #dfe6f2, gray #8b98b5, light gray #cbd5e1, navy glass #1c2233.
 ```
 
-Animación: llama azul parpadeando (4 cuadros).
+Animación: la llama la pinta el juego.
 
 **N-04 · `lander` · 1969 «Otra orilla» · HECHO**
 En el juego esta nave es la de **mando y servicio** del viaje a la Luna, no el módulo de alunizaje: cono, cilindro y tobera. (El identificador `lander` es solo el nombre interno.)
@@ -215,12 +264,11 @@ En el juego esta nave es la de **mando y servicio** del viaje a la Luna, no el m
 1969 lunar mission command and service spacecraft seen from above: a small
 silver cone-shaped crew module at the front with one tiny dark window, a white
 cylindrical service module behind it with one gray band around it, one large
-gray engine bell at the back with an exhaust flame. Colors: silver #b8c0d0,
-white #dfe6f2, gray #8b98b5, dark gray #6b7690, navy glass #1c2233, flame
-yellow #ffd166 and white.
+gray engine bell at the back, no flame. Colors: silver #b8c0d0, white #dfe6f2,
+gray #8b98b5, dark gray #6b7690, navy glass #1c2233.
 ```
 
-Animación: llama del motor parpadeando (4 cuadros).
+Animación: la llama la pinta el juego.
 
 **N-05 · `probe` · 1977 «Mensajes en una botella» · HECHO**
 Sonda interestelar: gran antena parabólica blanca, brazos largos y un disco dorado en el costado. No tiene motor visible ni paneles solares.
@@ -234,7 +282,7 @@ flame. Colors: white #eef1f6, light gray #cbd5e1, gray #8b98b5, dark gray
 #6b7690, gold #ffd166.
 ```
 
-Animación: ninguna, o un destello breve en el disco dorado (2 cuadros).
+Animación: ninguna.
 
 **N-06 · `sail` · Siglo XXII «Empujados por la luz» · HIPÓTESIS**
 Vela de luz: una lámina enorme y finísima con una carga diminuta en el centro. Sin motor: la empuja la luz.
@@ -247,7 +295,7 @@ white sheen on the upper half of the sail, no engine and no flame. Colors:
 pale white #dfe6f2, white #ffffff, gray #8b98b5, gold #ffd166.
 ```
 
-Animación: el brillo de la vela recorre la lámina (4 cuadros).
+Animación opcional: el brillo de la vela recorre la lámina (4 cuadros).
 
 **N-07 · `ark` · Año 12 000 «Los que nacieron en el camino» · FICCIÓN**
 Nave generacional inventada: un casco largo con un anillo habitado que gira.
@@ -256,12 +304,11 @@ Nave generacional inventada: un casco largo con un anillo habitado que gira.
 Fictional generation starship seen from above: a long narrow gray hull with a
 pointed bow and a row of four small dark windows along its spine, one wide
 pale ring circling the middle of the hull with six tiny warm yellow lights on
-it, a pale blue engine flame at the stern. Colors: blue-gray #9aa6c0, pale
-white #dfe6f2, navy glass #1c2233, warm yellow #ffd166, pale blue flame
-#8fd8ff.
+it, small engine nozzles at the stern, no flame. Colors: blue-gray #9aa6c0,
+pale white #dfe6f2, navy glass #1c2233, warm yellow #ffd166.
 ```
 
-Animación: las luces recorren el anillo (6 cuadros) y la llama parpadea.
+Animación opcional: las luces recorren el anillo (6 cuadros).
 
 **N-08 · `seed` · Año 1 000 000 «Mil formas de ser humano» · FICCIÓN**
 Nave inventada que ya no se fabrica: se cultiva. Cuerpo en forma de gota y filamentos que ondulan.
@@ -274,9 +321,9 @@ organic and calm, no metal parts and no flame. Colors: violet #b79cff, light
 violet #c9a6ff, pale white #eef1f6, warm yellow #ffd166.
 ```
 
-Animación: los filamentos ondulan y el núcleo late (4 cuadros).
+Animación opcional: los filamentos ondulan y el núcleo late (4 cuadros).
 
-**Naves de escolta (16×16).** Son la misma nave del capítulo, a la mitad de tamaño. No basta con reducir la de 32×32: a 16×16 hay que redibujarla quitando detalle (sin ventanas ni cables; solo silueta, dos tonos y la llama). Pídala así, añadiendo al sujeto de la nave: `simplified tiny version, only the main shapes, no small details`.
+**Naves de escolta (16×16).** Son la misma nave del capítulo, a la mitad de tamaño. **No hay que generarlas**: quien programa las obtiene de la nave grande, quitándole detalle.
 
 ### 5.2 Obstáculos
 
@@ -348,7 +395,9 @@ Todos: `radially symmetrical boss enemy, menacing, colors dark red #c2331c, deep
 
 Opción mínima: un solo jefe **J-00**, `huge rotating hexagonal fortress core, dark red outer plate, deeper red inner plate, a pulsing pale orange eye in the center`.
 
-### 5.4 Disparos y efectos
+### 5.4 Disparos y efectos (no hay que generarlos)
+
+Son tan pequeños que un generador no los hace bien, y el juego ya los pinta por programa. Se quedan como están. La tabla solo describe cómo son, por si alguien quiere dibujarlos a mano.
 
 | Código | Recurso | Lienzo | Sujeto |
 |---|---|---|---|
@@ -395,7 +444,9 @@ Vista frontal y plana, sin perspectiva. Use el prompt maestro cambiando `strict 
 
 ---
 
-## 6. Animación y hojas de sprites
+## 6. Animación y hojas de sprites (opcional y avanzado)
+
+**No hace falta para la producción normal.** Con una imagen fija por figura basta: las llamas, los giros y los latidos los hace el juego por programa.
 
 - Una hoja de sprites es **una sola imagen con los cuadros en fila horizontal**, todos del mismo tamaño y con la figura **en la misma posición** en cada cuadro. Una nave de 32×32 con 4 cuadros es una imagen de 128×32.
 - Entre cuadro y cuadro solo cambia la parte que se mueve (la llama, la hélice). El resto de la nave no debe moverse ni un píxel.
@@ -411,8 +462,6 @@ evenly spaced, only this part changes between frames: [MOTION].
 | Recurso | Cuadros | `[MOTION]` |
 |---|---|---|
 | N-01 | 4 | `the two propellers spinning` |
-| N-02, N-04 | 4 | `the exhaust flame flickering longer and shorter` |
-| N-03, N-07 | 4 | `the pale blue flame flickering` |
 | N-06 | 4 | `a white sheen sliding across the sail` |
 | N-08 | 4 | `the trailing filaments waving and the core pulsing` |
 | O-04, O-05, jefes | 4 | `the central core pulsing brighter and dimmer` |
@@ -425,11 +474,13 @@ Los generadores fallan a menudo con las hojas: desalinean los cuadros o cambian 
 
 ---
 
-## 7. Consejos según la herramienta
+## 7. Consejos según la herramienta (referencia)
+
+Si usa un asistente como Gemini o ChatGPT, le basta con la sección 1. Esto es para quien use otras herramientas.
 
 Las opciones de estas herramientas cambian con frecuencia: compruebe los nombres exactos en la documentación de la que use.
 
-- **Asistentes con generador de imágenes integrado.** Pegue este archivo como instrucciones y pida un recurso por mensaje. Para mantener el estilo, diga «mismo estilo que la imagen anterior» o adjunte la primera nave que le haya gustado. Algunos admiten fondo transparente si se pide; en ese caso sustituya el fondo magenta.
+- **Asistentes con generador de imágenes integrado.** Adjunte este archivo y escriba «Empieza»: el asistente sigue las órdenes de la sección 2. Si el estilo se desvía, adjunte la primera nave que le haya gustado y diga «mismo estilo que esta». Algunos admiten fondo transparente si se pide; en ese caso sustituya el fondo magenta.
 - **Generadores con parámetros en el prompt.** Use proporción cuadrada (1:1) para los sprites y 9:16 para los fondos, una semilla fija para toda la serie, la lista negativa de la sección 4.3 y, si existe, la opción de imagen de referencia de estilo con su primera nave buena. Para los fondos, la opción de mosaico sin costura.
 - **Modelos de difusión que se ejecutan en local.** Use un modelo o un complemento entrenado para pixel art, semilla fija y el campo de prompt negativo. La función de imagen a imagen sirve para partir de una captura de la figura actual del juego y conservar su forma y su tamaño.
 - **Herramientas especializadas en pixel art.** Algunas generan directamente a 32×32 o 64×64 con rejilla exacta y paleta limitada; si tiene acceso a una, es la opción que menos limpieza exige.
@@ -438,7 +489,9 @@ Para la coherencia entre las ocho naves: mismo prompt maestro sin tocar, misma s
 
 ---
 
-## 8. Limpieza después de generar
+## 8. Limpieza después de generar (para quien programa)
+
+**Usted no tiene que hacer esta parte**: es el trabajo de quien recibe las imágenes en el paso 6 de la sección 1.
 
 Lo que sale de un generador casi nunca es pixel art exacto: los «píxeles» no caen en una rejilla regular y hay cientos de colores. Estos pasos lo arreglan.
 
@@ -469,7 +522,9 @@ Si al quitar el fondo queda un borde rosado alrededor de la figura, suba el valo
 
 ---
 
-## 9. Nombres de archivo y carpetas
+## 9. Nombres de archivo y carpetas (para quien programa)
+
+**Usted no tiene que renombrar nada**: basta con decir qué es cada imagen al entregarla.
 
 **Propuesta para cuando exista el cargador de imágenes** (sección 1). Los nombres coinciden con los identificadores del código para que el cargador los encuentre sin una tabla aparte.
 
@@ -499,6 +554,8 @@ Reglas:
 ---
 
 ## 10. Lista de control antes de dar un sprite por bueno
+
+Los puntos sobre tamaño exacto, transparencia y número de colores se comprueban después de la limpieza (sección 8). El generador debe cumplir los demás.
 
 - [ ] Tiene el tamaño exacto de la sección 3.2.
 - [ ] Fondo transparente, sin restos magenta en el borde.
@@ -609,3 +666,4 @@ Las dos bases de cada nivel y los fenómenos espaciales (agujero negro errante, 
 - **Los tamaños muy pequeños (16×16) salen mal generados.** Suele ser más rápido dibujarlos a mano tomando como referencia el sprite grande.
 - **Las animaciones generadas rara vez sirven tal cual.** Genere un cuadro y dibuje el resto.
 - Esta guía no cambia el juego: hasta que se programe el cargador de imágenes, el juego seguirá dibujando sus figuras por código.
+- **Reparto del trabajo:** el generador hace las 21 imágenes; la persona solo las revisa, las descarga y las entrega; la limpieza y la programación son de quien mantiene el código.

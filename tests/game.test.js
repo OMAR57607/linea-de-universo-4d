@@ -307,6 +307,41 @@ test('campaña: al caer se reintenta con ayuda, las mejoras se compran con energ
     await page.keyboard.press('ArrowLeft');                              // no debe fallar sin campaña abierta
 }));
 
+/** Vuela unos segundos en el capítulo abierto y cuenta cuántas imágenes pinta un cuadro (sprites de nave, obstáculos y jefe) */
+function flyAndCountImages(page) {
+    return page.evaluate(() => {
+        const g = miniState.game, S = g.state, ctx = document.querySelector('#mini canvas').getContext('2d');
+        for (let i = 0; i < 400 && S.foes.length < 3; i++) { g.player.hp = g.player.max; g.update(0.033); }
+        S.foes[0].hitT = 0.1;                                            // un obstáculo recién golpeado: se pinta con su silueta blanca
+        let images = 0; const real = ctx.drawImage;
+        ctx.drawImage = function (...a) { images++; return real.apply(this, a); };
+        try { g.draw(ctx); } finally { ctx.drawImage = real; }
+        return { mode: S.mode, foes: S.foes.length, images };
+    });
+}
+
+test('campaña: los 21 sprites cargan y sustituyen al dibujo por código en vuelo', () => withGame({}, async page => {
+    await page.click('#btn-voyage');
+    await page.waitForFunction(() => VOYAGE_ART.count() === VOYAGE_ART.names.length);
+    assert.deepEqual(await page.evaluate(() => VOYAGE_CHAPTERS.map((ch, i) => !!VOYAGE_ART.get('ship-' + ch.ship) && !!VOYAGE_ART.get('boss-' + (i + 1)) && !!VOYAGE_ART_SHIPS[ch.ship])), Array(8).fill(true));
+    assert.deepEqual(await page.evaluate(() => Object.keys(VOYAGE_FOES).map(k => !!VOYAGE_ART.get('foe-' + k) && VOYAGE_ART_FOES[k] > 0)), Array(5).fill(true));
+    await page.click('#mini-btns button'); await page.click('#mini-btns button');   // Empezar → Despegar
+    const out = await flyAndCountImages(page);
+    assert.equal(out.mode, 'play');
+    assert.ok(out.images >= 1 + out.foes, `se pintaron ${out.images} imágenes con ${out.foes} obstáculos a la vista`);
+}));
+
+test('campaña: si las imágenes no cargan, sigue con el dibujo por código', () => withGame({}, async page => {
+    await page.route(/assets\/voyage\//, r => r.fulfill({ status: 200, contentType: 'image/png', body: 'archivo roto' }));
+    await page.click('#btn-voyage');
+    await page.click('#mini-btns button'); await page.click('#mini-btns button');
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => VOYAGE_ART.count()), 0);
+    const out = await flyAndCountImages(page);
+    assert.equal(out.mode, 'play');
+    assert.equal(out.images, 0);
+}));
+
 test('recorrido 3D: un nivel arranca y avanza varios cuadros sin errores', () => withGame({}, async page => {
     // Se arranca sin pasar por el cuestionario previo, que tiene su propia ventana
     const r = await page.evaluate(() => { currentLevel = 1; chosenBranch = 'balanced'; startNewGame(); for (let i = 0; i < 120; i++) stepFrame(1); return { w: currentW, state: gameState }; });

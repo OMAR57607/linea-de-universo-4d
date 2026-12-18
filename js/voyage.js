@@ -695,6 +695,21 @@ MINIS.voyage = {
             ctx.restore();
             if (HC) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r * 1.7, 0, 7); ctx.stroke(); }
         }
+        /** Nave de escolta: su propio sprite según la época; sin imagen, la nave del capítulo en pequeño */
+        function drawEscort(ctx, ch, x, y, r, tilt, alpha) {
+            const art = VOYAGE_ART.get('escort-' + VOYAGE_ART_ESCORTS.byChapter[S.ci]);
+            if (!art) { drawShip(ctx, ch, x, y, r, tilt, alpha); return; }
+            ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha;
+            ctx.scale(1 - 0.16 * Math.min(1, Math.abs(tilt)), 1);   // igual que la nave: se estrecha al ladearse
+            // Filo claro alrededor: son naves pequeñas y dos de ellas, oscuras; sin él se pierden sobre el espacio
+            const size = VOYAGE_ART_ESCORTS.size * r, rim = Math.max(1, r * 0.09);
+            ctx.globalAlpha = alpha * 0.55;
+            [[-rim, 0], [rim, 0], [0, -rim], [0, rim]].forEach(([dx, dy]) => { ctx.save(); ctx.translate(dx, dy); VOYAGE_ART.draw(ctx, art, size, true); ctx.restore(); });
+            ctx.globalAlpha = alpha;
+            VOYAGE_ART.draw(ctx, art, size, false);
+            ctx.restore();
+            if (HC) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r * 1.7, 0, 7); ctx.stroke(); }
+        }
         function drawHazards(ctx, FH) {
             const t = S.T;
             if (CH[S.ci].hazard === 'wind' && Math.abs(S.wind) > 2) {   // rayas que cruzan el cielo en el sentido del viento
@@ -750,8 +765,11 @@ MINIS.voyage = {
             }
             // Botón «PULSO»: el único mando que se ve. Se toca; el resto de la pantalla sirve para arrastrar la nave
             const c = chipBox(), cx = c.x - X0, ready = S.pulse > 0;
-            ctx.globalAlpha = ready ? 0.92 : 0.5;
+            // Si la nave o su escolta se meten debajo, el fondo del botón se aclara para no taparlas
+            const under = px(P.x - 13) < cx + c.w && px(P.y + 6) > c.y;
+            ctx.globalAlpha = (ready ? 0.92 : 0.5) * (under ? 0.3 : 1);
             ctx.fillStyle = chipPtr ? '#1c2233' : '#0b0e17'; mRound(ctx, cx, c.y, c.w, c.h, 12); ctx.fill();
+            ctx.globalAlpha = ready ? 0.92 : 0.5;
             ctx.strokeStyle = chipPtr ? '#ffd166' : ready ? '#8fd8ff' : '#3a4256'; ctx.lineWidth = 1.5; mRound(ctx, cx, c.y, c.w, c.h, 12); ctx.stroke();
             mMono(ctx, `PULSO ×${S.pulse}`, cx + c.w / 2, c.y + c.h / 2, 12, ready ? '#eef1f6' : '#94a3b8', 'center', 600);
             ctx.globalAlpha = 1;
@@ -789,7 +807,7 @@ MINIS.voyage = {
             S.bolts.forEach(b => { mDot(ctx, px(b.x), px(b.y), Math.max(2.2, px(b.r)), '#ff5a3c'); });
             if (S.mode !== 'over') {
                 const blink = P.inv > 0 && Math.sin(S.T * 40) > 0 ? 0.35 : 1, st = stats();
-                for (let i = 0; i < st.wings; i++) drawShip(ctx, ch, px(P.x + (i ? 9 : -9)), px(P.y + 2), px(2.1), P.tilt, 0.85);
+                for (let i = 0; i < st.wings; i++) drawEscort(ctx, ch, px(P.x + (i ? 9 : -9)), px(P.y + 2), px(2.1), P.tilt, 1);
                 drawShip(ctx, ch, px(P.x), px(P.y), px(4), P.tilt, blink);
             }
             S.parts.forEach(p => { ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(px(p.x), px(p.y), Math.max(1, px(p.r)), 0, 7); ctx.fill(); });

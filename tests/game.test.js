@@ -413,6 +413,9 @@ test('campaña: los sprites, los iconos y los fondos cargan y sustituyen al dibu
     await page.waitForFunction(() => VOYAGE_ART.count() === VOYAGE_ART.names.length);
     assert.deepEqual(await page.evaluate(() => VOYAGE_CHAPTERS.map((ch, i) => !!VOYAGE_ART.get('ship-' + ch.ship) && !!VOYAGE_ART.get('boss-' + (i + 1)) && !!VOYAGE_ART_SHIPS[ch.ship])), Array(8).fill(true));
     assert.deepEqual(await page.evaluate(() => Object.keys(VOYAGE_FOES).map(k => !!VOYAGE_ART.get('foe-' + k) && VOYAGE_ART_FOES[k] > 0)), Array(5).fill(true));
+    // Escoltas: cada capítulo tiene la suya (una por cada par de épocas) y su imagen existe
+    assert.deepEqual(await page.evaluate(() => VOYAGE_CHAPTERS.map((ch, i) => !!VOYAGE_ART.get('escort-' + VOYAGE_ART_ESCORTS.byChapter[i]))), Array(8).fill(true));
+    assert.deepEqual(await page.evaluate(() => VOYAGE_ART_ESCORTS.byChapter), [1, 1, 2, 2, 3, 3, 4, 4]);
     await page.click('#mini-btns button');                               // Empezar → ficha: las cuatro mejoras llevan su icono
     assert.equal(await page.locator('#mini-btns img.px-icon').count(), 4);
     await page.click('#mini-btns button');                               // Despegar
@@ -430,6 +433,17 @@ test('campaña: los sprites, los iconos y los fondos cargan y sustituyen al dibu
         return { ci: S.ci, before, boss: !!S.boss, after: count() };
     });
     assert.deepEqual(storm, { ci: 3, before: 0, boss: true, after: 1 });
+    // Con la mejora «Escolta» al máximo vuelan dos naves de apoyo, con el sprite de escolta de la época y no con el de la nave
+    const escorts = await page.evaluate(() => {
+        closeMini(); localStorage.setItem('lu4d_voyage', JSON.stringify({ ch: 4, max: 4, up: { rate: 0, guns: 0, wing: 2, hull: 0 } })); startVoyage();
+        const B = () => [...document.querySelectorAll('#mini-btns button')]; B()[0].click(); B()[0].click();
+        const g = miniState.game, ctx = document.querySelector('#mini canvas').getContext('2d'), art = VOYAGE_ART.get('escort-3');
+        g.update(0.05);
+        let n = 0; const real = ctx.drawImage; ctx.drawImage = function (...a) { if (a[0] === art.img) n++; return real.apply(this, a); };
+        try { g.draw(ctx); } finally { ctx.drawImage = real; }
+        return { ci: g.state.ci, n };
+    });
+    assert.deepEqual(escorts, { ci: 4, n: 2 });
 }));
 
 test('campaña: si las imágenes no cargan, sigue con el dibujo por código', () => withGame({}, async page => {

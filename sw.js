@@ -1,6 +1,6 @@
 // Service worker de Línea de Universo 4D: permite jugar sin conexión después de la primera visita.
 // Sube el número de versión al cambiar la lista de recursos.
-const CACHE = 'lu4d-v18'; // v18: campaña táctil, con etapas, ideas de época, fondos e iconos (assets/voyage/); al cambiar el nombre se descarta la caché anterior
+const CACHE = 'lu4d-v18'; // v18: campaña táctil, con etapas, ideas de época, fondos, iconos y escoltas (assets/voyage/); al cambiar el nombre se descarta la caché anterior
 // Recursos propios: se guardan todos al instalar. Three.js y el CSS de Tailwind ya no vienen de un CDN.
 const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
     'css/tailwind.css',
@@ -27,6 +27,7 @@ const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon
     'vendor/three/examples/js/postprocessing/UnrealBloomPass.js',
     'assets/voyage/ship-flyer.png', 'assets/voyage/ship-x1.png', 'assets/voyage/ship-capsule.png', 'assets/voyage/ship-lander.png',
     'assets/voyage/ship-probe.png', 'assets/voyage/ship-sail.png', 'assets/voyage/ship-ark.png', 'assets/voyage/ship-seed.png',
+    'assets/voyage/escort-1.png', 'assets/voyage/escort-2.png', 'assets/voyage/escort-3.png', 'assets/voyage/escort-4.png',
     'assets/voyage/foe-drift.png', 'assets/voyage/foe-zig.png', 'assets/voyage/foe-dive.png', 'assets/voyage/foe-hold.png', 'assets/voyage/foe-heavy.png',
     'assets/voyage/boss-1.png', 'assets/voyage/boss-2.png', 'assets/voyage/boss-3.png', 'assets/voyage/boss-4.png',
     'assets/voyage/boss-5.png', 'assets/voyage/boss-6.png', 'assets/voyage/boss-7.png', 'assets/voyage/boss-8.png',

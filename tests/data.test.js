@@ -30,7 +30,7 @@ test('index.html no carga código de otros dominios', () => {
 test('los sprites, iconos y fondos de la campaña existen, son PNG ligeros, están en la caché y en la tabla de la herramienta', () => {
     const names = JSON.parse(read('js/voyage-art.js').match(/const NAMES = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
     const sw = read('sw.js'), table = JSON.parse(read('tools/sprites.json'));
-    assert.equal(names.length, 33);   // 21 sprites, 4 iconos de mejoras y 8 fondos
+    assert.equal(names.length, 37);   // 21 sprites, 4 escoltas, 4 iconos de mejoras y 8 fondos
     assert.deepEqual(Object.keys(table).sort(), names.slice().sort(), 'tools/sprites.json y js/voyage-art.js no nombran los mismos sprites');
     names.forEach(n => {
         const file = `assets/voyage/${n}.png`, bytes = fs.readFileSync(path.join(ROOT, file));

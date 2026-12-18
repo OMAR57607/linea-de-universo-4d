@@ -5,12 +5,13 @@ Uso:
     python3 tools/sprites.py <carpeta-con-las-imagenes> [--hoja hoja.png]
 
 Lee `tools/sprites.json` (nombre del sprite -> archivo de entrada) y escribe un PNG por figura
-en `assets/voyage/`: con transparencia las naves, los obstáculos, los jefes y los iconos; opacos los fondos. Solo hace falta para preparar los gráficos:
+en `assets/voyage/`: con transparencia las naves, las escoltas, los obstáculos, los jefes y los iconos; opacos los fondos. Solo hace falta para preparar los gráficos:
 el juego no lo usa y la CI no lo ejecuta. Requiere Pillow y NumPy.
 
 Qué espera de cada imagen (es lo que pide docs/guia-sprites.md):
   - cuadrada, con fondo magenta liso (#FF00FF);
-  - dibujada como una rejilla de «píxeles» grandes y cuadrados, alineada con el borde.
+  - dibujada como una rejilla de «píxeles» grandes y cuadrados. Lo normal es que esté alineada con el borde
+    (16, 32, 64… celdas por lado); si no, se busca cualquier número de celdas y un posible desfase.
 
 Pasos:
   1. Averigua de qué tamaño son los píxeles grandes (la rejilla más gruesa que sigue siendo lisa por dentro).
@@ -35,6 +36,11 @@ TABLA = Path(__file__).resolve().with_name('sprites.json')
 SALIDA = RAIZ / 'assets' / 'voyage'
 
 REJILLAS = (16, 32, 64, 128, 256)   # celdas por lado que se prueban, de la más gruesa a la más fina
+REJILLAS_LIBRES = range(16, 129)    # si ninguna encaja: cualquier número de celdas, aunque no divida al lado de la imagen
+DESFASES = tuple(i / 8 for i in range(8))   # y la rejilla puede empezar corrida esta fracción de celda
+ZONA_PRUEBA = 0.6                   # parte central de la celda que tiene que ser lisa para dar por buena una rejilla libre
+MEZCLA_LIBRE = 0.02                 # y celdas mezcladas que se le toleran (un borde difuminado mancha unas pocas)
+PUNTOS = 7                          # puntos por lado que se leen dentro de cada celda de una rejilla libre
 COLORES = 16                        # tope de colores por sprite
 MARGEN = 1                          # celdas transparentes alrededor de la figura
 FONDO_HOJA = (5, 6, 12)             # el fondo de contraste alto del juego: ahí tienen que verse bien
@@ -57,15 +63,40 @@ def celdas(img, n):
     return bloques[:, :, borde:lado - borde, borde:lado - borde, :]
 
 
+def muestras(img, n, desfase, zona=0.5):
+    """
+    Como celdas(), para una rejilla que no divide exacto al lado de la imagen o que empieza corrida:
+    en vez de recortar bloques, lee PUNTOS×PUNTOS puntos de la parte central de cada celda (zona: qué fracción).
+    """
+    lado = img.shape[0]
+    dentro = (np.arange(PUNTOS) + 0.5) / PUNTOS * zona + (1 - zona) / 2
+    pos = np.clip(((np.arange(n)[:, None] + desfase + dentro[None, :]) * lado / n).astype(int), 0, lado - 1)
+    return img[pos[:, None, :, None], pos[None, :, None, :]].reshape(n, n, PUNTOS * PUNTOS, 3)
+
+
+def mezcla(dentro):
+    """Fracción de celdas que mezclan dos colores: delatan una rejilla demasiado gruesa o mal colocada."""
+    return float((dentro.astype(np.float32).std(axis=2).max(axis=2) > 22).mean())
+
+
 def rejilla(img):
-    """La rejilla más gruesa cuyas celdas son lisas por dentro. Una celda que mezcla dos colores delata una rejilla demasiado gruesa."""
+    """
+    La rejilla más gruesa cuyas celdas son lisas por dentro: devuelve (celdas por lado, interior de cada celda).
+    Primero las rejillas exactas; si ninguna encaja, cualquier número de celdas y ocho desfases
+    (hay generadores que entregan, por ejemplo, 48 celdas en 2048 píxeles, o la figura corrida un cuarto de celda).
+    Ahí la prueba mira más de media celda: con solo la mitad, una rejilla el doble de gruesa pasaría por buena
+    leyendo una de cada cuatro celdas de verdad.
+    """
     for n in REJILLAS:
         if img.shape[0] % n:
             continue
-        dentro = celdas(img, n).reshape(n, n, -1, 3).astype(np.float32)
-        mezcladas = (dentro.std(axis=2).max(axis=2) > 22).mean()
-        if mezcladas < 0.004:
-            return n
+        dentro = celdas(img, n).reshape(n, n, -1, 3)
+        if mezcla(dentro) < 0.004:
+            return n, dentro
+    for n in REJILLAS_LIBRES:
+        peor, desfase = min((mezcla(muestras(img, n, d, ZONA_PRUEBA)), d) for d in DESFASES)
+        if peor < MEZCLA_LIBRE:
+            return n, muestras(img, n, desfase)
     raise SystemExit('No se reconoce la rejilla de píxeles: ¿la imagen es pixel art con fondo liso?')
 
 
@@ -75,8 +106,7 @@ def limpiar(ruta):
     if original.width != original.height:
         raise SystemExit(f'{ruta.name}: la imagen tiene que ser cuadrada ({original.width}×{original.height})')
     img = np.asarray(original).astype(np.int32)
-    n = rejilla(img)
-    dentro = celdas(img, n).reshape(n, n, -1, 3)
+    n, dentro = rejilla(img)
     color = np.median(dentro, axis=2).astype(np.int32)
     opaco = es_magenta(dentro).mean(axis=2) < 0.5
     # Borde rosado: celdas del contorno que quedaron a medio camino entre la figura y el fondo

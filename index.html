@@ -14,30 +14,16 @@
     <meta property="og:description" content="Cuatro batallas donde la física es la regla del juego: fusión nuclear, historia de la vida, dilatación del tiempo e ideas sin comprobar. Gratis y en español.">
     <!-- Favicon con la marca nueva: reloj lejano recto (azul) y tu línea de universo curva (ámbar) -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060c'/%3E%3Cline x1='21' y1='50' x2='21' y2='14' stroke='%235cc8ff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M21 50 C 30 45 40 40 38 32 S 28 20 21 14' stroke='%23ffd166' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='32' r='4' fill='%23000' stroke='%23ff7a5c' stroke-width='2'/%3E%3Ccircle cx='21' cy='14' r='3.5' fill='%23ffd166'/%3E%3C/svg%3E">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Identidad propia: paleta Doppler (azul = corrimiento al azul, coral = corrimiento al rojo), esquinas rectas y tipografía de instrumento -->
-    <script>
-        window.tailwind = window.tailwind || {}; // por si el CDN no cargó
-        tailwind.config = { theme: { extend: {
-            fontFamily: { sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'], mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'] },
-            borderRadius: { lg: '4px', xl: '6px', '2xl': '8px', '3xl': '10px' },
-            colors: {
-                sky: { 200: '#c9ecff', 300: '#8fd8ff', 400: '#5cc8ff', 500: '#2fa8ea', 900: '#0c3a57', 950: '#07263a' },
-                indigo: { 400: '#ffd166' },
-                purple: { 200: '#ffd0c4', 300: '#ff9d85', 400: '#ff7a5c', 500: '#ff5a3c' }
-            }
-        } } };
-    </script>
-    <!-- Three.js r128 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tailwind CSS: ya no se carga del CDN; se compila a css/tailwind.css (ver tools/tailwind.config.js) y se enlaza al final del <head> -->
+    <!-- Three.js r128, servido desde el propio sitio (vendor/three) para no depender de ningún CDN -->
+    <script src="vendor/three/three.min.js"></script>
     <!-- Posprocesado de brillo (bloom) de la misma versión r128; si no carga, el juego se dibuja sin él -->
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="vendor/three/examples/js/shaders/CopyShader.js"></script>
+    <script src="vendor/three/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="vendor/three/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="vendor/three/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="vendor/three/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="vendor/three/examples/js/postprocessing/UnrealBloomPass.js"></script>
     <!-- Google Fonts: Inter y JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
@@ -185,6 +171,33 @@
         .mini-btn:disabled { opacity: .42; cursor: default; }
         .mini-btn:disabled:hover { border-color: #1c2233; }
         .mini-btn.primary:hover { background: #ffdc85; border-color: #ffdc85; }
+        /* Tutorial: el botón que toca usar late */
+        @keyframes tutPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, .0); } 50% { box-shadow: 0 0 0 5px rgba(255, 209, 102, .55); } }
+        .mini-btn.tut-hot { border-color: #ffd166; animation: tutPulse 1.1s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .mini-btn.tut-hot { animation: none; box-shadow: 0 0 0 3px rgba(255, 209, 102, .7); } }
+        /* Contraste alto (botón de la portada o preferencia del sistema): textos secundarios y bordes más claros, foco más visible */
+        .hc .text-slate-400, .hc .text-slate-300, .hc .text-slate-500, .hc .muted { color: #f1f5f9 !important; }
+        .hc .cover-row, .hc .cover-panel, .hc .mini-btn, .hc .hud-panel, .hc #mini .mini-foot, .hc .border-\[\#1c2233\] { border-color: #8b98b5 !important; }
+        .hc .mini-btn:disabled { opacity: .62; }
+        .hc #mini-msg, .hc #mini-goal { color: #ffffff !important; }
+        .hc :focus-visible { outline: 3px solid #ffffff !important; outline-offset: 2px; }
+        /* Informe del alumno */
+        #progress-body h3 { font-family: 'Syne', 'IBM Plex Sans', sans-serif; font-size: 16px; font-weight: 800; color: #eef1f6; margin: 18px 0 6px; }
+        #progress-body table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        #progress-body th, #progress-body td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #1c2233; vertical-align: top; }
+        #progress-body th { font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; }
+        #progress-body .miss { padding: 8px 0; border-bottom: 1px solid #1c2233; }
+        #progress-body .ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
+        #progress-body .weak { color: #ff9d85; font-weight: 700; }
+        @media print {
+            body > *:not(#modal-progress) { display: none !important; }
+            html, body { background: #ffffff !important; overflow: visible !important; height: auto !important; }
+            #modal-progress { position: static !important; display: block !important; padding: 0 !important; background: #ffffff !important; }
+            #modal-progress .cover-panel { display: block !important; max-height: none !important; max-width: none !important; border: 0 !important; background: #ffffff !important; }
+            #progress-body { overflow: visible !important; }
+            #modal-progress, #modal-progress * { color: #000000 !important; background: transparent !important; border-color: #999999 !important; }
+            #modal-progress .no-print { display: none !important; }
+        }
         /* Área táctil de 44 px para el enlace de saltar */
         #mini-skip { background: none; border: 0; color: #94a3b8; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; min-height: 44px; padding: 0; }
         #mini-skip:hover { color: #eef1f6; }
@@ -197,6 +210,7 @@
     <meta property="og:locale" content="es_MX">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://omar57607.github.io/linea-de-universo-4d/social.png">
+    <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body>
 
@@ -354,6 +368,8 @@
                 <span>Recorrido 3D completo</span>
                 <span class="font-mono text-xs text-slate-400">unos 20 min</span>
             </button>
+            <!-- Reto del día: un nivel con una condición especial que cambia cada día (lo rellena renderLevelList) -->
+            <div id="daily-slot"></div>
             <div class="grid grid-cols-2 gap-x-4 mt-2 text-[13.5px] text-[#8fd8ff]">
                 <button id="btn-open-intro" class="min-h-[44px] text-left hover:text-white transition">
                     Ver presentación
@@ -366,6 +382,12 @@
                 </button>
                 <button data-open-teachers class="min-h-[44px] text-left hover:text-white transition">
                     Para docentes
+                </button>
+                <button id="btn-open-progress" class="min-h-[44px] text-left hover:text-white transition">
+                    Progreso e informe
+                </button>
+                <button id="btn-contrast" aria-pressed="false" class="min-h-[44px] text-left hover:text-white transition">
+                    Contraste alto: no
                 </button>
             </div>
             <!-- Guía didáctica integrada en el juego: dirección propia #docentes, sin cuenta de Claude -->
@@ -716,6 +738,25 @@
             <div class="px-5 sm:px-7 py-3 border-t border-[#1c2233] flex gap-2">
                 <button id="btn-teachers-play" class="flex-1 min-h-[48px] rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-[15px] active:scale-[0.98] transition">Probar el juego</button>
                 <button id="btn-teachers-copy" class="min-h-[48px] px-4 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[13px] font-semibold text-[#eef1f6] active:scale-95 transition">Copiar enlace</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROGRESO E INFORME: logros, reto del día y resumen de preguntas para el docente. Todo se guarda solo en este dispositivo -->
+    <section id="modal-progress" role="dialog" aria-modal="true" aria-labelledby="progress-title" class="hidden fixed inset-0 flex items-center justify-center p-2 sm:p-4 bg-[#05060c]/80" style="z-index: 60;">
+        <div class="cover-panel w-full max-w-2xl max-h-[96vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 px-5 sm:px-7 pt-5 pb-3 border-b border-[#1c2233]">
+                <div class="min-w-0">
+                    <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-slate-400">Guardado solo en este dispositivo</p>
+                    <h2 id="progress-title" class="mt-2 text-[clamp(20px,5.8vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Progreso e informe</h2>
+                </div>
+                <button id="btn-close-progress" class="no-print w-11 h-11 -mr-2 shrink-0 rounded-xl border border-[#1c2233] hover:border-[#8fd8ff] text-slate-300 hover:text-white text-lg active:scale-95 transition" aria-label="Cerrar progreso e informe">✕</button>
+            </div>
+            <div id="progress-body" class="selectable overflow-y-auto px-5 sm:px-7 pt-2 pb-5 text-[13px] sm:text-[13.5px] text-slate-300 leading-relaxed" style="overscroll-behavior: contain;"></div>
+            <div class="no-print px-5 sm:px-7 py-3 border-t border-[#1c2233] flex flex-wrap gap-2">
+                <button id="btn-progress-print" class="flex-1 min-h-[48px] rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-[15px] active:scale-[0.98] transition">Imprimir</button>
+                <button id="btn-progress-copy" class="min-h-[48px] px-4 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[13px] font-semibold text-[#eef1f6] active:scale-95 transition">Copiar</button>
+                <button id="btn-progress-clear" class="min-h-[48px] px-4 rounded-[14px] border border-[#1c2233] hover:border-[#ff7a5c] text-[13px] font-semibold text-[#ff9d85] active:scale-95 transition">Borrar</button>
             </div>
         </div>
     </section>
@@ -2990,6 +3031,7 @@
 
         /** Rótulos secundarios en mono, como en el resto de la interfaz */
         function mMono(ctx, t, x, y, size, color, align = 'center', weight = 400) {
+            if (HC) { size = Math.max(11, size + 1); weight = Math.max(600, weight); if (color === '#94a3b8' || color === '#cbd5e1') color = '#ffffff'; }   // contraste alto: rótulos más grandes y claros
             ctx.font = `${weight} ${size}px "IBM Plex Mono", ui-monospace, monospace`;
             ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
             ctx.fillText(t, x, y);
@@ -3580,60 +3622,110 @@
          * Metáfora: el desorden (entropía) no es un ejército; aquí se dibuja como enemigos para poder jugarlo.
          */
         const BATTLE_QS = [
-            { q: 'En el juego, el agujero negro errante a veces traga una unidad y a veces la cambia de bando. ¿Qué parte ocurre en la realidad?', opts: ['Las dos', 'Solo que la trague: lo que cruza el horizonte no vuelve a salir', 'Solo el cambio de bando'], ok: 1,
+            { q: 'En el juego, el agujero negro errante a veces traga una unidad y a veces la cambia de bando. ¿Qué parte ocurre en la realidad?', opts: ['Las dos', 'Solo que la trague: lo que cruza el horizonte no vuelve a salir', 'Solo el cambio de bando'], ok: 1, t: 'Agujeros negros', hz: 'rogue',
               why: 'Lo que cruza el horizonte de sucesos no puede salir, y antes de caer la materia se calienta y brilla. Que algo «cambie de bando» es una licencia del juego: un agujero negro no convierte la materia en su contrario.' },
-            { q: 'Un agujero negro errante pasa junto a tu estrella. Visto desde lejos, ¿qué le ocurre a su producción de energía?', opts: ['Se ve más lenta, porque su reloj corre más despacio', 'Se acelera por la gravedad extra', 'No cambia en nada'], ok: 0,
+            { q: 'Un agujero negro errante pasa junto a tu estrella. Visto desde lejos, ¿qué le ocurre a su producción de energía?', opts: ['Se ve más lenta, porque su reloj corre más despacio', 'Se acelera por la gravedad extra', 'No cambia en nada'], ok: 0, t: 'Dilatación gravitacional', hz: 'rogue',
               why: 'Junto a una gran masa todo ocurre más despacio visto desde lejos: √(1 − r_s/r). Existen agujeros negros que vagan solos; en 2022 se midió la masa de uno por cómo desvió la luz de una estrella de fondo.' },
-            { q: '¿Por qué todo se mueve más lento cerca del agujero negro?', opts: ['Porque las unidades se cansan', 'Porque junto a una gran masa el tiempo corre más lento', 'Porque ahí el espacio está más frío'], ok: 1,
+            { q: '¿Por qué todo se mueve más lento cerca del agujero negro?', opts: ['Porque las unidades se cansan', 'Porque junto a una gran masa el tiempo corre más lento', 'Porque ahí el espacio está más frío'], ok: 1, t: 'Dilatación gravitacional',
               why: 'Visto desde lejos, junto a una gran masa todo ocurre más despacio. Es un efecto real: los satélites GPS lo corrigen todos los días.' },
-            { q: '¿De dónde sale la energía de una estrella?', opts: ['De quemar gas, como una fogata', 'Del agujero negro más cercano', 'De fusionar núcleos ligeros en otros más pesados'], ok: 2,
+            { q: '¿De dónde sale la energía de una estrella?', opts: ['De quemar gas, como una fogata', 'Del agujero negro más cercano', 'De fusionar núcleos ligeros en otros más pesados'], ok: 2, t: 'Fusión nuclear',
               why: 'En el centro de la estrella los núcleos ligeros se fusionan y liberan energía. No es fuego: no necesita oxígeno.' },
-            { q: '¿Qué pasa cuando el núcleo de una estrella grande llega al hierro?', opts: ['Fusionar hierro ya no da energía: colapsa y estalla', 'Brilla más que nunca durante millones de años', 'Se convierte en un planeta'], ok: 0,
+            { q: '¿Qué pasa cuando el núcleo de una estrella grande llega al hierro?', opts: ['Fusionar hierro ya no da energía: colapsa y estalla', 'Brilla más que nunca durante millones de años', 'Se convierte en un planeta'], ok: 0, t: 'Fusión nuclear',
               why: 'Hasta el hierro, fusionar libera energía. Fusionar hierro la consume: la estrella deja de sostenerse y estalla como supernova.' },
-            { q: 'Para fabricar carbono, una estrella junta…', opts: ['Dos hidrógenos', 'Tres helios', 'Un oxígeno y un hierro'], ok: 1,
+            { q: 'Para fabricar carbono, una estrella junta…', opts: ['Dos hidrógenos', 'Tres helios', 'Un oxígeno y un hierro'], ok: 1, t: 'Fusión nuclear',
               why: 'Tres núcleos de helio se unen casi a la vez. El paso intermedio, el berilio, se deshace en un instante.' },
-            { q: '¿Se puede eliminar el desorden (entropía) para siempre?', opts: ['Sí, con suficiente energía', 'Sí, enfriándolo todo', 'No: solo se mantiene el orden en un lugar gastando energía'], ok: 2,
+            { q: '¿Se puede eliminar el desorden (entropía) para siempre?', opts: ['Sí, con suficiente energía', 'Sí, enfriándolo todo', 'No: solo se mantiene el orden en un lugar gastando energía'], ok: 2, t: 'Entropía',
               why: 'El desorden total nunca baja. Una estrella, una célula o tú mantienen su orden gastando energía y soltando calor.' },
-            { q: 'El hidrógeno del universo se formó…', opts: ['En los primeros minutos tras el Big Bang', 'Dentro de la Tierra', 'En las supernovas'], ok: 0,
+            { q: 'El hidrógeno del universo se formó…', opts: ['En los primeros minutos tras el Big Bang', 'Dentro de la Tierra', 'En las supernovas'], ok: 0, t: 'Origen de los elementos',
               why: 'El hidrógeno y casi todo el helio vienen del Big Bang. Los elementos más pesados se fabricaron después, en las estrellas.' },
-            { q: 'Dos relojes iguales: uno lejos y otro junto a un agujero negro. ¿Cuál marca menos tiempo?', opts: ['El lejano', 'El cercano al agujero negro', 'Marcan lo mismo'], ok: 1,
-              why: 'El reloj cercano avanza más lento. Si después se comparan, el cercano habrá contado menos tiempo.' }
+            { q: 'Dos relojes iguales: uno lejos y otro junto a un agujero negro. ¿Cuál marca menos tiempo?', opts: ['El lejano', 'El cercano al agujero negro', 'Marcan lo mismo'], ok: 1, t: 'Dilatación gravitacional',
+              why: 'El reloj cercano avanza más lento. Si después se comparan, el cercano habrá contado menos tiempo.' },
+            { q: '¿Qué es un magnetar?', opts: ['Un planeta con muchos imanes', 'Una estrella de neutrones con un campo magnético extremo', 'Un agujero negro pequeño'], ok: 1, t: 'Vida y muerte de las estrellas', hz: 'magnetar',
+              why: 'Es lo que dejan algunas estrellas grandes al morir: una estrella de neutrones de unos 20 km con el campo magnético más intenso que se conoce.' },
+            { q: 'En 2004 la llamarada de un magnetar alteró la alta atmósfera de la Tierra. ¿Desde dónde?', opts: ['Desde dentro del Sistema Solar', 'Desde decenas de miles de años luz, dentro de nuestra galaxia', 'Desde otra galaxia'], ok: 1, t: 'Vida y muerte de las estrellas', hz: 'magnetar',
+              why: 'El magnetar SGR 1806−20 está al otro lado de la Vía Láctea y aun así su llamarada del 27 de diciembre de 2004 perturbó la ionosfera terrestre.' },
+            { q: 'Una llamarada solar libera energía que estaba acumulada en…', opts: ['El campo magnético del Sol', 'Un núcleo de hierro', 'Los planetas cercanos'], ok: 0, t: 'Vida y muerte de las estrellas', ev: 'special',
+              why: 'Las llamaradas ocurren cuando las líneas del campo magnético de la superficie se reconectan de golpe. El Sol no tiene núcleo de hierro: fusiona hidrógeno.' },
+            { q: '¿Qué queda después de una supernova?', opts: ['Nada en absoluto', 'Una estrella de neutrones o un agujero negro, y una nube de elementos nuevos', 'Una estrella idéntica, pero más joven'], ok: 1, t: 'Vida y muerte de las estrellas',
+              why: 'El núcleo colapsa en una estrella de neutrones o, si es muy masivo, en un agujero negro. Las capas externas salen despedidas y siembran el espacio de elementos pesados.' },
+            { q: '¿De qué está hecha sobre todo una estrella joven?', opts: ['De hierro', 'De hidrógeno', 'De carbono'], ok: 1, t: 'Origen de los elementos',
+              why: 'Cerca de tres cuartas partes de su masa es hidrógeno, y casi todo el resto, helio.' },
+            { q: 'Los átomos de oxígeno que respiras se fabricaron…', opts: ['En estrellas, antes de que existiera el Sol', 'En el Big Bang', 'En los océanos de la Tierra'], ok: 0, t: 'Origen de los elementos',
+              why: 'Los núcleos de oxígeno se forman en estrellas masivas al fusionar helio y carbono. Las plantas liberan oxígeno, pero no fabrican sus átomos.' }
         ];
         const BATTLE_QS2 = [
-            { q: '¿Qué fue la «Tierra bola de nieve»?', opts: ['Un cometa de hielo que chocó con la Tierra', 'Una época en que el hielo cubrió casi todo el planeta', 'El invierno que acabó con los dinosaurios'], ok: 1,
+            { q: '¿Qué fue la «Tierra bola de nieve»?', opts: ['Un cometa de hielo que chocó con la Tierra', 'Una época en que el hielo cubrió casi todo el planeta', 'El invierno que acabó con los dinosaurios'], ok: 1, t: 'Historia de la Tierra', hz: 'ice',
               why: 'Hace entre 720 y 635 millones de años hubo glaciaciones que cubrieron de hielo casi toda la Tierra. La vida, entonces microscópica, sobrevivió; los primeros animales aparecen en el registro fósil poco después.' },
-            { q: '¿Qué apareció primero en la Tierra?', opts: ['Las bacterias', 'Las células con núcleo', 'Los trilobites'], ok: 0,
+            { q: '¿Qué apareció primero en la Tierra?', opts: ['Las bacterias', 'Las células con núcleo', 'Los trilobites'], ok: 0, t: 'Historia de la vida',
               why: 'Las bacterias llevan aquí al menos 3 500 millones de años. Las células con núcleo tardaron unos 1 500 millones de años más.' },
-            { q: '¿Convivieron los humanos con los dinosaurios?', opts: ['Sí, durante miles de años', 'No: nos separan unos 66 millones de años', 'Solo con los más pequeños'], ok: 1,
+            { q: '¿Convivieron los humanos con los dinosaurios?', opts: ['Sí, durante miles de años', 'No: nos separan unos 66 millones de años', 'Solo con los más pequeños'], ok: 1, t: 'Historia de la vida',
               why: 'Los dinosaurios (salvo las aves) se extinguieron hace 66 millones de años. Nuestra especie tiene unos 300 000 años.' },
-            { q: '¿Qué acabó con casi todos los dinosaurios?', opts: ['Una glaciación lenta', 'Los cazaron los mamíferos', 'El impacto de un asteroide'], ok: 2,
+            { q: '¿Qué acabó con casi todos los dinosaurios?', opts: ['Una glaciación lenta', 'Los cazaron los mamíferos', 'El impacto de un asteroide'], ok: 2, t: 'Extinciones',
               why: 'Un asteroide cayó hace 66 millones de años en lo que hoy es Yucatán (cráter de Chicxulub). Las aves son los dinosaurios que sobrevivieron.' },
-            { q: 'Los trilobites vivieron…', opts: ['En el mar, mucho antes que los dinosaurios', 'En la selva, junto a los dinosaurios', 'En el hielo, hace 10 000 años'], ok: 0,
-              why: 'Fueron animales marinos que aparecieron hace unos 520 millones de años y se extinguieron antes de que existieran los dinosaurios.' }
+            { q: 'Los trilobites vivieron…', opts: ['En el mar, mucho antes que los dinosaurios', 'En la selva, junto a los dinosaurios', 'En el hielo, hace 10 000 años'], ok: 0, t: 'Historia de la vida',
+              why: 'Fueron animales marinos que aparecieron hace unos 520 millones de años y se extinguieron antes de que existieran los dinosaurios.' },
+            { q: '¿Cómo salió la Tierra de la «bola de nieve»?', opts: ['El Sol se calentó de pronto', 'Los volcanes acumularon CO₂ en el aire hasta calentar el planeta', 'Un asteroide derritió el hielo'], ok: 1, t: 'Historia de la Tierra', hz: 'ice',
+              why: 'Es la explicación más aceptada: con el planeta helado casi nada retiraba el CO₂ de los volcanes; se acumuló durante millones de años y su efecto invernadero derritió el hielo.' },
+            { q: '¿Qué hace el campo magnético de la Tierra?', opts: ['Mantiene la Luna en órbita', 'Desvía buena parte del viento solar', 'Produce las mareas'], ok: 1, t: 'Historia de la Tierra', ev: 'special',
+              why: 'Lo genera el hierro líquido en movimiento del núcleo externo y desvía las partículas cargadas que llegan del Sol. Las auroras son la parte que se cuela cerca de los polos.' },
+            { q: 'La mayor extinción conocida, hace 252 millones de años, se asocia con…', opts: ['Erupciones volcánicas gigantescas en Siberia', 'La caza por humanos', 'El asteroide de Chicxulub'], ok: 0, t: 'Extinciones', ev: 'foesp',
+              why: 'Al final del Pérmico desapareció la gran mayoría de las especies marinas. La causa principal aceptada son las erupciones de los Traps Siberianos, que alteraron el clima y los océanos.' },
+            { q: '¿Quién llenó de oxígeno la atmósfera?', opts: ['Los volcanes', 'Las cianobacterias, con la fotosíntesis', 'Los dinosaurios'], ok: 1, t: 'Historia de la vida',
+              why: 'Las cianobacterias liberan oxígeno al hacer fotosíntesis. Hace unos 2 400 millones de años empezó a acumularse en el aire: la Gran Oxidación.' },
+            { q: 'Las aves actuales son…', opts: ['Descendientes de dinosaurios', 'Descendientes de los trilobites', 'Mamíferos con plumas'], ok: 0, t: 'Historia de la vida',
+              why: 'Las aves descienden de dinosaurios terópodos: son el único grupo de dinosaurios que sobrevivió a la extinción de hace 66 millones de años.' },
+            { q: 'Si toda la historia de la Tierra cupiera en un día, nuestra especie aparecería…', opts: ['Al mediodía', 'En los últimos segundos antes de medianoche', 'A primera hora de la mañana'], ok: 1, t: 'Historia de la Tierra',
+              why: 'La Tierra tiene unos 4 540 millones de años y nuestra especie unos 300 000: en esa escala, menos de seis segundos.' }
         ];
         const BATTLE_QS3 = [
-            { q: 'El agujero de gusano del juego acorta el camino. ¿Qué se sabe de ellos en la realidad?', opts: ['Se han fotografiado varios', 'Las ecuaciones los permiten, pero nunca se ha observado ninguno', 'Son lo mismo que un agujero negro'], ok: 1,
+            { q: 'El agujero de gusano del juego acorta el camino. ¿Qué se sabe de ellos en la realidad?', opts: ['Se han fotografiado varios', 'Las ecuaciones los permiten, pero nunca se ha observado ninguno', 'Son lo mismo que un agujero negro'], ok: 1, t: 'Hecho o hipótesis', hz: 'worm',
               why: 'Son una solución matemática de la relatividad general (puente de Einstein-Rosen, 1935). No hay ninguna observación, y mantener uno abierto exigiría una «materia exótica» que no se ha encontrado: es una hipótesis.' },
-            { q: 'Dos viajeros salen a la vez: uno a 0.1c y otro a 0.99c. Visto desde lejos, ¿quién envejece más despacio?', opts: ['El de 0.1c', 'El de 0.99c', 'Los dos igual'], ok: 1,
+            { q: 'Dos viajeros salen a la vez: uno a 0.1c y otro a 0.99c. Visto desde lejos, ¿quién envejece más despacio?', opts: ['El de 0.1c', 'El de 0.99c', 'Los dos igual'], ok: 1, t: 'Dilatación por velocidad',
               why: 'Cuanto más rápido se mueve un reloj, más lento avanza visto desde fuera: dτ = dt·√(1 − v²/c²). A 0.99c marca unas siete veces menos tiempo.' },
-            { q: '¿Puede una nave con masa alcanzar la velocidad de la luz?', opts: ['Sí, con un motor suficientemente grande', 'No: haría falta energía infinita', 'Sí, pero solo en el vacío'], ok: 1,
+            { q: '¿Puede una nave con masa alcanzar la velocidad de la luz?', opts: ['Sí, con un motor suficientemente grande', 'No: haría falta energía infinita', 'Sí, pero solo en el vacío'], ok: 1, t: 'Límite de la velocidad de la luz',
               why: 'Acercarse a c cuesta cada vez más energía, y llegar a c costaría una cantidad infinita. Solo lo que no tiene masa, como la luz, viaja a c.' },
-            { q: 'Los muones de los rayos cósmicos viven muy poco y aun así llegan al suelo. ¿Por qué?', opts: ['Porque su reloj va lento al moverse casi a la velocidad de la luz', 'Porque la atmósfera los protege', 'Porque en realidad no llegan'], ok: 0,
+            { q: 'Los muones de los rayos cósmicos viven muy poco y aun así llegan al suelo. ¿Por qué?', opts: ['Porque su reloj va lento al moverse casi a la velocidad de la luz', 'Porque la atmósfera los protege', 'Porque en realidad no llegan'], ok: 0, t: 'Dilatación por velocidad',
               why: 'Es una de las pruebas de la dilatación del tiempo: vistos desde el suelo, los muones «viven» mucho más porque van casi a c.' },
-            { q: 'En este juego, ¿qué dos cosas hacen que un reloj avance más lento?', opts: ['El frío y la oscuridad', 'La edad y el cansancio', 'Moverse muy rápido y estar cerca de una gran masa'], ok: 2,
-              why: 'Son los dos factores de la fórmula: √(1 − v²/c²) por la velocidad y √(1 − r_s/r) por la gravedad.' }
+            { q: 'En este juego, ¿qué dos cosas hacen que un reloj avance más lento?', opts: ['El frío y la oscuridad', 'La edad y el cansancio', 'Moverse muy rápido y estar cerca de una gran masa'], ok: 2, t: 'Dilatación del tiempo',
+              why: 'Son los dos factores de la fórmula: √(1 − v²/c²) por la velocidad y √(1 − r_s/r) por la gravedad.' },
+            { q: 'Un agujero negro errante pasa cerca de tus viajeros. Vistos desde la base, sus relojes…', opts: ['Se adelantan', 'Se atrasan: cerca de una gran masa el tiempo corre más lento', 'No cambian'], ok: 1, t: 'Dilatación gravitacional', hz: 'rogue',
+              why: 'Es la dilatación gravitacional: √(1 − r_s/r). Se suma a la dilatación por velocidad, y las dos frenan el reloj de quien viaja visto desde lejos.' },
+            { q: '¿Qué es un cuásar?', opts: ['Una estrella muy vieja', 'El centro muy brillante de una galaxia, donde un agujero negro gigante traga gas', 'Un planeta sin estrella'], ok: 1, t: 'Agujeros negros', hz: 'quasar',
+              why: 'El gas que cae hacia el agujero negro se calienta tanto que brilla más que toda la galaxia. Parte sale disparada en chorros casi a la velocidad de la luz.' },
+            { q: 'El chorro de la galaxia M87 mide unos 5 000 años luz. ¿Qué lo lanza?', opts: ['Una supernova', 'El agujero negro gigante de su centro', 'El choque de dos planetas'], ok: 1, t: 'Agujeros negros', hz: 'quasar',
+              why: 'Es el mismo agujero negro que se fotografió en 2019. Los campos magnéticos del gas que gira a su alrededor encauzan parte de la materia en dos chorros.' },
+            { q: 'Las sondas Voyager ganaron velocidad casi sin gastar combustible. ¿Cómo?', opts: ['Con velas solares', 'Pasando cerca de planetas: asistencia gravitatoria', 'Dejándose caer hacia el Sol'], ok: 1, t: 'Viajes espaciales', ev: 'special',
+              why: 'Al pasar junto a un planeta en movimiento, la nave le quita una parte diminuta de su energía orbital. Es mecánica clásica, no relatividad.' },
+            { q: 'Fuera del campo magnético de la Tierra, un riesgo real para quien viaja es…', opts: ['La radiación cósmica', 'El frío de los agujeros de gusano', 'El ruido del espacio'], ok: 0, t: 'Viajes espaciales', ev: 'foesp',
+              why: 'Los rayos cósmicos y las tormentas solares son partículas de alta energía que dañan las células. Es uno de los grandes problemas de un viaje a Marte.' },
+            { q: 'Un gemelo viaja casi a la velocidad de la luz y regresa. Al reencontrarse…', opts: ['El que viajó es más joven', 'El que viajó es más viejo', 'Tienen exactamente la misma edad'], ok: 0, t: 'Dilatación por velocidad',
+              why: 'Quien viajó y dio la vuelta acumuló menos tiempo propio. El efecto se ha comprobado con relojes atómicos a bordo de aviones.' },
+            { q: 'La estrella más cercana al Sol está a unos 4.2 años luz. Su luz tarda en llegar…', opts: ['4.2 segundos', '4.2 años', '4.2 millones de años'], ok: 1, t: 'Límite de la velocidad de la luz',
+              why: 'Un año luz es la distancia que la luz recorre en un año. A Próxima Centauri la vemos como era hace 4.2 años.' }
         ];
         const BATTLE_QS4 = [
-            { q: 'Agujero negro y agujero de gusano: ¿cuál es un hecho y cuál una hipótesis?', opts: ['Los dos son hechos observados', 'Los dos son solo hipótesis', 'El agujero negro es un hecho observado; el agujero de gusano, una hipótesis'], ok: 2,
+            { q: 'Agujero negro y agujero de gusano: ¿cuál es un hecho y cuál una hipótesis?', opts: ['Los dos son hechos observados', 'Los dos son solo hipótesis', 'El agujero negro es un hecho observado; el agujero de gusano, una hipótesis'], ok: 2, t: 'Hecho o hipótesis', hz: 'worm',
               why: 'De los agujeros negros hay imágenes (M87* en 2019, Sagitario A* en 2022) y ondas gravitacionales medidas. De los agujeros de gusano no hay ninguna observación: solo aparecen en las ecuaciones.' },
-            { q: 'En ciencia, una hipótesis es…', opts: ['Una idea que todavía falta comprobar con experimentos', 'Un hecho ya demostrado', 'Una opinión que no se puede discutir'], ok: 0,
+            { q: 'En ciencia, una hipótesis es…', opts: ['Una idea que todavía falta comprobar con experimentos', 'Un hecho ya demostrado', 'Una opinión que no se puede discutir'], ok: 0, t: 'Método científico',
               why: 'Una hipótesis es una propuesta seria que aún no tiene pruebas. Puede resultar cierta o falsa: lo decide el experimento.' },
-            { q: '¿Cuál de estas ideas es un hecho medido?', opts: ['Todo está hecho de cuerdas que vibran', 'Los relojes de los satélites GPS avanzan a otro ritmo que los del suelo', 'Cada decisión crea un universo nuevo'], ok: 1,
+            { q: '¿Cuál de estas ideas es un hecho medido?', opts: ['Todo está hecho de cuerdas que vibran', 'Los relojes de los satélites GPS avanzan a otro ritmo que los del suelo', 'Cada decisión crea un universo nuevo'], ok: 1, t: 'Hecho o hipótesis',
               why: 'La dilatación del tiempo se mide todos los días: sin corregirla, el GPS fallaría por kilómetros. Las otras dos ideas no se han podido comprobar.' },
-            { q: 'Tu cuerpo renueva la mayoría de sus átomos con los años. ¿Qué parte de eso es filosofía?', opts: ['Que los átomos se renuevan', 'Que existen los átomos', 'Si sigues siendo «la misma persona»'], ok: 2,
+            { q: 'Tu cuerpo renueva la mayoría de sus átomos con los años. ¿Qué parte de eso es filosofía?', opts: ['Que los átomos se renuevan', 'Que existen los átomos', 'Si sigues siendo «la misma persona»'], ok: 2, t: 'Filosofía y ciencia',
               why: 'Que los átomos se renuevan es un hecho. Si eso te hace «otro» o «el mismo» es la paradoja de la nave de Teseo: se razona, no se mide.' },
-            { q: 'Si dos interpretaciones predicen exactamente lo mismo, un experimento…', opts: ['No puede decir cuál es la correcta', 'Siempre elige la más antigua', 'Demuestra que las dos son falsas'], ok: 0,
-              why: 'Por eso «muchos mundos» sigue siendo una interpretación: predice lo mismo que las demás y ningún experimento las ha podido distinguir.' }
+            { q: 'Si dos interpretaciones predicen exactamente lo mismo, un experimento…', opts: ['No puede decir cuál es la correcta', 'Siempre elige la más antigua', 'Demuestra que las dos son falsas'], ok: 0, t: 'Método científico',
+              why: 'Por eso «muchos mundos» sigue siendo una interpretación: predice lo mismo que las demás y ningún experimento las ha podido distinguir.' },
+            { q: 'El multiverso es hoy…', opts: ['Un hecho medido', 'Una hipótesis: ninguna observación lo ha confirmado', 'Una idea ya descartada por los experimentos'], ok: 1, t: 'Hecho o hipótesis', hz: 'multi',
+              why: 'Aparece en varias propuestas (inflación eterna, muchos mundos), pero no hay ninguna observación a favor ni en contra. Por eso el juego lo marca como hipótesis.' },
+            { q: 'En el juego llegan copias desde otros universos. Según las hipótesis del multiverso, visitarlos…', opts: ['Sería fácil con suficiente energía', 'Sería imposible: quedarían fuera de nuestro alcance', 'Ya se ha hecho'], ok: 1, t: 'Hecho o hipótesis', hz: 'multi',
+              why: 'En casi todas las propuestas los otros universos son inalcanzables para siempre. Que sus copias crucen al carril es una licencia del juego.' },
+            { q: 'En 1919 un eclipse sirvió para poner a prueba la relatividad general. ¿Qué se midió?', opts: ['Cuánto desvía el Sol la luz de las estrellas', 'La temperatura de la Luna', 'La velocidad de la Tierra'], ok: 0, t: 'Método científico', ev: 'special',
+              why: 'La luz de las estrellas que pasaba junto al Sol se desvió lo que predecía Einstein: el doble de lo esperado con la gravedad de Newton.' },
+            { q: 'Te llega un mensaje alarmante sobre ciencia. ¿Qué conviene hacer primero?', opts: ['Reenviarlo, por si acaso', 'Buscar la fuente y la evidencia', 'Creerlo si lo repite mucha gente'], ok: 1, t: 'Método científico', ev: 'foesp',
+              why: 'Que algo se repita mucho no lo hace cierto. En ciencia cuenta la evidencia: quién lo midió, cómo, y si otros lo han comprobado.' },
+            { q: 'Una buena hipótesis científica debe poder…', opts: ['Ponerse a prueba: algún resultado posible la contradiría', 'Explicar cualquier resultado', 'Ser aceptada por la mayoría'], ok: 0, t: 'Método científico',
+              why: 'Si ninguna observación imaginable puede contradecirla, no hay forma de comprobarla. La teoría de cuerdas sigue siendo hipótesis porque aún no hay experimento que la ponga a prueba.' },
+            { q: 'La relatividad general tiene más de cien años. ¿Se sigue poniendo a prueba?', opts: ['No: ya es definitiva', 'Sí: cada medición nueva puede confirmarla o encontrar sus límites', 'Solo en las clases'], ok: 1, t: 'Método científico',
+              why: 'Las ondas gravitacionales (2015) y las imágenes de agujeros negros (2019) fueron pruebas nuevas, y las superó. Ninguna teoría queda exenta de comprobación.' }
         ];
         /**
          * Figuras de los combatientes del modo batalla, según el tema de cada nivel (átomos, seres vivos, naves, ideas).
@@ -3916,6 +4008,7 @@
                 special: { n: 'Llamarada solar', kind: 'blast', reach: 0.6, dmg: 70, stun: 1.5,
                            info: 'HECHO · Llamarada solar: las estrellas liberan de golpe energía magnética acumulada. La tuya daña y aturde al desorden que esté en su mitad del carril.' },
                 foeSpecial: { n: 'Estallido de entropía', info: 'METÁFORA DEL JUEGO · El foco de desorden contraataca: empuja y daña a tus átomos y manda refuerzos. En la física real el desorden no «ataca»: simplemente es lo más probable.' },
+                hard: { pace: 1.18 },   // en reto el nivel de la estrella ya es el más exigente: su goteo va algo más espaciado
                 short: 'Nivel 1: la estrella', home: 'star'
             },
             battle2: {
@@ -3956,6 +4049,7 @@
                 special: { n: 'Campo magnético', kind: 'shield', dur: 7,
                            info: 'HECHO · Campo magnético terrestre: desvía el viento solar y protege la atmósfera. Durante 7 segundos la base no recibe daño.' },
                 foeSpecial: { n: 'Erupción masiva', info: 'HECHO · Erupciones masivas: hace 252 millones de años los volcanes de Siberia provocaron la mayor extinción conocida. Tus seres vivos retroceden y pierden vida, y llegan más amenazas.' },
+                hard: { pace: 1.18 },   // igual que el nivel 1: la glaciación ya aprieta bastante en reto
                 short: 'Nivel 2: la vida', home: 'earth'
             },
             battle3: {
@@ -3996,6 +4090,7 @@
                 special: { n: 'Asistencia gravitatoria', kind: 'boost', dur: 7,
                            info: 'HECHO · Asistencia gravitatoria: una nave gana velocidad al pasar junto a un planeta, como hicieron las Voyager. Durante 7 segundos tus viajeros avanzan al doble de rápido.' },
                 foeSpecial: { n: 'Tormenta de radiación', info: 'HECHO · Radiación cósmica: fuera del campo magnético de la Tierra, las partículas de alta energía son un riesgo real para quien viaja. Tus viajeros retroceden y pierden vida, y llega más desorden.' },
+                hard: { pace: 0.8, focus: 1.12 },   // aquí los fenómenos frecuentes del reto ayudan al jugador: se compensa con más enemigos y más foco
                 short: 'Nivel 3: tu vida', home: 'star'
             },
             battle4: {
@@ -4054,7 +4149,11 @@
             create(api) {
                 const { U, ORDER, E, L } = cfg;
                 // Dificultad elegida (fácil, normal o reto): cambia la vida de las dos bases, el ritmo de enemigos y la frecuencia de fenómenos
-                let diff = battleDiff(), D = BATTLE_DIFFS[diff], hard = diff === 'reto', FOCUS_HP = cfg.focusHp, STAR_HP = 700;
+                const daily = pendingDaily; pendingDaily = null;   // reto del día: reglas de «normal» más su condición especial
+                const diffOf = d => daily ? Object.assign({}, BATTLE_DIFFS.normal, daily.mod.d, { n: 'Reto del día', tip: `Reto del día · ${daily.mod.n}: ${daily.mod.tip} No cambia tus mejores tiempos ni tus estrellas.` }) : BATTLE_DIFFS[d];
+                let diff = daily ? 'normal' : battleDiff(), D = diffOf(diff), hard = diff === 'reto', FOCUS_HP = cfg.focusHp, STAR_HP = 700;
+                const hardMod = k => (hard && cfg.hard && cfg.hard[k]) || 1;   // ajuste propio del nivel en reto (ritmo de enemigos, vida del foco)
+                const TUT_KEY = 'lu4d_tut', TUT_MAX = 75;   // tutorial guiado del nivel 1 (solo la primera vez) y segundos tras los que se da por visto
                 const HZ = cfg.hazards || [], HZ_WARN = 4;   // fenómenos del nivel y segundos de aviso previo
                 const WORM_A = 0.78, WORM_B = 0.34;          // bocas del agujero de gusano: junto al foco y junto a tu base
                 const STARS_KEY = cfg.bestKey.replace('_best', '_stars');
@@ -4156,7 +4255,16 @@
                 }
                 const QS = cfg.QS.concat(cfg.quizLevel ? QUIZ_BANK[cfg.quizLevel] : []);   // preguntas propias más, si se indica, las del cuestionario del nivel
                 const qOrder = QS.map((_, i) => i).sort(() => Math.random() - 0.5);
-                let qIdx = 0;
+                const qAsked = new Set();   // preguntas ya hechas en esta sesión de batalla: no se repiten hasta agotar el banco
+                /** Siguiente pregunta: si acaba de pasar algo (fenómeno, movimiento especial o contraataque), una sobre eso; si no, la siguiente del orden al azar */
+                function nextQuestion() {
+                    if (qAsked.size >= QS.length) qAsked.clear();
+                    let i = S.cue ? qOrder.find(j => !qAsked.has(j) && (QS[j].hz === S.cue || QS[j].ev === S.cue)) : undefined;
+                    const linked = i !== undefined;
+                    if (!linked) i = qOrder.find(j => !qAsked.has(j));
+                    S.cue = null; qAsked.add(i);
+                    return { Q: QS[i], linked };
+                }
                 // Mejor tiempo por dificultad (claves …_facil, …_normal y …_reto). La clave antigua, sin dificultad, cuenta como «normal»
                 const bestKeyOf = d => cfg.bestKey.replace('_best', '_' + d);
                 const bestOf = d => readNum(bestKeyOf(d)) || (d === 'normal' ? readNum(cfg.bestKey) : 0);
@@ -4172,27 +4280,27 @@
                           spcd: SP_CD / 2, shieldT: 0, boostT: 0, fsp: null, fspN: 0 };   // movimientos especiales: recarga propia, efectos en curso y contraataque del foco   // capa de detalle: partículas, proyectiles, textos, temblor y tensión de la música
                     sfx.stopMusic();   // oleadas numeradas: aviso, y enemigos que salen en fila
                     api.goal(cfg.goal);
-                    api.msg(cfg.introMsg);
+                    api.msg(daily ? D.tip : cfg.introMsg);
                     introButtons();
                     btnEls = {}; lastBtnKey = '';
                 }
 
                 /** Fija la dificultad y recalcula lo que depende de ella */
                 function setDiff(d) {
-                    diff = d; D = BATTLE_DIFFS[d]; hard = d === 'reto'; best = bestOf(d);
-                    try { localStorage.setItem(BATTLE_DIFF_KEY, d); } catch (e) { /* sin almacenamiento */ }
-                    FOCUS_HP = Math.round(cfg.focusHp * D.focus);
+                    diff = d; D = diffOf(d); hard = d === 'reto'; best = daily ? 0 : bestOf(d);
+                    if (!daily) { try { localStorage.setItem(BATTLE_DIFF_KEY, d); } catch (e) { /* sin almacenamiento */ } }
+                    FOCUS_HP = Math.round(cfg.focusHp * D.focus * hardMod('focus'));
                     STAR_HP = Math.round(700 * D.base);
                 }
 
                 /** Pantalla previa: empezar, selector de dificultad, sonido y cambio de nivel */
                 function introButtons() {
-                    const diffs = Object.keys(BATTLE_DIFFS);
+                    const diffs = daily ? [] : Object.keys(BATTLE_DIFFS);   // el reto del día no deja elegir dificultad
                     const list = [{ label: `Empezar batalla · ${D.n.toLowerCase()}`, primary: true, fn: start }]
                         .concat(diffs.map(d => ({ label: BATTLE_DIFFS[d].n + (bestOf(d) ? ' ✓' : ''), fn: () => { setDiff(d); sfx.fx('select'); api.msg(D.tip); introButtons(); } })))
                         .concat([{ label: sfx.enabled ? 'Sonido: sí' : 'Sonido: no', fn: () => { sfx.enabled = !sfx.enabled; sfx.fx('select'); introButtons(); } },
                                  { label: sfx.musicOn ? 'Música: sí' : 'Música: no', fn: () => { sfx.setMusic(!sfx.musicOn); sfx.fx('select'); introButtons(); } }])
-                        .concat(Object.keys(BATTLE_LEVELS).filter(k => k !== kind).map(k => ({ label: BATTLE_LEVELS[k].short, fn: () => api.switchTo(k) })));
+                        .concat(daily ? [] : Object.keys(BATTLE_LEVELS).filter(k => k !== kind).map(k => ({ label: BATTLE_LEVELS[k].short, fn: () => api.switchTo(k) })));
                     const els = api.buttons(list);
                     els[0].style.flex = '1 1 100%';
                     els.slice(1).forEach(e => { e.style.fontSize = '12.5px'; e.style.padding = '6px 4px'; });
@@ -4208,6 +4316,30 @@
                     [[1 + diffs.length, sfx.enabled], [2 + diffs.length, sfx.musicOn]].forEach(([i, on]) => { els[i].style.flex = '1 1 40%'; els[i].setAttribute('aria-pressed', on ? 'true' : 'false'); });
                 }
 
+                /**
+                 * Tutorial guiado del nivel 1: cuatro pasos, cada uno resalta un botón y espera a que se use.
+                 * Mientras dura no llegan oleadas ni fenómenos, y en el primer paso tampoco enemigos.
+                 */
+                const TUTORIAL = [
+                    { btn: 'slot', done: () => S.sent > 0,  msg: 'Tutorial 1 de 4 · Toca el botón del hidrógeno (H) para enviar tu primer átomo. Cada unidad cuesta energía.' },
+                    { btn: 'fuse', done: () => S.tier > 0,  msg: 'Tutorial 2 de 4 · Tu estrella produce energía sola. Cuando el botón «Fusionar» se ilumine, púlsalo: ganarás más energía por segundo y una unidad nueva.' },
+                    { btn: 'ask',  done: () => S.asked > 0, msg: 'Tutorial 3 de 4 · Pulsa «Pregunta». La batalla se pausa; si aciertas, un destello golpea a todos los enemigos y recibes energía.', prep: () => { S.qcd = 0; } },
+                    { btn: 'sp',   done: () => S.spcd > SP_CD - 2, msg: 'Tutorial 4 de 4 · «Llamarada solar» es tu movimiento especial: no cuesta energía y se recarga solo. Úsalo ahora.', prep: () => { S.spcd = 0; } }
+                ];
+                function tickTutorial() {
+                    if (S.tut == null) return;
+                    S.waveT = Math.max(S.waveT, 12); S.hzT = Math.max(S.hzT, 12);
+                    if (S.tut === 0) S.spawnT = Math.max(S.spawnT, 1.5);
+                    const timeout = S.T > TUT_MAX;
+                    if (!timeout && !TUTORIAL[S.tut].done()) return;
+                    S.tut++;
+                    if (timeout || S.tut >= TUTORIAL.length) {
+                        S.tut = null; lu4dStore.set(TUT_KEY, 1);
+                        if (!timeout) api.msg('Tutorial terminado. A partir de ahora llegan oleadas y fenómenos: siempre avisan antes y dicen si son un hecho o una hipótesis. ¡Apaga el foco de desorden!');
+                    } else { const t = TUTORIAL[S.tut]; if (t.prep) t.prep(); api.msg(t.msg); }
+                    lastBtnKey = '';
+                }
+
                 /** Arranca la partida con la dificultad elegida */
                 function start() {
                     setDiff(diff);
@@ -4215,7 +4347,9 @@
                     S.hzT = D.hz[0]; S.waveT = D.wave[0];
                     S.mode = 'play';
                     battleButtons();
-                    api.msg(diff === 'normal' ? cfg.startMsg : D.tip + ' ' + cfg.startMsg);
+                    api.msg(diff === 'normal' && !daily ? cfg.startMsg : D.tip + ' ' + cfg.startMsg);
+                    // Tutorial guiado: solo en el nivel 1, la primera vez y si aún no se ha ganado
+                    if (kind === 'battle' && !daily && !lu4dStore.get(TUT_KEY, 0) && !battleWon(1)) { S.tut = 0; api.msg(TUTORIAL[0].msg); }
                     sfx.fx('wave');
                 }
 
@@ -4249,7 +4383,7 @@
                     st.fuse = capped ? 'N' : S.energy >= fCost ? 'ok' : 'E';
                     st.ask = S.qcd > 0 ? Math.ceil(S.qcd) : 'ok';
                     st.sp = S.spcd > 0 ? Math.ceil(S.spcd) : 'ok';
-                    const key = JSON.stringify(st) + S.tier;
+                    const key = JSON.stringify(st) + S.tier + (S.tut == null ? '' : 't' + S.tut);
                     if (key === lastBtnKey) return;
                     lastBtnKey = key;
                     btnEls.slots.forEach((e, i) => {
@@ -4277,6 +4411,9 @@
                     sp.disabled = st.sp !== 'ok';
                     sp.className = 'mini-btn' + (st.sp === 'ok' ? ' primary' : '');
                     sp.textContent = st.sp === 'ok' ? `★ ${cfg.special.n}` : `${cfg.special.n} en ${st.sp} s`;
+                    // Tutorial: el botón del paso en curso late
+                    const hot = S.tut == null ? '' : TUTORIAL[S.tut].btn;
+                    [[btnEls.slots[0], 'slot'], [f, 'fuse'], [a, 'ask'], [sp, 'sp']].forEach(([e, name]) => e.classList.toggle('tut-hot', hot === name));
                 }
 
                 /**
@@ -4286,7 +4423,7 @@
                 function special() {
                     const sp = cfg.special;
                     if (S.mode !== 'play' || S.spcd > 0) return;
-                    S.spcd = SP_CD;
+                    S.spcd = SP_CD; S.cue = 'special';
                     if (sp.kind === 'blast') {
                         S.foes.forEach(f => { if (f.x <= sp.reach) { f.hp -= sp.dmg; f.stun = sp.stun; f.hitT = 0.12; burst(f.x, f.oy, '#ffd166', 5, 90); } });
                         S.fx.push({ t: 0, x: 0, flash: true, c: '#ffd166' }); shake(3, 0.25);
@@ -4308,7 +4445,7 @@
                         return;
                     }
                     if ((S.fsp.t -= dt) > 0) return;
-                    S.fsp = null;
+                    S.fsp = null; S.cue = 'foesp';
                     S.units.forEach(u => { u.hp -= U[u.k].hp * F.hit; u.x = Math.max(0.03, u.x - 0.1); u.hitT = 0.12; burst(u.x, u.oy, '#ff5a3c', 4, 80); });
                     S.queue.push(...F.q);
                     S.fx.push({ t: 0, x: 1, flash: true, c: '#ff5a3c' }); shake(4, 0.3); sfx.fx('foesp', 0, 1);
@@ -4318,7 +4455,7 @@
                 function deploy(k) {
                     const u = U[k], slot = SLOTS.findIndex((_, i) => slotKey(i) === k);
                     if (S.mode !== 'play' || slot < 0 || slot > S.tier || S.cds[k] > 0 || S.energy < u.cost) return;
-                    S.energy -= u.cost; S.cds[k] = u.cd;
+                    S.energy -= u.cost; S.cds[k] = u.cd; S.sent = (S.sent || 0) + 1;
                     const o = { k, x: 0.03, hp: u.hp, at: 0, age: 0, oy: (Math.random() - 0.5) * 22, ph: Math.random() * 7 };
                     if (u.modes) o.m = u.modes[Math.floor(Math.random() * u.modes.length)];   // cuerda: vibración al azar
                     S.units.push(o);
@@ -4354,11 +4491,11 @@
 
                 function ask() {
                     if (S.mode !== 'play' || S.qcd > 0) return;
-                    const Q = QS[qOrder[qIdx++ % qOrder.length]];
+                    const { Q, linked } = nextQuestion();
                     S.mode = 'quiz'; S.asked++;
                     sfx.duck(0.35);   // la música baja mientras se piensa la respuesta
                     api.goal(Q.q);
-                    api.msg(cfg.pauseMsg);
+                    api.msg((linked ? 'Pregunta sobre lo que acaba de pasar. ' : '') + cfg.pauseMsg);
                     const resume = () => {
                         S.mode = 'play';
                         sfx.duck(1);
@@ -4367,6 +4504,7 @@
                     };
                     const answer = i => {
                         const ok = i === Q.ok;
+                        PROGRESS.answer(kind, Q, ok ? 1 : i < 0 ? -1 : 0);   // queda en el informe del alumno (solo en este dispositivo)
                         if (ok) {
                             S.right++; S.qcd = Q_CD; S.energy = Math.min(CAP[Math.min(S.tier, 4)], S.energy + 40);
                             S.foes.forEach(f => { f.hp -= 120; f.x = Math.min(0.97, f.x + 0.12); });
@@ -4434,6 +4572,7 @@
                             if (h.phase === 'warn') {
                                 if (h.t >= HZ_WARN) {
                                     h.phase = 'on'; h.t = 0; sfx.fx(h.k);
+                                    S.cue = h.k; PROGRESS.sawHazard(h.k);   // la siguiente pregunta puede tratar de este fenómeno
                                     // El enemigo aprovecha el atajo: manda por delante a los más veloces
                                     if (h.k === 'worm') S.queue.push('rayo', 'rayo', 'rayo', hard ? 'ruido' : 'calor');
                                     if (h.k === 'multi') openMulti();
@@ -4450,7 +4589,7 @@
                 /** Energía y recargas. La base produce y despliega a su ritmo propio: se frena dentro del pozo del agujero negro errante y durante una glaciación */
                 function tickEconomy(dt, on) {
                     // Tu base también está dentro del pozo del agujero negro errante: produce y despliega a su ritmo propio
-                    const home = well(0) * (on === 'ice' ? 0.6 : 1);
+                    const home = well(0) * (on === 'ice' ? 0.6 : 1) * (D.income || 1);
                     if (!(S.nova && cfg.stopIncome)) { const tr = Math.min(S.tier, 4); S.energy = Math.min(CAP[tr], S.energy + RATE[tr] * dt * home); }
                     for (const k in S.cds) S.cds[k] = Math.max(0, S.cds[k] - dt * well(0));
                     S.qcd = Math.max(0, S.qcd - dt);
@@ -4460,7 +4599,7 @@
                 /** Enemigos: goteo continuo, oleadas numeradas y la fila de los que están por salir */
                 function tickSpawns(dt) {
                     // Goteo continuo: cada vez más seguido y con enemigos más pesados
-                    const pace = (cfg.pace || 1) * D.pace;
+                    const pace = (cfg.pace || 1) * D.pace * hardMod('pace');
                     S.spawnT -= dt;
                     if (S.spawnT <= 0) {
                         S.spawnT = Math.max(2.2, 5.2 - S.T * 0.015) * pace;
@@ -4576,32 +4715,44 @@
                     sfx.stopMusic();
                     btnEls = {};
                     const score = `Acertaste ${S.right} de ${S.asked} preguntas. Enemigos vencidos: ${S.kills}${S.wave ? `, en ${S.wave} oleada${S.wave > 1 ? 's' : ''}` : ''}.`;
+                    if (S.tut != null) { S.tut = null; lu4dStore.set(TUT_KEY, 1); }
+                    const result = { k: kind, diff: daily ? 'diario' : diff, daily: !!daily, won, T: Math.round(S.T), asked: S.asked, right: S.right, base: Math.max(0, S.starHp) / STAR_HP, stars: 0 };
+                    const finish = () => {   // registro para el informe y logros nuevos
+                        PROGRESS.game(result);
+                        const fresh = grantAchievements(result);
+                        if (fresh.length) { api.msg(`Logro${fresh.length > 1 ? 's' : ''} nuevo${fresh.length > 1 ? 's' : ''}: ${fresh.map(a => a.n).join(', ')}. ` + (won ? cfg.winText : cfg.loseHint)); sfx.fx('upgrade'); }
+                    };
                     if (won) {
                         const t = S.T;
-                        const record = !best || t < best;
+                        const record = !daily && (!best || t < best);
                         if (record) { best = Math.max(1, Math.round(t)); saveNum(bestKeyOf(diff), best); }
+                        if (daily) saveDaily(daily, Math.max(1, Math.round(t)));
                         // Estrellas: ganar, conservar al menos media base y acertar al menos 2 de cada 3 preguntas (mínimo 3 preguntas)
                         const kept = S.starHp >= STAR_HP * 0.5, knew = S.asked >= 3 && S.right / S.asked >= 2 / 3;
                         const stars = 1 + (kept ? 1 : 0) + (knew ? 1 : 0);
-                        if (stars > readNum(STARS_KEY)) saveNum(STARS_KEY, stars);
+                        result.stars = stars;
+                        if (!daily && stars > readNum(STARS_KEY)) saveNum(STARS_KEY, stars);
                         const miss = stars === 3 ? '' : ' Para las tres estrellas: ' + [kept ? '' : `conserva al menos la mitad de ${L.home.toLowerCase()}`, knew ? '' : 'acierta al menos 2 de cada 3 preguntas (mínimo 3)'].filter(Boolean).join(' y ') + '.';
-                        api.goal(`${cfg.winGoal} ${fmt(t)} en ${D.n.toLowerCase()}${record ? ' (tu mejor tiempo en esta dificultad)' : `, mejor ${fmt(best)}`} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} (${stars} de 3 estrellas). ${score}${miss}`);
+                        api.goal(`${cfg.winGoal} ${fmt(t)} en ${daily ? `el reto del día (${daily.mod.n})` : D.n.toLowerCase()}${daily ? '' : record ? ' (tu mejor tiempo en esta dificultad)' : `, mejor ${fmt(best)}`} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} (${stars} de 3 estrellas). ${score}${miss}`);
                         api.win(cfg.winText);
                         api.msg(cfg.winText);   // api.win solo actúa la primera vez; al repetir el nivel hay que escribir el texto aquí
                         sfx.fx('win');
+                        finish();
                         // Tras ganar se ofrece el siguiente nivel y, si no se jugó en reto, repetir este en reto
                         const nextKind = BATTLE_KINDS[BATTLE_KINDS.indexOf(kind) + 1];
                         const list = [];
-                        if (nextKind) list.push({ label: `Siguiente · ${BATTLE_LEVELS[nextKind].short}`, primary: true, fn: () => api.switchTo(nextKind) });
-                        if (!hard) list.push({ label: 'Repetir en reto', primary: !nextKind, fn: () => { setDiff('reto'); reset(); start(); } });
-                        list.push({ label: 'Volver a la portada', fn: api.close });
+                        if (nextKind && !daily) list.push({ label: `Siguiente · ${BATTLE_LEVELS[nextKind].short}`, primary: true, fn: () => api.switchTo(nextKind) });
+                        if (!hard && !daily) list.push({ label: 'Repetir en reto', primary: !nextKind, fn: () => { setDiff('reto'); reset(); start(); } });
+                        list.push({ label: 'Ver informe', fn: () => openProgress() });
+                        list.push({ label: 'Volver a la portada', primary: !!daily, fn: api.close });
                         const els = api.buttons(list);
                         if (els.length > 2) els[0].style.flex = '1 1 100%';
                     } else {
                         api.goal(`${cfg.loseGoal} ${score}`);
                         api.msg(cfg.loseHint, true);
-                        api.buttons([{ label: 'Reintentar', primary: true, fn: reset }]);
+                        api.buttons([{ label: 'Reintentar', primary: true, fn: reset }, { label: 'Ver informe', fn: () => openProgress() }]);
                         sfx.fx('lose');
+                        finish();
                     }
                 }
 
@@ -4620,6 +4771,7 @@
                         if (S.mode !== 'play') return;
                         S.T += dt;
                         const waveSec = Math.ceil(S.waveT);
+                        tickTutorial();
                         tickHazard(dt);
                         const on = S.hz && S.hz.phase === 'on' ? S.hz.k : '';
                         tickEconomy(dt, on);
@@ -4695,7 +4847,7 @@
                         });
                         ctx.fillStyle = '#1c2233'; ctx.fillRect(0, TOP - 6, W, 1);
 
-                        drawBackdrop(ctx, W, H, t);
+                        if (!HC) drawBackdrop(ctx, W, H, t);   // con contraste alto el fondo queda liso
                         // Carril: línea con marcas que dan sensación de suelo
                         ctx.fillStyle = '#2a3348'; ctx.fillRect(px(0), laneY + 26, px(1) - px(0), 1);
                         ctx.fillStyle = 'rgba(42,51,72,0.6)';
@@ -4855,6 +5007,8 @@
                             (BATTLE_SPRITES[foe ? def.look : o.k] || BATTLE_SPRITES.burst)(ctx, R, t * f + o.ph, def.c, foe ? '' : spriteLabel(o.k), o, def);
                             ctx.restore();
                             if (o.hitT > 0) mDot(ctx, x, y, def.r * 0.95, '#ffffff', 0.5);   // destello al recibir un golpe
+                            // Contraste alto: una flecha blanca bajo cada figura dice de qué bando es sin depender del color (▶ tuya, ◀ enemiga)
+                            if (HC) { const d = foe ? -1 : 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x + d * 5, laneY + 33); ctx.lineTo(x - d * 4, laneY + 29); ctx.lineTo(x - d * 4, laneY + 37); ctx.closePath(); ctx.fill(); }
                             if (!foe) {
                                 // Borde punteado: idea sin comprobar (hipótesis, interpretación o filosofía)
                                 if (def.tag && def.tag !== 'hecho') { ctx.strokeStyle = def.c; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, def.r + 7, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
@@ -4916,6 +5070,88 @@
         }
         /** Modo batalla: niveles en orden, su mejor tiempo guardado y el siguiente sin ganar */
         const BATTLE_KINDS = ['battle', 'battle2', 'battle3', 'battle4'];
+
+        /** Almacenamiento local en JSON, tolerante a fallos (modo privado, cuota llena o datos dañados) */
+        const lu4dStore = {
+            get(k, fallback) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fallback : v; } catch (e) { return fallback; } },
+            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } },
+            del(k) { try { localStorage.removeItem(k); } catch (e) { /* sin almacenamiento */ } }
+        };
+
+        /**
+         * Registro de lo jugado, para el informe del alumno. Todo queda en este dispositivo: nada se envía a ningún servidor.
+         * Respuestas: { k: nivel, q: texto de la pregunta, ok: 1 acierto · 0 fallo · -1 «No lo sé», d: fecha }. Partidas: resultado de cada batalla.
+         */
+        const PROGRESS = {
+            ANSWERS: 'lu4d_answers', GAMES: 'lu4d_games', ACH: 'lu4d_ach', SEEN: 'lu4d_seen_hz', DAILY: 'lu4d_daily', NAME: 'lu4d_student', MAX_ANSWERS: 300, MAX_GAMES: 60,
+            push(key, rec, max) { const a = lu4dStore.get(key, []); a.push(rec); lu4dStore.set(key, a.slice(-max)); },
+            answer(kind, Q, ok) { this.push(this.ANSWERS, { k: kind, q: Q.q, ok, d: Date.now() }, this.MAX_ANSWERS); },
+            game(rec) { this.push(this.GAMES, Object.assign({ d: Date.now() }, rec), this.MAX_GAMES); },
+            sawHazard(k) { const a = lu4dStore.get(this.SEEN, []); if (!a.includes(k)) { a.push(k); lu4dStore.set(this.SEEN, a); } },
+            /** Busca una pregunta por su texto en todos los bancos (para recuperar la respuesta correcta, la explicación y el tema) */
+            find(q) {
+                const all = BATTLE_QS.concat(BATTLE_QS2, BATTLE_QS3, BATTLE_QS4, ...Object.values(QUIZ_BANK));
+                return all.find(x => x.q === q) || null;
+            }
+        };
+
+        /** Logros: se revisan al terminar cada batalla ganada. check recibe el resultado de la partida */
+        const ACHIEVEMENTS = [
+            { id: 'first',   n: 'Primera victoria',   d: 'Gana una batalla.',                                          check: r => r.won },
+            { id: 'stars3',  n: 'Tres estrellas',     d: 'Gana un nivel con tres estrellas.',                          check: r => r.won && r.stars === 3 },
+            { id: 'all',     n: 'Cuatro de cuatro',   d: 'Gana los cuatro niveles.',                                   check: () => [1, 2, 3, 4].every(battleWon) },
+            { id: 'reto',    n: 'A prueba de reto',   d: 'Gana un nivel en dificultad reto.',                          check: r => r.won && r.diff === 'reto' },
+            { id: 'firme',   n: 'Defensa firme',      d: 'Gana con la base al 90 % o más.',                            check: r => r.won && r.base >= 0.9 },
+            { id: 'sabio',   n: 'Pleno de aciertos',  d: 'Gana acertando todas las preguntas (mínimo 4).',             check: r => r.won && r.asked >= 4 && r.right === r.asked },
+            { id: 'veloz',   n: 'Contra reloj',       d: 'Gana un nivel en menos de 2 minutos.',                       check: r => r.won && r.T < 120 },
+            { id: 'testigo', n: 'Testigo del cosmos', d: 'Presencia los seis fenómenos de la batalla.',                check: () => Object.keys(BATTLE_HAZARDS).every(k => lu4dStore.get(PROGRESS.SEEN, []).includes(k)) },
+            { id: 'diario',  n: 'Reto del día',       d: 'Completa un reto del día.',                                  check: r => r.won && r.daily },
+            { id: 'racha',   n: 'Tres días seguidos', d: 'Completa el reto del día tres días seguidos.',               check: r => r.won && r.daily && (lu4dStore.get(PROGRESS.DAILY, {}).streak || 0) >= 3 }
+        ];
+        /** Concede los logros que la partida haya cumplido; devuelve los nuevos */
+        function grantAchievements(result) {
+            const have = lu4dStore.get(PROGRESS.ACH, []);
+            const fresh = ACHIEVEMENTS.filter(a => !have.includes(a.id) && a.check(result));
+            if (fresh.length) lu4dStore.set(PROGRESS.ACH, have.concat(fresh.map(a => a.id)));
+            return fresh;
+        }
+
+        /**
+         * Reto del día: un nivel y una condición especial que dependen solo de la fecha (los mismos para todos ese día).
+         * Se juega con las reglas de «normal» más la condición; no cambia los mejores tiempos ni las estrellas.
+         */
+        const DAILY_MODS = [
+            { id: 'doble',   n: 'fenómenos dobles', tip: 'Los fenómenos llegan el doble de seguido.',            d: { hz: [13, 12] } },
+            { id: 'austero', n: 'energía escasa',   tip: 'Tu base produce un 20 % menos de energía.',            d: { income: 0.8 } },
+            { id: 'oleadas', n: 'oleadas rápidas',  tip: 'Las oleadas llegan cada 32 segundos.',                 d: { wave: [32, 32] } },
+            { id: 'fragil',  n: 'base frágil',      tip: 'Tu base empieza con un 30 % menos de vida.',           d: { base: 0.7 } },
+            { id: 'prisa',   n: 'sin pausa',        tip: 'Los enemigos salen un 15 % más seguido.',              d: { pace: 0.85 } }
+        ];
+        const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        function dailySpec(key = dayKey()) {
+            const h = Math.imul(Number(key.replace(/-/g, '')), 0x9E3779B1) >>> 0;   // mezcla determinista de la fecha
+            return { key, level: (h >>> 4) % 4 + 1, mod: DAILY_MODS[(h >>> 12) % DAILY_MODS.length] };
+        }
+        /** Anota el reto del día ganado y actualiza la racha de días seguidos */
+        function saveDaily(spec, T) {
+            const prev = lu4dStore.get(PROGRESS.DAILY, {});
+            if (prev.last === spec.key) { if (T < prev.T) lu4dStore.set(PROGRESS.DAILY, Object.assign(prev, { T })); return; }
+            const y = new Date(); y.setDate(y.getDate() - 1);
+            lu4dStore.set(PROGRESS.DAILY, { last: spec.key, T, streak: prev.last === dayKey(y) ? (prev.streak || 0) + 1 : 1 });
+        }
+        let pendingDaily = null;   // lo fija startDaily() y lo recoge la batalla al crearse
+        function startDaily() { const spec = dailySpec(); pendingDaily = spec; startBattle(spec.level); }
+
+        /** Contraste alto: textos y bordes más claros, fondo de batalla liso y marcas de bando que no dependen del color */
+        let HC = lu4dStore.get('lu4d_contrast', null);
+        if (HC == null) { try { HC = matchMedia('(prefers-contrast: more)').matches; } catch (e) { HC = false; } }
+        function applyContrast(on) {
+            if (on != null) { HC = !!on; lu4dStore.set('lu4d_contrast', HC); }
+            document.documentElement.classList.toggle('hc', HC);
+            const b = document.getElementById('btn-contrast');
+            if (b) { b.textContent = `Contraste alto: ${HC ? 'sí' : 'no'}`; b.setAttribute('aria-pressed', HC ? 'true' : 'false'); }
+        }
+
         /** Nivel ganado en alguna dificultad (la clave sin dificultad es de versiones anteriores) */
         function battleBest(n) {
             try { return +localStorage.getItem(BATTLE_LEVELS[BATTLE_KINDS[n - 1]].bestKey) || 0; } catch (e) { return 0; }
@@ -4957,9 +5193,116 @@
                     <button data-level="${n}" class="shrink-0 min-h-[44px] pl-2 font-mono text-[11px] text-[#8fd8ff] hover:text-white text-right transition" aria-label="Recorrido 3D del nivel ${n}, ${L.title}: ${L.min} minutos${levelsDone[n] ? ', completado' : ''}">${levelsDone[n] ? '✓ ' : ''}3D · ${L.min} min</button>
                 </div>`;
             }).join('');
+            document.getElementById('daily-slot').innerHTML = dailyRowHtml(fmt);
             box.querySelectorAll('[data-battle]').forEach(b => b.addEventListener('click', () => startBattle(Number(b.dataset.battle))));
+            document.getElementById('btn-daily').addEventListener('click', startDaily);
             box.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(Number(b.dataset.level))));
         }
+        /** Fila del reto del día en la portada: nivel y condición de hoy, si ya se hizo y la racha */
+        function dailyRowHtml(fmt) {
+            const spec = dailySpec(), rec = lu4dStore.get(PROGRESS.DAILY, {}), done = rec.last === spec.key;
+            const status = done ? `hecho en ${fmt(rec.T)}${rec.streak > 1 ? ` · racha de ${rec.streak} días` : ''}` : 'pendiente';
+            // Botón secundario bajo «Recorrido 3D completo»: así «Jugar» sigue a la vista en un teléfono
+            return `<button id="btn-daily" class="w-full mt-2 min-h-[48px] px-5 rounded-[14px] border border-[#1c2233] hover:border-[#ffd166] text-[#eef1f6] font-semibold text-[15px] flex items-center justify-between gap-3 active:scale-[0.98] transition" aria-label="Reto del día: nivel ${spec.level}, ${spec.mod.n}, ${status}">
+                    <span><span class="${done ? 'text-emerald-300' : 'text-[#ffd166]'}" aria-hidden="true">${done ? '✓' : '★'}</span> Reto del día</span>
+                    <span class="font-mono text-xs text-slate-400 text-right">nivel ${spec.level} · ${spec.mod.n}${done ? ` · ${fmt(rec.T)}` : ''}${done && rec.streak > 1 ? ` · racha ${rec.streak}` : ''}</span>
+                </button>`;
+        }
+
+        // ---------- Progreso e informe ----------
+        const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        /** Reúne lo guardado en este dispositivo en un solo objeto, listo para pintarse o copiarse como texto */
+        function progressData() {
+            const answers = lu4dStore.get(PROGRESS.ANSWERS, []), games = lu4dStore.get(PROGRESS.GAMES, []);
+            const topics = {}, missed = {};
+            answers.forEach(a => {
+                const Q = PROGRESS.find(a.q), t = (Q && Q.t) || 'Recorrido 3D';
+                topics[t] = topics[t] || { t, right: 0, total: 0 };
+                topics[t].total++; if (a.ok === 1) topics[t].right++;
+                if (a.ok !== 1 && Q) { missed[a.q] = missed[a.q] || { Q, n: 0 }; missed[a.q].n++; }
+            });
+            const pct = (r, n) => (n ? Math.round(100 * r / n) : 0);
+            return {
+                name: lu4dStore.get(PROGRESS.NAME, ''),
+                games: games.length, wins: games.filter(g => g.won).length,
+                answered: answers.length, right: answers.filter(a => a.ok === 1).length, pct,
+                topics: Object.values(topics).sort((a, b) => a.right / a.total - b.right / b.total),
+                missed: Object.values(missed).sort((a, b) => b.n - a.n).slice(0, 12),
+                levels: [1, 2, 3, 4].map(n => ({ n, title: LEVELS[n].title, times: battleTimes(n), stars: Math.max(battleWon(n) ? 1 : 0, battleExtra(n, 'stars')) })),
+                ach: lu4dStore.get(PROGRESS.ACH, []),
+                daily: lu4dStore.get(PROGRESS.DAILY, {})
+            };
+        }
+        const fmtClock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+        /** Un tema se marca «a reforzar» con al menos dos respuestas y menos del 60 % de aciertos */
+        const isWeak = t => t.total >= 2 && t.right / t.total < 0.6;
+        function renderProgress() {
+            const d = progressData(), body = document.getElementById('progress-body');
+            const times = L => Object.keys(L.times).filter(k => L.times[k]).map(k => `${BATTLE_DIFFS[k].n.toLowerCase()} ${fmtClock(L.times[k])}`).join(' · ') || 'sin ganar';
+            body.innerHTML = `
+                <p class="no-print mt-2"><label for="progress-name" class="font-mono text-[11px] uppercase tracking-[0.1em] text-slate-400">Nombre o equipo (opcional)</label><br>
+                <input id="progress-name" type="text" maxlength="60" autocomplete="off" class="mt-1 w-full min-h-[44px] px-3 rounded-[10px] bg-[#0b0e17] border border-[#1c2233] text-[#eef1f6]"></p>
+                <p class="mt-2"><b id="progress-name-print"></b> Informe del ${new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}. Estos datos no salen de este dispositivo.</p>
+                <h3>Resumen</h3>
+                <p>Batallas jugadas: <b>${d.games}</b> (ganadas: <b>${d.wins}</b>). Preguntas respondidas: <b>${d.answered}</b>; aciertos: <b>${d.right}</b>${d.answered ? ` (${d.pct(d.right, d.answered)} %)` : ''}.</p>
+                <table><thead><tr><th>Nivel</th><th>Mejor tiempo</th><th>Estrellas</th></tr></thead><tbody>
+                ${d.levels.map(L => `<tr><td>${L.n}. ${escHtml(L.title)}</td><td>${times(L)}</td><td>${L.stars} de 3</td></tr>`).join('')}
+                </tbody></table>
+                <h3>Temas</h3>
+                ${d.topics.length ? `<table><thead><tr><th>Tema</th><th>Aciertos</th><th></th></tr></thead><tbody>
+                ${d.topics.map(t => `<tr><td>${escHtml(t.t)}</td><td>${t.right} de ${t.total} (${d.pct(t.right, t.total)} %)</td><td>${isWeak(t) ? '<span class="weak">a reforzar</span>' : ''}</td></tr>`).join('')}
+                </tbody></table>` : '<p>Todavía no hay respuestas. Usa el botón «Pregunta» durante una batalla.</p>'}
+                <h3>Preguntas falladas</h3>
+                ${d.missed.length ? d.missed.map(m => `<div class="miss"><b>${escHtml(m.Q.q)}</b>${m.n > 1 ? ` <span class="muted">(${m.n} veces)</span>` : ''}<br>Respuesta correcta: ${escHtml(m.Q.opts[m.Q.ok])}.<br><span class="muted">${escHtml(m.Q.why)}</span></div>`).join('') : '<p>Ninguna por ahora.</p>'}
+                <h3>Logros (${d.ach.length} de ${ACHIEVEMENTS.length})</h3>
+                <div class="ach">${ACHIEVEMENTS.map(a => `<div>${d.ach.includes(a.id) ? '<b>✓ ' + a.n + '</b>' : '○ ' + a.n}<br><span class="muted">${a.d}</span></div>`).join('')}</div>
+                <h3>Reto del día</h3>
+                <p>${d.daily.last ? `Último reto completado: ${d.daily.last} en ${fmtClock(d.daily.T)}. Racha: ${d.daily.streak} día${d.daily.streak === 1 ? '' : 's'}.` : 'Aún no has completado ninguno. Está en la portada, bajo los botones de jugar.'}</p>`;
+            const input = document.getElementById('progress-name'), shown = document.getElementById('progress-name-print');
+            const sync = () => { shown.textContent = input.value.trim() ? input.value.trim() + ' · ' : ''; };
+            input.value = d.name; sync();
+            input.addEventListener('input', () => { lu4dStore.set(PROGRESS.NAME, input.value.trim().slice(0, 60)); sync(); });
+        }
+        /** El mismo informe en texto plano, para pegarlo en un mensaje o en una hoja de cálculo */
+        function progressText() {
+            const d = progressData(), L = [];
+            L.push(`Línea de Universo 4D · Informe${d.name ? ' de ' + d.name : ''} · ${new Date().toLocaleDateString('es-MX')}`);
+            L.push(`Batallas: ${d.games} (ganadas ${d.wins}). Preguntas: ${d.answered}; aciertos: ${d.right}${d.answered ? ` (${d.pct(d.right, d.answered)} %)` : ''}.`);
+            d.levels.forEach(v => L.push(`Nivel ${v.n} (${v.title}): ${v.stars} de 3 estrellas`));
+            if (d.topics.length) { L.push('', 'TEMAS'); d.topics.forEach(t => L.push(`- ${t.t}: ${t.right} de ${t.total}${isWeak(t) ? ' (a reforzar)' : ''}`)); }
+            if (d.missed.length) { L.push('', 'PREGUNTAS FALLADAS'); d.missed.forEach(m => L.push(`- ${m.Q.q} → ${m.Q.opts[m.Q.ok]}`)); }
+            L.push('', `Logros: ${d.ach.length} de ${ACHIEVEMENTS.length}`);
+            return L.join('\n');
+        }
+        let progressReturnFocus = null;
+        function openProgress() {
+            progressReturnFocus = document.activeElement;
+            renderProgress();
+            document.getElementById('modal-progress').classList.remove('hidden');
+            document.getElementById('progress-body').scrollTop = 0;
+            document.getElementById('btn-close-progress').focus();
+        }
+        function closeProgress() {
+            document.getElementById('modal-progress').classList.add('hidden');
+            if (progressReturnFocus && progressReturnFocus.focus) progressReturnFocus.focus();
+        }
+        function initProgress() {
+            const modal = document.getElementById('modal-progress');
+            document.getElementById('btn-open-progress').addEventListener('click', openProgress);
+            document.getElementById('btn-close-progress').addEventListener('click', closeProgress);
+            modal.addEventListener('click', e => { if (e.target === modal) closeProgress(); });
+            modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeProgress(); });
+            document.getElementById('btn-progress-print').addEventListener('click', () => window.print());
+            document.getElementById('btn-progress-copy').addEventListener('click', () => copyText(progressText(), 'Informe copiado'));
+            document.getElementById('btn-progress-clear').addEventListener('click', () => {
+                if (!confirm('¿Borrar las respuestas y partidas del informe? Los mejores tiempos, las estrellas y los logros se conservan.')) return;
+                lu4dStore.del(PROGRESS.ANSWERS); lu4dStore.del(PROGRESS.GAMES);
+                renderProgress();
+            });
+            document.getElementById('btn-contrast').addEventListener('click', () => applyContrast(!HC));
+            applyContrast();
+        }
+
         function showLevelMenu() {
             gameState = 'START';
             setCamDistance(false);
@@ -5249,6 +5592,7 @@
             // Botones de pantallas
             // Botón principal: abre la batalla del siguiente nivel sin ganar
             document.getElementById('btn-battle').addEventListener('click', () => startBattle(nextBattleLevel()));
+            initProgress();
             document.getElementById('btn-start-game').addEventListener('click', () => {
                 const go = () => { currentLevel = 0; chosenBranch = 'balanced'; startNewGame(); };
                 // Primera partida: 3 preguntas previas (se pueden saltar)

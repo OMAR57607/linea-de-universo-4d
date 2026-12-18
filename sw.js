@@ -1,16 +1,18 @@
 // Service worker de Línea de Universo 4D: permite jugar sin conexión después de la primera visita.
 // Sube el número de versión al cambiar la lista de recursos.
-const CACHE = 'lu4d-v14'; // v13: música generada por nivel y capa de detalle visual de la batalla; al cambiar el nombre se descarta la caché anterior
-const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'lu4d-v15'; // v13: música generada por nivel y capa de detalle visual de la batalla; al cambiar el nombre se descarta la caché anterior
+// Recursos propios: se guardan todos al instalar. Three.js y el CSS de Tailwind ya no vienen de un CDN.
+const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+    'css/tailwind.css',
+    'vendor/three/three.min.js',
+    'vendor/three/examples/js/shaders/CopyShader.js',
+    'vendor/three/examples/js/shaders/LuminosityHighPassShader.js',
+    'vendor/three/examples/js/postprocessing/EffectComposer.js',
+    'vendor/three/examples/js/postprocessing/RenderPass.js',
+    'vendor/three/examples/js/postprocessing/ShaderPass.js',
+    'vendor/three/examples/js/postprocessing/UnrealBloomPass.js'];
+// Lo único externo que queda son las fuentes; si no cargan, el juego usa las del sistema
 const EXTERNAL = [
-    "https://cdn.tailwindcss.com",
-    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js",
-    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js",
-    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js",
-    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js",
-    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js",
-    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js",
     "https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
 ];
 

@@ -330,7 +330,7 @@ const BATTLE_HAZARDS = {
              info: 'HECHO · Agujero negro errante: existen agujeros negros que vagan solos por la galaxia; en 2022 se midió la masa de uno gracias a cómo desvió la luz de una estrella lejana. Mientras pasa, los relojes cercanos van más lento: también tu producción de energía. Lo que toca su centro puede desaparecer o cambiar de bando, sea tuyo o del enemigo.' },
     ice:   { n: 'glaciación global', tag: 'hecho', dur: 10, c: '#bfe9ff',
              info: 'HECHO · Glaciación global: hace entre 720 y 635 millones de años la Tierra se congeló casi por completo («Tierra bola de nieve»). Mientras dura, la vida produce menos energía (×0.6).' },
-    magnetar: { n: 'magnetar', tag: 'hecho', dur: 9, c: '#7df9ff', every: 2.4, hit: 0.1, stun: 0.7,
+    magnetar: { n: 'magnetar', tag: 'hecho', dur: 7.2, c: '#7df9ff', every: 2.4, hit: 0.1, stun: 0.7,
              info: 'HECHO · Magnetar: algunas estrellas, al morir, dejan una estrella de neutrones con el campo magnético más intenso que se conoce. Cuando su corteza se quiebra lanza una llamarada de rayos gamma: la de 2004 alteró la atmósfera de la Tierra desde 50 000 años luz. Cada llamarada daña y aturde un instante a todo lo que hay en el carril, sea tuyo o del enemigo.' },
     quasar: { n: 'chorro de cuásar', tag: 'hecho', dur: 9, c: '#ffe27a', half: 0.045, burn: 0.3, cycle: 3, lit: 1.8,
              info: 'HECHO · Chorro de cuásar: el agujero negro gigante del centro de algunas galaxias lanza chorros de materia casi a la velocidad de la luz, de miles de años luz de largo. El chorro cruza el carril a pulsos: lo que esté dentro mientras brilla pierde vida muy rápido, sea tuyo o del enemigo. Cruza cuando se apague.' },
@@ -376,7 +376,8 @@ const BATTLE_LEVELS = {
         bg: 'stars', hazards: ['rogue', 'magnetar'], // se alternan: agujero negro errante y llamaradas de un magnetar (lo que deja otra estrella al morir)
         QS: BATTLE_QS, bestKey: 'lu4d_battle_best',
         hole: true,                    // agujero negro: el tiempo corre más lento cerca de él
-        pace: 1.32, focusHp: 1400, finalCost: 150, finalFocusDmg: 0.35, stopIncome: true,
+        pace: 1.7, hzGap: 1.8,         // nivel de iniciación: enemigos y fenómenos más espaciados (el agujero negro errante se lleva casi la mitad del carril en cada pasada)
+        focusHp: 1250, finalCost: 150, finalFocusDmg: 0.35, stopIncome: true,
         L: { chain: 'NÚCLEO', home: 'TU ESTRELLA', foe: 'DESORDEN', locked: 'fusiona', done: 'Estrella apagada' },
         goal: 'Envía átomos por el carril y apaga el foco de desorden antes de que alcance tu estrella.',
         introMsg: 'Hecho: la fusión y el tiempo lento junto al agujero negro son reales. Metáfora: el desorden dibujado como enemigos.',
@@ -395,7 +396,7 @@ const BATTLE_LEVELS = {
         special: { n: 'Llamarada solar', kind: 'blast', reach: 0.6, dmg: 70, stun: 1.5,
                    info: 'HECHO · Llamarada solar: las estrellas liberan de golpe energía magnética acumulada. La tuya daña y aturde al desorden que esté en su mitad del carril.' },
         foeSpecial: { n: 'Estallido de entropía', info: 'METÁFORA DEL JUEGO · El foco de desorden contraataca: empuja y daña a tus átomos y manda refuerzos. En la física real el desorden no «ataca»: simplemente es lo más probable.' },
-        hard: { pace: 1.18 },   // en reto el nivel de la estrella ya es el más exigente: su goteo va algo más espaciado
+        hard: { pace: 0.7, focus: 1.15, hz: 0.6 },   // en reto se retira el trato de iniciación: enemigos y fenómenos vuelven a apretar y el foco aguanta más
         short: 'Nivel 1: la estrella', home: 'star'
     },
     battle2: {
@@ -415,7 +416,7 @@ const BATTLE_LEVELS = {
         bg: 'ocean', hazards: ['ice'],              // glaciaciones globales: la vida produce menos energía
         QS: BATTLE_QS2, quizLevel: 2, bestKey: 'lu4d_battle2_best',
         hole: false,
-        pace: 2.1,                     // sin agujero negro los enemigos no se frenan al salir: sus oleadas van más espaciadas
+        pace: 2.5,                     // sin agujero negro los enemigos no se frenan al salir: sus oleadas van más espaciadas
         focusHp: 1100, finalCost: 120, finalFocusDmg: 0.15, stopIncome: false,
         finalKills: 'Di', finalSwap: { Di: 'Ma' },   // el asteroide acaba con los dinosaurios; su lugar lo ocupan los mamíferos
         L: { chain: 'ERA', home: 'LA VIDA', foe: 'EXTINCIÓN', locked: 'avanza', done: 'Era de los mamíferos' },
@@ -436,7 +437,7 @@ const BATTLE_LEVELS = {
         special: { n: 'Campo magnético', kind: 'shield', dur: 7,
                    info: 'HECHO · Campo magnético terrestre: desvía el viento solar y protege la atmósfera. Durante 7 segundos la base no recibe daño.' },
         foeSpecial: { n: 'Erupción masiva', info: 'HECHO · Erupciones masivas: hace 252 millones de años los volcanes de Siberia provocaron la mayor extinción conocida. Tus seres vivos retroceden y pierden vida, y llegan más amenazas.' },
-        hard: { pace: 1.18 },   // igual que el nivel 1: la glaciación ya aprieta bastante en reto
+        hard: { pace: 0.6, focus: 1.2 },   // en reto el goteo de enemigos se acerca al de los demás niveles y el foco aguanta más
         short: 'Nivel 2: la vida', home: 'earth'
     },
     battle3: {
@@ -523,6 +524,7 @@ const BATTLE_LEVELS = {
         special: { n: 'Experimento decisivo', kind: 'blast', reach: 1, dmg: 55, stun: 1,
                    info: 'HECHO · Experimento decisivo: en 1919 un eclipse permitió medir cuánto desvía el Sol la luz de las estrellas, y la relatividad general pasó la prueba. Un buen experimento golpea a toda la confusión del carril.' },
         foeSpecial: { n: 'Ola de desinformación', info: 'METÁFORA DEL JUEGO · La confusión contraataca: tus ideas retroceden y pierden fuerza, y llegan más rumores. Se responde con evidencia, no con más ruido.' },
+        hard: { pace: 0.8 },   // en reto las copias del multiverso favorecen a quien tiene más unidades: algo más de presión
         short: 'Nivel 4: ideas', home: 'star'
     }
 };

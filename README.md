@@ -58,6 +58,7 @@ No necesita instalación ni compilación para jugarse: basta con servir la carpe
 | `css/tailwind.css` | CSS compilado (no se edita a mano) |
 | `vendor/three/` | Three.js r128 y su posprocesado |
 | `tests/` | Pruebas automáticas |
+| `tools/balance.js` | Simulación de equilibrio: dos bots juegan cada nivel y dificultad |
 | `sw.js`, `manifest.webmanifest` | Aplicación instalable y uso sin conexión |
 
 Los archivos de `js/` son scripts clásicos que comparten el ámbito global; el orden de carga está en `index.html`.
@@ -69,6 +70,7 @@ npm ci                            # Playwright y Tailwind (solo para desarrollar
 npx playwright install chromium   # navegador de las pruebas
 npm test                          # pruebas de datos y del juego en Chromium sin interfaz
 npm run build:css                 # recompila css/tailwind.css tras cambiar clases en index.html o js/
+node tools/balance.js 30          # simulación de equilibrio (tras tocar js/battle-data.js; tarda varios minutos)
 ```
 
 Al cambiar cualquier archivo que el juego carga hay que subir la versión de `CACHE` en `sw.js` y, si es un archivo nuevo, añadirlo a su lista `LOCAL`. Las pruebas y la comprobación del CSS se ejecutan en cada *pull request* (`.github/workflows/ci.yml`).

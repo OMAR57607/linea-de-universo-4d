@@ -31,3 +31,11 @@ test('el manifiesto apunta a iconos que existen', () => {
     const m = JSON.parse(read('manifest.webmanifest'));
     m.icons.forEach(i => assert.ok(fs.existsSync(path.join(ROOT, i.src)), `falta ${i.src}`));
 });
+
+test('la política de seguridad de contenido no permite scripts en línea ni de otros dominios', () => {
+    const html = read('index.html');
+    const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+    assert.match(csp, /script-src 'self'(;|$)/);
+    assert.equal(/<script(?![^>]*\bsrc=)[^>]*>/.test(html), false, 'no debe haber <script> en línea');
+    assert.equal(/\son(click|load|error|input|change|submit)="/.test(html), false, 'no debe haber manejadores en línea');
+});

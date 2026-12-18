@@ -15,7 +15,8 @@ function makeBattle(kind) {
         const daily = pendingDaily; pendingDaily = null;   // reto del día: reglas de «normal» más su condición especial
         const diffOf = d => daily ? Object.assign({}, BATTLE_DIFFS.normal, daily.mod.d, { n: 'Reto del día', tip: `Reto del día · ${daily.mod.n}: ${daily.mod.tip} No cambia tus mejores tiempos ni tus estrellas.` }) : BATTLE_DIFFS[d];
         let diff = daily ? 'normal' : battleDiff(), D = diffOf(diff), hard = diff === 'reto', FOCUS_HP = cfg.focusHp, STAR_HP = 700;
-        const hardMod = k => (hard && cfg.hard && cfg.hard[k]) || 1;   // ajuste propio del nivel en reto (ritmo de enemigos, vida del foco)
+        const hardMod = k => (hard && cfg.hard && cfg.hard[k]) || 1;   // ajuste propio del nivel en reto (ritmo de enemigos, vida del foco, separación de fenómenos)
+        const HZ_GAP = (cfg.hzGap || 1) * hardMod('hz');   // separación de los fenómenos propia del nivel (el nivel 1, de iniciación, los espacia más)
         const TUT_KEY = 'lu4d_tut', TUT_MAX = 75;   // tutorial guiado del nivel 1 (solo la primera vez) y segundos tras los que se da por visto
         const HZ = cfg.hazards || [], HZ_WARN = 4;   // fenómenos del nivel y segundos de aviso previo
         const WORM_A = 0.78, WORM_B = 0.34;          // bocas del agujero de gusano: junto al foco y junto a tu base
@@ -207,7 +208,7 @@ function makeBattle(kind) {
         function start() {
             setDiff(diff);
             S.focusHp = FOCUS_HP; S.starHp = STAR_HP;
-            S.hzT = D.hz[0]; S.waveT = D.wave[0];
+            S.hzT = D.hz[0] * HZ_GAP; S.waveT = D.wave[0];
             S.mode = 'play';
             battleButtons();
             api.msg(diff === 'normal' && !daily ? cfg.startMsg : D.tip + ' ' + cfg.startMsg);
@@ -443,7 +444,7 @@ function makeBattle(kind) {
                     }
                     else {
                         if (h.k === 'rogue') h.x = 0.55 - 0.8 * h.t / BATTLE_HAZARDS.rogue.dur;   // cruza de la mitad del carril hasta más allá de tu base
-                        if (h.t >= BATTLE_HAZARDS[h.k].dur) { if (h.k === 'multi') closeMulti(); S.hz = null; S.hzT = D.hz[1]; }
+                        if (h.t >= BATTLE_HAZARDS[h.k].dur) { if (h.k === 'multi') closeMulti(); S.hz = null; S.hzT = D.hz[1] * HZ_GAP; }
                     }
                 }
             }

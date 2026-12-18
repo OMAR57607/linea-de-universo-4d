@@ -164,3 +164,42 @@ test('contraste alto: se activa desde la portada y se recuerda', () => withGame(
     await startBattle(page, 'battle', 'normal');
     await page.evaluate(() => { const g = miniState.game; for (let i = 0; i < 200; i++) g.update(0.05); g.draw(document.querySelector('#mini canvas').getContext('2d')); });
 }));
+
+test('recorrido 3D: un nivel arranca y avanza varios cuadros sin errores', () => withGame({}, async page => {
+    // Se arranca sin pasar por el cuestionario previo, que tiene su propia ventana
+    const r = await page.evaluate(() => { currentLevel = 1; chosenBranch = 'balanced'; startNewGame(); for (let i = 0; i < 120; i++) stepFrame(1); return { w: currentW, state: gameState }; });
+    assert.equal(r.state, 'PLAYING'); assert.ok(Number.isFinite(r.w));
+}));
+
+test('ventanas de ayuda: guía científica, guía docente y progreso abren con contenido', () => withGame({}, async page => {
+    await page.locator('#btn-open-guide').click();
+    assert.ok((await page.locator('#guide-list').innerText()).includes('Magnetares'));
+    await page.keyboard.press('Escape');
+    await page.locator('[data-open-teachers]:visible').first().click();
+    const teachers = await page.locator('#teachers-body').innerText();
+    assert.ok(teachers.includes('Movimientos especiales') && teachers.includes('Informe del alumno'));
+    await page.keyboard.press('Escape');
+    await page.locator('#btn-open-progress').click();
+    assert.ok((await page.locator('#progress-body').innerText()).includes('Logros (0 de 10)'));
+}));
+
+test('sin conexión: tras la primera visita el juego vuelve a cargar desde la caché', async () => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ contentType: 'text/css', body: '' }));
+    await page.addInitScript(() => { try { localStorage.setItem('lu4d_intro_seen', '1'); } catch (e) { /* sin almacenamiento */ } });
+    try {
+        await page.goto(url, { waitUntil: 'load' });
+        // El juego solo registra el service worker en su sitio público; aquí se registra a mano para probarlo
+        await page.evaluate(() => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => true));
+        await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 15000 });
+        await context.setOffline(true);
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForFunction(() => typeof BATTLE_LEVELS !== 'undefined' && document.querySelector('[data-battle="1"]'));
+        assert.equal(await page.evaluate(() => typeof THREE), 'object');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('btn-battle')).backgroundColor), 'rgb(255, 209, 102)');
+        assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+});

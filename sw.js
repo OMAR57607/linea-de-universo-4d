@@ -4,6 +4,17 @@ const CACHE = 'lu4d-v15'; // v13: música generada por nivel y capa de detalle v
 // Recursos propios: se guardan todos al instalar. Three.js y el CSS de Tailwind ya no vienen de un CDN.
 const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
     'css/tailwind.css',
+    'js/audio.js',
+    'js/world-data.js',
+    'js/scene3d.js',
+    'js/minis.js',
+    'js/battle-data.js',
+    'js/battle.js',
+    'js/progress.js',
+    'js/game.js',
+    'js/teachers.js',
+    'js/quiz-lab.js',
+    'js/main.js',
     'vendor/three/three.min.js',
     'vendor/three/examples/js/shaders/CopyShader.js',
     'vendor/three/examples/js/shaders/LuminosityHighPassShader.js',
@@ -17,13 +28,12 @@ const EXTERNAL = [
 ];
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(CACHE).then(async cache => {
-        await cache.addAll(LOCAL);
-        // Recursos de otros dominios: se guardan uno por uno; si alguno falla, la instalación continúa
-        await Promise.all(EXTERNAL.map(url =>
-            fetch(new Request(url, { mode: 'no-cors' })).then(res => cache.put(url, res)).catch(() => {})
-        ));
-    }).then(() => self.skipWaiting()));
+    // La instalación solo espera a los recursos propios: así una red lenta o un dominio externo caído no la bloquean
+    event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(LOCAL)).then(() => self.skipWaiting()));
+    // Las fuentes (otro dominio) se intentan guardar aparte, sin esperar; si fallan, se guardarán al vuelo la próxima vez que carguen
+    caches.open(CACHE).then(cache => Promise.all(EXTERNAL.map(url =>
+        fetch(new Request(url, { mode: 'no-cors' })).then(res => cache.put(url, res)).catch(() => {})
+    ))).catch(() => {});
 });
 
 self.addEventListener('activate', event => {

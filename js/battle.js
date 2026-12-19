@@ -9,6 +9,7 @@ function makeBattle(kind) {
     title: cfg.title,
     skipLabel: 'Salir de la batalla',
     footMin: 104, fixedCanvas: true,
+    layout: 'compact battle',   // cabecera reducida y aviso con tope de alto: el campo de juego conserva su sitio en teléfonos
     create(api) {
         const { U, ORDER, E, L } = cfg;
         // Dificultad elegida (fácil, normal o reto): cambia la vida de las dos bases, el ritmo de enemigos y la frecuencia de fenómenos
@@ -34,7 +35,17 @@ function makeBattle(kind) {
         const FUSE_COST = [60, 110, 170, 240, cfg.finalCost];   // cuatro mejoras y, al final, el paso que cambia las reglas
         const Q_CD = 22;
         const TOP = 62;
-        const laneY = TOP + (api.H - TOP) * 0.6;
+        /**
+         * Alto del campo a la vista y altura del carril. El lienzo se mide al abrir la batalla, pero después el pie crece
+         * (botones de unidades, avisos largos) y recorta el lienzo por abajo, justo donde está el carril.
+         * Por eso, en cada cuadro, el campo se reacomoda a lo que queda visible y el carril nunca queda tapado.
+         */
+        const stageEl = document.getElementById('mini-canvas').parentElement;
+        let FH = api.H, laneY = TOP + (api.H - TOP) * 0.6;
+        function fit() {
+            FH = Math.max(TOP + 110, Math.min(api.H, stageEl.clientHeight || api.H));
+            laneY = TOP + (FH - TOP) * 0.6;
+        }
         const px = x => 38 + x * (api.W - 76);
         /** Dilatación gravitacional real: r va de 6.15 r_s (junto a tu estrella) a 1.15 r_s (junto al agujero negro). Sin agujero negro no hay efecto. */
         const holeDil = x => { if (!cfg.hole) return 1; const r = 1.15 + (1 - Math.max(0, Math.min(1, x))) * 5; return Math.sqrt(1 - 1 / r); };
@@ -644,6 +655,7 @@ function makeBattle(kind) {
         reset();
         return {
             get state() { return S; },
+            get laneY() { return laneY; },   // a la vista de las pruebas: el carril debe quedar dentro de la parte visible
             dil,
             update(dt) {
                 S.fx = S.fx.filter(f => (f.t += dt) < (f.flash ? 0.6 : f.ring ? 0.7 : 0.25));
@@ -710,7 +722,8 @@ function makeBattle(kind) {
                 else syncButtons();
             },
             draw(ctx) {
-                const W = api.W, H = api.H, tier = Math.min(S.tier, 4);
+                fit();   // el carril sigue a la parte visible del lienzo
+                const W = api.W, H = FH, tier = Math.min(S.tier, 4);
                 const t = performance.now() / 1000;
                 ctx.save();
                 if (S.shake > 0) ctx.translate(rnd(-1, 1) * S.shakeAmp * Math.min(1, S.shake * 4), rnd(-1, 1) * S.shakeAmp * Math.min(1, S.shake * 4));

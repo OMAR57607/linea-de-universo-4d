@@ -1,5 +1,5 @@
 // Línea de Universo 4D · js/voyage-data.js
-// Campaña «Del primer vuelo a las estrellas»: capítulos, narración, preguntas, obstáculos, mejoras e ideas de cada época.
+// Campaña «Del primer vuelo a las estrellas»: capítulos, narración, preguntas, obstáculos, mejoras, ideas y armas de cada época.
 // Se carga como script clásico, en el orden indicado en index.html: comparte el ámbito global con los demás archivos.
 
 /**
@@ -29,7 +29,7 @@ const VOYAGE_FOES = {
 /**
  * Mejoras de la nave: se compran entre capítulos con la energía recogida. cost: precio de cada grado.
  * La energía está medida para que acertar la pregunta de cada capítulo (+40) pese: sin aciertos no alcanza para todas las mejoras.
- * Además de estas piezas, cada época ofrece una idea (VOYAGE_IDEAS, más abajo): se pagan con la misma energía.
+ * Además de estas piezas, cada época ofrece una idea (VOYAGE_IDEAS, más abajo) y un complemento de arma (VOYAGE_WEAPONS): se pagan con la misma energía.
  */
 const VOYAGE_UPGRADES = [
     { id: 'rate',  n: 'Cadencia', cost: [50, 90, 140],  tip: 'Dispara más seguido.' },
@@ -69,6 +69,40 @@ const VOYAGE_IDEAS = [
     { id: 'tiempo', n: 'El tiempo es relativo', who: 'Albert Einstein · 1905', tag: 'hecho', cost: 180,
       text: 'Einstein dedujo en 1905 que un reloj en movimiento marcha más despacio visto desde fuera. Se comprobó en 1971 con relojes atómicos a bordo de aviones, y los satélites de navegación lo corrigen cada día para no equivocarse de posición.',
       fx: 'los disparos enemigos te llegan un 22 % más lentos.' }
+];
+
+/**
+ * Complementos de armas: uno por capítulo, en el mismo orden; se desbloquea al llegar a su capítulo.
+ * Son armas «conceptuales»: cada una nace de un concepto real de física o de técnica, y su efecto en el juego es siempre una METÁFORA de él.
+ * Se compran una vez con energía y la nave lleva UNA equipada (se cambia gratis en la ficha). Disparan solas, aparte de los cañones.
+ * n: nombre (corto, cabe en el campo) · tag: clave de VOYAGE_TAGS (si el concepto es hecho, hipótesis o ficción) · cost: energía
+ * text: el concepto, con sus datos comprobados · fx: lo que hace en el juego · El efecto de cada id está en js/voyage.js (busca «ARM.<id>»).
+ */
+const VOYAGE_WEAPONS = [
+    { id: 'helice', n: 'Hélices', tag: 'hecho', cost: 40,
+      text: 'Los hermanos Wright no encontraron datos sobre hélices de barco que sirvieran para el aire, así que trataron la hélice como un ala que gira. Las suyas, talladas en madera en 1903, aprovechaban según sus cálculos unos dos tercios de la fuerza del motor: mucho más que las de su tiempo.',
+      fx: 'dos disparos laterales, en diagonal, abren el abanico de tiro.' },
+    { id: 'sonico', n: 'Estampido sónico', tag: 'hecho', cost: 70,
+      text: 'Un avión más rápido que el sonido arrastra una onda de presión en forma de cono. Al pasar por encima de alguien suena como un trueno: es el estampido sónico. En 1947 el X-1 de Chuck Yeager fue el primer avión que superó la velocidad del sonido en vuelo nivelado y controlado.',
+      fx: 'cada pocos segundos sale un cono de presión hacia delante que daña todo lo que alcanza.' },
+    { id: 'orbita', n: 'Satélite en órbita', tag: 'hecho', cost: 90,
+      text: 'Isaac Newton imaginó en 1687 un cañón en lo alto de una montaña: si la bala fuera lo bastante rápida, caería sin llegar nunca al suelo, dando la vuelta a la Tierra. Eso es una órbita. El Sputnik la hizo realidad en 1957, y Gagarin dio la primera vuelta con tripulación en 1961, a unos 27 000 km/h.',
+      fx: 'un pequeño satélite gira alrededor de tu nave: deshace lo que toca y frena los disparos enemigos.' },
+    { id: 'laser', n: 'Rayo láser', tag: 'hecho', cost: 110,
+      text: 'Theodore Maiman encendió el primer láser en 1960: luz de un solo color con todas sus ondas a la par. El Apolo 11 dejó en la Luna un espejo especial y desde la Tierra se le apunta con láseres: así se mide la distancia a la Luna con un error de pocos centímetros o menos.',
+      fx: 'cada pocos segundos un rayo recto daña todo lo que haya en tu columna.' },
+    { id: 'rumbo', n: 'Corrección de rumbo', tag: 'hecho', cost: 130,
+      text: 'Las Voyager, lanzadas en 1977, no van en línea recta sin más: desde la Tierra se calculan pequeños encendidos de motor para corregir su trayectoria, llamados maniobras de corrección. Con unos pocos metros por segundo de cambio se acierta en un planeta a cientos de millones de kilómetros.',
+      fx: 'disparos que corrigen su rumbo solos y buscan el obstáculo más cercano.' },
+    { id: 'antimateria', n: 'Carga de antimateria', tag: 'hipotesis', cost: 150,
+      text: 'HECHO: cuando la materia se encuentra con su antimateria, ambas se aniquilan y toda su masa se vuelve energía (Dirac la predijo en 1928, Anderson la descubrió en 1932). HIPÓTESIS: usarla como combustible o arma. Hoy solo se fabrican cantidades diminutas.',
+      fx: 'una carga lenta que, al tocar algo, se aniquila y daña todo lo que está alrededor.' },
+    { id: 'escudo', n: 'Escudo magnético', tag: 'hipotesis', cost: 170,
+      text: 'HECHO: el campo magnético de la Tierra desvía buena parte de las partículas con carga que llegan del Sol; las auroras son lo que se cuela por los polos, y en 1958 James Van Allen descubrió los cinturones donde quedan atrapadas. HIPÓTESIS: rodear una nave con su propio campo magnético para proteger a la tripulación. Se ha estudiado, pero nadie lo ha llevado al espacio.',
+      fx: 'el escudo acumula hasta tres cargas; cada una devuelve un disparo enemigo que se acerque.' },
+    { id: 'agujero', n: 'Microagujero negro', tag: 'ficcion', cost: 190,
+      text: 'HIPÓTESIS: Stephen Hawking calculó en 1974 que los agujeros negros pierden masa poco a poco y que uno diminuto se evaporaría. No se ha observado. FICCIÓN: llevar uno en una nave. Lo comprobado es que un agujero negro atrapa lo que se le acerca demasiado, incluida la luz.',
+      fx: 'lanzas una mota oscura que atrae obstáculos y disparos y los deshace durante unos segundos.' }
 ];
 
 /** Narración que abre y cierra la campaña. La voz es la de un cronista de un futuro inventado */

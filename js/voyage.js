@@ -1,6 +1,6 @@
 // Línea de Universo 4D · js/voyage.js
 // Campaña «Del primer vuelo a las estrellas»: juego vertical en el que se pilota una nave arrastrando el dedo; la nave dispara sola.
-// Entre capítulo y capítulo, una narración y una pregunta. Los datos (capítulos, obstáculos, mejoras, ideas) están en js/voyage-data.js.
+// Entre capítulo y capítulo, una narración y una pregunta. Los datos (capítulos, obstáculos, mejoras, ideas, armas) están en js/voyage-data.js.
 // Se carga como script clásico, en el orden indicado en index.html: comparte el ámbito global con los demás archivos.
 
 const VOYAGE_KEY = 'lu4d_voyage';
@@ -8,6 +8,7 @@ const VOYAGE_KEY = 'lu4d_voyage';
  * Avance guardado de la campaña (solo en este dispositivo).
  * ch: capítulo por jugar (0 a 7) · max: capítulo más avanzado al que se ha llegado · up: grado de cada mejora
  * energy: energía sin gastar · pulse: pulsos disponibles · done: veces que se ha completado · ideas: ideas de época adoptadas (sus id)
+ * arms: complementos de armas comprados (sus id) · arm: el que va equipado ('' si ninguno)
  */
 function voyageLoad() {
     const s = lu4dStore.get(VOYAGE_KEY, null) || {}, N = VOYAGE_CHAPTERS.length;
@@ -15,7 +16,9 @@ function voyageLoad() {
     const up = {};
     VOYAGE_UPGRADES.forEach(u => { up[u.id] = int(s.up && s.up[u.id], 0, u.cost.length, 0); });
     const ideas = Array.isArray(s.ideas) ? VOYAGE_IDEAS.map(d => d.id).filter(id => s.ideas.includes(id)) : [];
-    return { ch: int(s.ch, 0, N - 1, 0), max: int(s.max, 0, N, 0), up, energy: int(s.energy, 0, 9999, 0), pulse: int(s.pulse, 0, 3, 1), done: int(s.done, 0, 9999, 0), ideas };
+    const arms = Array.isArray(s.arms) ? VOYAGE_WEAPONS.map(d => d.id).filter(id => s.arms.includes(id)) : [];
+    const arm = arms.includes(s.arm) ? s.arm : '';   // solo se puede llevar equipada un arma comprada
+    return { ch: int(s.ch, 0, N - 1, 0), max: int(s.max, 0, N, 0), up, energy: int(s.energy, 0, 9999, 0), pulse: int(s.pulse, 0, 3, 1), done: int(s.done, 0, 9999, 0), ideas, arms, arm };
 }
 /** Abre la campaña; al salir vuelve a la portada con el avance actualizado */
 function startVoyage() {
@@ -143,7 +146,8 @@ MINIS.voyage = {
         const S = { mode: 'title', ci: save.ch, T: 0, t: 0, help: 0, energy: save.energy, pulse: save.pulse,
                     foes: [], shots: [], bolts: [], haz: [], parts: [], floats: [], boss: null, bossDone: false, clearT: 0,
                     acc: 0, hazT: 0, hazSeen: false, wind: 0, windTo: 0, windT: 0, shake: 0, ring: 0, fired: 0, kills: 0, musL: -1,
-                    beat: 0, waveT: 0, stage: false, moved: false, storm: 0 };   // storm: segundos con el obstáculo final delante (funde su fondo)   // beat: hitos alcanzados · waveT: cuenta atrás de la formación · stage: etapa de reserva
+                    beat: 0, waveT: 0, stage: false, moved: false, storm: 0,
+                    arm: '', armCool: 0, cones: [], beam: null, orbA: 0, shield: 0, motes: [], blasts: [] };   // complemento de arma equipado y lo que va dejando en el campo   // storm: segundos con el obstáculo final delante (funde su fondo)   // beat: hitos alcanzados · waveT: cuenta atrás de la formación · stage: etapa de reserva
 
         // ---------- Cabecera y botones ----------
         const root = $('mini');
@@ -174,7 +178,7 @@ MINIS.voyage = {
             if (started) list.push({ label: confirmReset ? '¿Seguro? Borra avance y mejoras' : 'Empezar de nuevo', fn: () => {
                 if (!confirmReset) { titleButtons(true); return; }
                 lu4dStore.del(VOYAGE_KEY); save = voyageLoad(); S.ci = 0; S.help = 0; S.energy = save.energy; S.pulse = save.pulse;
-                api.msg('Avance de la campaña borrado, con sus mejoras e ideas. Tus respuestas y logros siguen en el informe.'); titleButtons(false);
+                api.msg('Avance de la campaña borrado, con sus mejoras, ideas y armas. Tus respuestas y logros siguen en el informe.'); titleButtons(false);
             } });
             wide([api.buttons(list)[0]]);
         }
@@ -198,18 +202,22 @@ MINIS.voyage = {
         }
         function storyButtons() {
             const idea = VOYAGE_IDEAS[S.ci], own = save.ideas.includes(idea.id);
+            const arm = armOf(save.arm), fresh = armNew();
             const list = [{ label: 'Despegar', primary: true, fn: startChapter },
-                          { label: `Idea: ${idea.n} · ${own ? 'adoptada ✓' : idea.cost || 'gratis'}`, fn: () => showIdea(S.ci) }];
+                          { label: `Idea: ${idea.n} · ${own ? 'adoptada ✓' : idea.cost || 'gratis'}`, fn: () => showIdea(S.ci) },
+                          { label: `Arma: ${arm ? arm.n : 'ninguna'}${fresh ? ` · ${fresh} disponible${fresh > 1 ? 's' : ''}` : ''}`, fn: () => showArm(arm ? VOYAGE_WEAPONS.indexOf(arm) : Math.min(S.ci, armTop())) }];
             VOYAGE_UPGRADES.forEach(u => {
                 const lv = save.up[u.id], cost = u.cost[lv];
                 list.push({ label: cost == null ? `${u.n}: al máximo` : `${u.n} ${lv + 1} · ${cost}`, fn: () => buy(u) });
             });
             const els = api.buttons(list);
-            wide([els[0], els[1]]);
+            wide([els[0], els[1], els[2]]);
             if (!own && S.energy >= idea.cost) els[1].style.borderColor = '#ffd166';   // se puede adoptar ya: se destaca
             els[1].setAttribute('aria-label', `Idea de la época: ${idea.n}, de ${idea.who}. ${own ? 'Ya adoptada.' : idea.cost ? `Cuesta ${idea.cost} de energía.` : 'Gratis.'} Abre su explicación.`);
+            if (fresh) els[2].style.borderColor = '#ffd166';   // hay un arma de una época alcanzada que ya se puede comprar
+            els[2].setAttribute('aria-label', `Complementos de armas. ${arm ? `Equipada: ${arm.n}.` : 'Ninguna equipada.'} Tienes ${save.arms.length} de ${VOYAGE_WEAPONS.length}${fresh ? `; ${fresh} más se pueden comprar ya` : ''}. Abre el arsenal.`);
             VOYAGE_UPGRADES.forEach((u, i) => {
-                const e = els[i + 2], cost = u.cost[save.up[u.id]];
+                const e = els[i + 3], cost = u.cost[save.up[u.id]];
                 e.style.flex = '1 1 40%';
                 const icon = VOYAGE_ART.get('icon-' + u.id);   // icono en pixel art, si ya cargó
                 if (icon) { const im = new Image(); im.src = icon.img.src; im.alt = ''; im.className = 'px-icon'; e.prepend(im); e.style.padding = '8px 6px'; }
@@ -249,6 +257,39 @@ MINIS.voyage = {
             showIdea(i);
         }
 
+        /**
+         * Arsenal: complementos de armas. Cada uno nace de un concepto real (se lee antes de comprarlo) y hace algo distinto en vuelo.
+         * Se desbloquea uno por capítulo alcanzado; se compra una vez y se lleva uno equipado, que se cambia gratis.
+         */
+        const armOf = id => VOYAGE_WEAPONS.find(d => d.id === id) || null;
+        const armTop = () => Math.min(N - 1, Math.max(save.max, S.ci));   // último complemento desbloqueado
+        /** Armas desbloqueadas, sin comprar, que ya alcanzan con la energía (para destacar el botón de la ficha) */
+        const armNew = () => VOYAGE_WEAPONS.slice(0, armTop() + 1).filter(d => !save.arms.includes(d.id) && S.energy >= d.cost).length;
+        function showArm(i) {
+            const a = VOYAGE_WEAPONS[i], own = save.arms.includes(a.id), on = save.arm === a.id, top = armTop();
+            head(`Arsenal · ${i + 1} de ${VOYAGE_WEAPONS.length} · ${CH[i].year} · ${VOYAGE_TAGS[a.tag].n}`, a.n);
+            api.goal(a.text);
+            const later = top < VOYAGE_WEAPONS.length - 1 ? ` La siguiente se desbloquea en el capítulo ${top + 2}.` : '';
+            api.msg(`En el juego (metáfora): ${a.fx} ${on ? 'Va equipada: dispara sola en cada capítulo.' : own ? 'Ya es tuya: equípala para llevarla.' : `Cuesta ${a.cost} de energía; tienes ${Math.floor(S.energy)}.`} Solo se lleva un arma a la vez.${later}`);
+            const list = [{ label: on ? 'Quitar el arma' : own ? 'Equipar' : `Comprar y equipar · ${a.cost}`, primary: !on, fn: () => (on ? equip('') : own ? equip(a.id) : buyArm(i)) }];
+            if (top > 0) list.push({ label: '◀ Anterior', fn: () => showArm((i + top) % (top + 1)) }, { label: 'Siguiente ▶', fn: () => showArm((i + 1) % (top + 1)) });
+            list.push({ label: 'Volver a la ficha', fn: () => showStory(S.ci) });
+            const els = api.buttons(list);
+            wide([els[0]]);
+            els[0].disabled = !own && S.energy < a.cost;
+            function equip(id) {
+                save.arm = id; persist(); sfx.fx('select');
+                showArm(i);
+            }
+        }
+        function buyArm(i) {
+            const a = VOYAGE_WEAPONS[i];
+            if (save.arms.includes(a.id) || S.energy < a.cost) return;
+            S.energy -= a.cost; save.arms.push(a.id); save.arm = a.id; save.energy = Math.floor(S.energy); persist();
+            sfx.fx('upgrade');
+            showArm(i);
+        }
+
         // ---------- Mando: arrastre, pulso sobre el campo y teclado ----------
         // Sin botones debajo del campo: la nave se mueve arrastrando el dedo por cualquier parte y dispara sola.
         /** Botón «PULSO», dibujado sobre el campo abajo a la izquierda. Devuelve su caja en píxeles del lienzo */
@@ -273,6 +314,7 @@ MINIS.voyage = {
             VOYAGE_IDEAS.forEach(d => { I[d.id] = save.ideas.includes(d.id); });
             S.beat = 0; S.waveT = 0; S.stage = I.etapas; S.moved = false; S.storm = 0;
             S.foes.length = S.shots.length = S.bolts.length = S.haz.length = S.parts.length = S.floats.length = 0;
+            S.arm = ARM[save.arm] ? save.arm : ''; S.armCool = 1; S.cones.length = S.motes.length = S.blasts.length = 0; S.beam = null; S.orbA = 0; S.shield = 0;
             P.x = 50; P.max = st.max; P.hp = st.max; P.inv = 1.2; P.cool = 0; P.tilt = 0; P.wingCool = 0;
             release();
             head(`${S.ci + 1}/${N} · ${ch.title}`, ch.title, true);
@@ -348,6 +390,98 @@ MINIS.voyage = {
             }
             const def = VOYAGE_FOES[f.k];
             S.kills++; burst(f.x, f.y, '#ff9d85', def.r > 5 ? 16 : 7); gain(def.e + (I.asistencia ? 1 : 0), f.x, f.y); sfx.fx('kill', 0, f.x / 100);   // I.asistencia (Minovitch y Flandro): +1 de energía
+        }
+
+        // ---------- Complementos de armas (VOYAGE_WEAPONS) ----------
+        // Cada arma es una estrategia con su recarga: every (segundos entre usos; 0, actúa siempre) · fire (al usarse) · tick (en cada paso, opcional)
+        // aim: solo se usa si hay algo delante, como las escoltas. Los números están medidos para sumar, no para sustituir a los cañones.
+        const shotOf = (x, y, ang, speed, d, extra) => Object.assign({ x, y, vx: Math.sin(ang) * speed, vy: -Math.cos(ang) * speed, d, p: 0 }, extra);
+        const targets = () => S.foes.filter(f => f.hp > 0).concat(S.boss ? [S.boss] : []);
+        const radiusOf = f => (f === S.boss ? f.r : VOYAGE_FOES[f.k].r);
+        const ARM = {
+            // Hélices (Wright): dos disparos en diagonal que abren el abanico
+            helice: { every: 0.8, aim: true, fire() { [-0.6, 0.6].forEach(a => S.shots.push(shotOf(P.x + Math.sign(a) * 2.6, P.y - 2, a, 120, 7, { p: I.luz ? 1 : 0 }))); } },
+            // Estampido sónico: un cono de presión que avanza y daña una vez a cada cosa que alcanza
+            sonico: { every: 2.4, aim: true, fire() { S.cones.push({ x: P.x, y: P.y - 3, r: 2, hit: [] }); sfx.fx('flip'); },
+                tick(dt) {
+                    S.cones = S.cones.filter(c => {
+                        c.r += 62 * dt;
+                        targets().forEach(f => {
+                            const dx = f.x - c.x, dy = f.y - c.y, d = Math.hypot(dx, dy);
+                            if (dy < 0 && Math.abs(dx) <= -dy * 0.8 + 2 && Math.abs(d - c.r) < 2.5 + radiusOf(f) && !c.hit.includes(f)) { c.hit.push(f); damage(f, 16); }
+                        });
+                        return c.r < 38;
+                    });
+                } },
+            // Satélite en órbita (Newton): gira alrededor de la nave, deshace lo que toca y para los disparos enemigos
+            orbita: { every: 0,
+                tick(dt) {
+                    S.orbA += dt * 4.2;
+                    const o = orbPos();
+                    targets().forEach(f => { if (Math.hypot(f.x - o.x, f.y - o.y) < radiusOf(f) + 1.6 && !(f.orbT > S.t)) { f.orbT = S.t + 0.4; damage(f, 12); sfx.fx('hit1', 0, o.x / 100); } });
+                    S.bolts = S.bolts.filter(b => {
+                        if (Math.hypot(b.x - o.x, b.y - o.y) >= b.r + 1.5) return true;
+                        burst(b.x, b.y, '#8fd8ff', 3, 12);   // el satélite se interpone: el disparo enemigo se deshace
+                        return false;
+                    });
+                } },
+            // Rayo láser (Maiman): un instante de luz recta que daña todo lo que haya en la columna de la nave
+            laser: { every: 2.8, aim: true, fire() {
+                    S.beam = { x: P.x, y: P.y - 4, t: 0.3 };
+                    targets().forEach(f => { if (f.y < P.y && Math.abs(f.x - P.x) < radiusOf(f) + 1.2) { damage(f, 22); burst(P.x, f.y, '#ff8ad8', 3, 16); } });
+                    sfx.fx('flare');
+                },
+                tick(dt) { if (S.beam && (S.beam.t -= dt) <= 0) S.beam = null; } },
+            // Corrección de rumbo (Voyager): disparos que buscan solos el obstáculo más cercano (ver tickShots)
+            rumbo: { every: 1.3, aim: true, fire() { S.shots.push(shotOf(P.x, P.y - 4, 0, 90, 14, { home: true })); } },
+            // Carga de antimateria: lenta; al tocar algo se aniquila y daña alrededor (ver explode)
+            antimateria: { every: 3.6, aim: true, fire() { S.shots.push(shotOf(P.x, P.y - 4, 0, 70, 10, { blast: 12 })); } },
+            // Escudo magnético: acumula hasta tres cargas; cada una devuelve un disparo enemigo que se acerque
+            escudo: { every: 1.5, fire() { S.shield = Math.min(3, S.shield + 1); },
+                tick() {
+                    if (S.shield <= 0) return;
+                    S.bolts = S.bolts.filter(b => {
+                        if (S.shield <= 0 || Math.hypot(b.x - P.x, b.y - P.y) > 7.5) return true;
+                        S.shield--; S.shots.push(shotOf(b.x, b.y, Math.atan2(-b.vx, b.vy), 110, 12));   // vuelve por donde vino
+                        burst(b.x, b.y, '#8fd8ff', 5, 18); sfx.fx('jump', 0, b.x / 100);
+                        return false;
+                    });
+                } },
+            // Microagujero negro (ficción): una mota que sube, se para y durante unos segundos atrae y deshace lo que se acerca
+            agujero: { every: 6, aim: true, fire() { S.motes.push({ x: P.x, y: P.y - 4, ty: Math.max(10, P.y - 34), life: 3 }); sfx.fx('swallow'); },
+                tick(dt) {
+                    S.motes = S.motes.filter(m => {
+                        if (m.y > m.ty) { m.y = Math.max(m.ty, m.y - 40 * dt); return true; }
+                        m.life -= dt;
+                        S.foes.forEach(f => {
+                            const dx = m.x - f.x, dy = m.y - f.y, d = Math.hypot(dx, dy);
+                            if (d < 20 && d > 0.5) { const k = 28 * dt; f.x += dx / d * k; f.y += dy / d * k; if (f.x0 != null) f.x0 += dx / d * k; }   // tira más que lo que cae un obstáculo
+                            if (d < 4.5 + VOYAGE_FOES[f.k].r * 0.5) damage(f, 60 * dt);
+                        });
+                        if (S.boss && Math.hypot(S.boss.x - m.x, S.boss.y - m.y) < S.boss.r + 6) damage(S.boss, 20 * dt);
+                        S.bolts = S.bolts.filter(b => Math.hypot(b.x - m.x, b.y - m.y) >= 9);
+                        return m.life > 0;
+                    });
+                } }
+        };
+        /** Posición del satélite en órbita: una elipse algo aplastada, para que no tape la nave */
+        const orbPos = () => ({ x: P.x + Math.cos(S.orbA) * 8, y: P.y + Math.sin(S.orbA) * 6 });
+        function tickArm(dt) {
+            const a = ARM[S.arm];
+            if (!a) return;
+            if (a.every && (S.armCool -= dt) <= 0) {
+                if (a.aim && !S.foes.length && !S.boss) S.armCool = 0;   // espera a que haya algo delante: dispara en cuanto aparezca
+                else if (S.arm === 'escudo' && S.shield >= 3) S.armCool = 0;
+                else { S.armCool = a.every; a.fire(); }
+            }
+            if (a.tick) a.tick(dt);
+        }
+        /** Carga de antimateria al tocar algo: se aniquila y daña a todo lo que hay a su alrededor */
+        function explode(b) {
+            S.foes.forEach(o => { if (o.hp > 0 && Math.hypot(o.x - b.x, o.y - b.y) < b.blast + VOYAGE_FOES[o.k].r) damage(o, 30); });
+            if (S.boss && Math.hypot(S.boss.x - b.x, S.boss.y - b.y) < b.blast + S.boss.r) damage(S.boss, 30);
+            burst(b.x, b.y, '#ff8ad8', 18, 40); burst(b.x, b.y, '#ffffff', 8, 24); sfx.fx('annih'); shake(0.15);
+            S.blasts.push({ x: b.x, y: b.y, r: b.blast, t: 0 });
         }
 
         /** Mecánica propia de la época: viento, ondas de choque, pozos de gravedad o polvo relativista */
@@ -493,13 +627,15 @@ MINIS.voyage = {
             const wells = S.haz.some(h => h.k === 'well');
             S.shots = S.shots.filter(b => {
                 if (wells) { const [ax, ay] = wellPull(b.x, b.y, 170); b.vx += ax * dt; b.vy += ay * dt; }   // la gravedad curva la trayectoria
+                if (b.home) steer(b, dt);   // «Corrección de rumbo»: gira poco a poco hacia el obstáculo más cercano
                 b.x += b.vx * dt; b.y += b.vy * dt;
                 if (b.y < -4 || b.y > FH + 4 || b.x < -4 || b.x > 104) return false;
                 const B = S.boss;
-                if (B && Math.hypot(b.x - B.x, b.y - B.y) < B.r + 0.9) { damage(B, b.d); burst(b.x, b.y, '#fff', 2, 14); return false; }
+                if (B && Math.hypot(b.x - B.x, b.y - B.y) < B.r + 0.9) { damage(B, b.d); burst(b.x, b.y, '#fff', 2, 14); if (b.blast) explode(b); return false; }
                 for (const f of S.foes) {
                     if (f !== b.last && f.hp > 0 && Math.hypot(b.x - f.x, b.y - f.y) < VOYAGE_FOES[f.k].r + 0.9) {
                         damage(f, b.d); burst(b.x, b.y, '#fff', 2, 14); sfx.fx('hit1', 0, b.x / 100);
+                        if (b.blast) { explode(b); return false; }
                         // I.choque (Mach): el impacto suelta una pequeña onda que daña a los obstáculos pegados
                         if (I.choque) S.foes.forEach(o => { if (o !== f && o.hp > 0 && Math.hypot(o.x - b.x, o.y - b.y) < VOYAGE_FOES[o.k].r + 6) damage(o, 4); });
                         // I.luz: el disparo atraviesa el primer obstáculo y sigue
@@ -516,7 +652,18 @@ MINIS.voyage = {
                 return b.y > -6 && b.y < FH + 6 && b.x > -6 && b.x < 106;
             });
         }
+        /** Gira la velocidad de un disparo guiado hacia el obstáculo más cercano que tenga delante (como mucho 3.5 rad/s) */
+        function steer(b, dt) {
+            let best = null, bd = 1e9;
+            targets().forEach(f => { const d = Math.hypot(f.x - b.x, f.y - b.y); if (f.y < b.y + 6 && d < bd) { bd = d; best = f; } });
+            if (!best) return;
+            const sp = Math.hypot(b.vx, b.vy), cur = Math.atan2(b.vy, b.vx), want = Math.atan2(best.y - b.y, best.x - b.x);
+            let da = want - cur; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+            const a = cur + clamp(da, -3.5 * dt, 3.5 * dt);
+            b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
+        }
         function tickFx(dt) {
+            S.blasts = S.blasts.filter(e => (e.t += dt) < 0.35);
             S.parts = S.parts.filter(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t < p.life; });
             S.floats = S.floats.filter(f => (f.t += dt) < 0.9);
             S.shake = Math.max(0, S.shake - dt);
@@ -528,7 +675,7 @@ MINIS.voyage = {
             if (S.mode !== 'play') { tickFx(dt); return; }
             const FH = viewH();
             S.t += dt;
-            tickPlayer(dt, FH); tickHazard(dt, FH); tickFoes(dt, FH); tickShots(dt, FH); tickFx(dt);
+            tickPlayer(dt, FH); tickArm(dt); tickHazard(dt, FH); tickFoes(dt, FH); tickShots(dt, FH); tickFx(dt);
             if (S.mode !== 'play') return;   // la nave cayó en este mismo paso
             const L = P.hp < P.max * 0.3 ? 2 : (S.boss || S.foes.length >= 7) ? 1 : 0;
             if (L !== S.musL) { S.musL = L; sfx.music(CH[S.ci].music, L); }
@@ -743,6 +890,44 @@ MINIS.voyage = {
                 }
             });
         }
+        /** Lo que deja en el campo el complemento de arma equipado: conos, rayo, satélite, escudo, motas y cargas */
+        function drawArm(ctx, FH) {
+            const t = REDUCED ? 0 : S.T;
+            S.shots.forEach(b => {   // disparos guiados (naranja) y cargas de antimateria (rosa, con halo)
+                if (b.home) mDot(ctx, px(b.x), px(b.y), Math.max(2.2, px(0.8)), '#ffb35c');
+                else if (b.blast) { ctx.globalAlpha = 0.35; mDot(ctx, px(b.x), px(b.y), px(2.2), '#ff8ad8'); ctx.globalAlpha = 1; mDot(ctx, px(b.x), px(b.y), Math.max(2.5, px(1)), '#ffe3f4'); }
+            });
+            S.cones.forEach(c => {   // cono de presión: un arco que se abre hacia delante y se desvanece
+                ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 2.5; ctx.globalAlpha = Math.max(0, 0.9 - c.r / 42);
+                ctx.beginPath(); ctx.arc(px(c.x), px(c.y), px(c.r), -Math.PI / 2 - 0.67, -Math.PI / 2 + 0.67); ctx.stroke();
+                ctx.globalAlpha = 1;
+            });
+            if (S.beam) {
+                const a = S.beam.t / 0.3, x = px(S.beam.x);
+                ctx.globalAlpha = 0.35 * a; ctx.fillStyle = '#ff8ad8'; ctx.fillRect(x - px(1.6), 0, px(3.2), px(S.beam.y));
+                ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, 0, 2, px(S.beam.y));
+                ctx.globalAlpha = 1;
+            }
+            S.blasts.forEach(e => { ctx.strokeStyle = '#ff8ad8'; ctx.lineWidth = 3; ctx.globalAlpha = 1 - e.t / 0.35; ctx.beginPath(); ctx.arc(px(e.x), px(e.y), px(e.r * (0.4 + e.t / 0.35 * 0.6)), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; });
+            S.motes.forEach(m => {   // mota oscura con anillos que giran hacia dentro
+                const x = px(m.x), y = px(m.y), parked = m.y <= m.ty;
+                if (parked) for (let i = 1; i <= 3; i++) { const k = ((i / 3 + t * 0.8) % 1); ctx.strokeStyle = '#c9a6ff'; ctx.globalAlpha = 0.5 * k; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, px(4 + 14 * k), 0, 7); ctx.stroke(); }
+                ctx.globalAlpha = 1; mDot(ctx, x, y, px(parked ? 2.4 : 1.6), '#05060c');
+                ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, px(parked ? 2.4 : 1.6), 0, 7); ctx.stroke();
+            });
+            if (S.mode !== 'play') return;
+            if (S.arm === 'orbita') {
+                const o = orbPos();
+                ctx.strokeStyle = '#8fd8ff'; ctx.globalAlpha = 0.18; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(px(P.x), px(P.y), px(8), px(6), 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+                mDot(ctx, px(o.x), px(o.y), Math.max(2.5, px(1.1)), '#dfe6f2');
+                ctx.fillStyle = '#8fd8ff'; ctx.fillRect(px(o.x) - px(2), px(o.y) - 1, px(4), 2);   // paneles solares
+            }
+            if (S.arm === 'escudo' && S.shield > 0) {   // un arco por carga alrededor de la nave
+                ctx.strokeStyle = '#8fd8ff'; ctx.lineWidth = 2; ctx.globalAlpha = 0.75;
+                for (let i = 0; i < S.shield; i++) { const a0 = t * 1.5 + i * 2.094; ctx.beginPath(); ctx.arc(px(P.x), px(P.y), px(7.5), a0, a0 + 1.5); ctx.stroke(); }
+                ctx.globalAlpha = 1;
+            }
+        }
         function hud(ctx, ch) {
             const tag = tagOf(ch), bw = FW * 0.34, hp = clamp(P.hp / P.max, 0, 1);
             // Avance del capítulo: filete superior
@@ -773,6 +958,18 @@ MINIS.voyage = {
             ctx.strokeStyle = chipPtr ? '#ffd166' : ready ? '#8fd8ff' : '#3a4256'; ctx.lineWidth = 1.5; mRound(ctx, cx, c.y, c.w, c.h, 12); ctx.stroke();
             mMono(ctx, `PULSO ×${S.pulse}`, cx + c.w / 2, c.y + c.h / 2, 12, ready ? '#eef1f6' : '#94a3b8', 'center', 600);
             ctx.globalAlpha = 1;
+            // Arma equipada: nombre y recarga abajo a la derecha (solo se lee; no es un botón)
+            const arm = armOf(S.arm);
+            if (arm) {
+                const a = ARM[S.arm], rx = FW - 8, ry = c.y + c.h / 2 - 7, bw2 = 64;
+                const full = !a.every ? 1 : S.arm === 'escudo' ? S.shield / 3 : clamp(1 - S.armCool / a.every, 0, 1);
+                const hidden = px(P.x + 13) > rx - bw2 && px(P.y + 6) > c.y;   // si la nave pasa por debajo, se aclara
+                ctx.globalAlpha = hidden ? 0.3 : 0.9;
+                mMono(ctx, arm.n.toUpperCase() + (S.arm === 'escudo' ? ` ×${S.shield}` : ''), rx, ry, 10, VOYAGE_TAGS[arm.tag].c, 'right', 600);
+                ctx.fillStyle = '#1c2233'; mRound(ctx, rx - bw2, ry + 8, bw2, 4, 2); ctx.fill();
+                ctx.fillStyle = full >= 1 ? '#ffd166' : '#8b98b5'; mRound(ctx, rx - bw2, ry + 8, Math.max(2, bw2 * full), 4, 2); ctx.fill();
+                ctx.globalAlpha = 1;
+            }
             // Recordatorio del mando hasta el primer movimiento
             if (!S.moved && S.t < 8 && S.mode === 'play') {
                 ctx.globalAlpha = REDUCED ? 0.9 : 0.55 + 0.4 * Math.sin(S.T * 5);
@@ -786,7 +983,7 @@ MINIS.voyage = {
             drawShip(ctx, ch, FW / 2, cy + Math.sin(S.T * 1.4) * (REDUCED ? 0 : 3), r, Math.sin(S.T * 0.8) * 0.3, 1);
             if (S.mode === 'quiz') mMono(ctx, 'CAPÍTULO SUPERADO', FW / 2, Math.max(12, cy - r * 2.2), 11, '#6ee7b7', 'center', 600);
             if (S.mode === 'story') {
-                mMono(ctx, `ENERGÍA ${Math.floor(S.energy)} · PULSOS ${S.pulse} · IDEAS ${save.ideas.length}/${VOYAGE_IDEAS.length}`, FW / 2, Math.max(12, cy - r * 2.2), 11, '#ffd166', 'center', 600);
+                mMono(ctx, `ENERGÍA ${Math.floor(S.energy)} · PULSOS ${S.pulse} · IDEAS ${save.ideas.length}/${VOYAGE_IDEAS.length} · ARMAS ${save.arms.length}/${VOYAGE_WEAPONS.length}`, FW / 2, Math.max(12, cy - r * 2.2), 11, '#ffd166', 'center', 600);
                 mMono(ctx, ch.year, FW / 2, Math.min(px(FH) - 10, cy + r * 2.2), 12, tagOf(ch).c, 'center', 600);
             }
         }
@@ -803,7 +1000,8 @@ MINIS.voyage = {
             S.foes.forEach(f => drawFoe(ctx, f, VOYAGE_FOES[f.k].r, f.k, S.T));
             if (S.boss) drawFoe(ctx, S.boss, S.boss.r, 'boss', S.T);
             ctx.fillStyle = I.luz ? '#fff2b0' : '#8fd8ff';   // con «La luz empuja» los disparos son de luz
-            S.shots.forEach(b => { ctx.fillRect(px(b.x) - 1.5, px(b.y) - px(2.2), 3, px(2.2)); });
+            S.shots.forEach(b => { if (!b.home && !b.blast) ctx.fillRect(px(b.x) - 1.5, px(b.y) - px(2.2), 3, px(2.2)); });
+            drawArm(ctx, FH);
             S.bolts.forEach(b => { mDot(ctx, px(b.x), px(b.y), Math.max(2.2, px(b.r)), '#ff5a3c'); });
             if (S.mode !== 'over') {
                 const blink = P.inv > 0 && Math.sin(S.T * 40) > 0 ? 0.35 : 1, st = stats();

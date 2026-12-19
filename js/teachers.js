@@ -13,7 +13,7 @@ const TEACHERS_HTML = `
     <h3>Ficha rápida</h3>
     <div class="card"><dl class="kv">
         <dt>Nivel</dt><dd>3.º de secundaria y bachillerato (15 a 18 años)</dd>
-        <dt>Modos</dt><dd><b>Batalla</b> (modo principal, botón «Jugar»): cuatro niveles de dos a tres minutos cada uno, con fenómenos que cambian las reglas, calificación de una a tres estrellas y tres dificultades (fácil, normal y reto). <b>Recorrido 3D</b> (botón «Recorrido 3D completo» o «3D» junto a cada nivel): la vida de 0 a 90 años, con cuestionario antes y después.</dd>
+        <dt>Modos</dt><dd><b>Batalla</b> (modo principal, tarjeta «Batalla» de la portada): cuatro niveles de dos a tres minutos cada uno, con fenómenos que cambian las reglas, calificación de una a tres estrellas y tres dificultades (fácil, normal y reto). <b>Recorrido 3D</b> (tarjeta «Recorrido 3D» o «3D» junto a cada nivel): la vida de 0 a 90 años, con cuestionario antes y después.</dd>
         <dt>Duración</dt><dd>Batalla: 10 a 15 min los cuatro niveles. Recorrido 3D: 15 a 20 min por partida completa (10 sin prólogos). Sesión de 50 min.</dd>
         <dt>Dispositivos</dt><dd>Celular, tableta o computadora con navegador actualizado. Sin registro ni instalación.</dd>
         <dt>Niveles</dt><dd>1 El universo · 2 La Tierra y la vida · 3 Tu vida · 4 Ideas en la frontera (filosofía e hipótesis, para debate). Se pueden jugar por separado y el avance se guarda en el dispositivo.</dd>
@@ -47,7 +47,7 @@ const TEACHERS_HTML = `
         La materia circula entre organismos vivos y no vivos → <span class="muted">batalla, nivel 2 (historia de la vida); recorrido, final: los átomos regresan a la biosfera</span></div>
 
     <h3>Los cuatro niveles de la batalla</h3>
-    <p>Es lo que abre el botón «Jugar» de la portada y cada nivel de la lista. Es un juego de defensa en un carril; su avance (niveles ganados y mejor tiempo) se guarda aparte del avance del recorrido 3D. Cada partida dura de dos a tres minutos. El botón «Pregunta» pausa el juego y, al terminar, la pantalla dice cuántas preguntas se acertaron. No incluye cuestionario antes y después: por eso la secuencia usa una hoja de predicciones.</p>
+    <p>Es lo que abre la tarjeta «Batalla» de la portada y cada nivel de la lista. Es un juego de defensa en un carril; su avance (niveles ganados y mejor tiempo) se guarda aparte del avance del recorrido 3D. Cada partida dura de dos a tres minutos. El botón «Pregunta» pausa el juego y, al terminar, la pantalla dice cuántas preguntas se acertaron. No incluye cuestionario antes y después: por eso la secuencia usa una hoja de predicciones.</p>
     <ol>
         <li><b>Nivel 1, la estrella:</b> hay que fusionar H → He → C → O → Si para ganar energía. Cerca del agujero negro todo se mueve más lento (dilatación gravitacional). Llegar al hierro provoca la supernova y la estrella deja de producir energía.</li>
         <li><b>Nivel 2, la vida:</b> los seres vivos se desbloquean en el orden en que aparecieron (bacterias, células con núcleo, trilobites, anfibios, dinosaurios). El asteroide de hace 66 millones de años elimina a los dinosaurios y da paso a los mamíferos.</li>
@@ -58,6 +58,7 @@ const TEACHERS_HTML = `
     <ul>
         <li><b>Agujero negro errante (hecho; niveles 1 y 3):</b> cruza el carril hacia la base. Cerca de él los relojes van hasta la mitad de rápido, y con ellos la producción de energía y el despliegue de unidades. Lo que toca su centro, sea del jugador o del enemigo, tiene tres salidas al azar: pasar rozando (55 %), ser tragado (25 %; deja un poco de energía) o cambiar de bando (20 %). Tragar es un hecho; el cambio de bando es una licencia del juego y el propio juego lo dice. Conviene no enviar unidades mientras el agujero negro pasa frente a la base.</li>
         <li><b>Magnetar (hecho; nivel 1):</b> lanza tres llamaradas, una cada 2.4 segundos. Cada una quita el 10 % de la vida máxima y aturde 0.7 segundos a todo el carril, de los dos bandos. Conviene guardar energía y desplegar justo después de una llamarada. Sirve para hablar de qué queda cuando muere una estrella.</li>
+        <li><b>Antimateria (hecho, con licencia del juego; nivel 1):</b> dura 8.4 segundos y cada 2.6 se aniquila un par: la unidad más adelantada del jugador y el enemigo más adelantado desaparecen a la vez, valgan lo que valgan, y el jugador recibe 14 de energía. Si falta uno de los dos, no pasa nada. Conviene mandar por delante la unidad más barata. Son hechos que la antimateria existe (Dirac la predijo en 1928 y Anderson halló el positrón en 1932), que materia y antimateria se aniquilan y que su masa se convierte en energía; que caiga como lluvia sobre el carril es una licencia del juego. Sirve para hablar de E = mc², de la tomografía PET y de una pregunta abierta: por qué el universo quedó hecho de materia.</li>
         <li><b>Chorro de cuásar (hecho; nivel 3):</b> una franja del carril (se ve desde el aviso) brilla 1.8 segundos de cada 3. Lo que esté dentro mientras brilla pierde el 30 % de su vida máxima por segundo, sea de quien sea.</li>
         <li><b>Invasión del multiverso (hipótesis; nivel 4):</b> al abrirse, cada combatiente del carril (hasta ocho por bando) recibe una copia con la mitad de su vida; a los 10 segundos las copias se desvanecen. Favorece a quien tenga más unidades en el carril en ese momento. El multiverso es una hipótesis sin pruebas, y que las ramas se crucen es una licencia del juego: el aviso lo dice.</li>
         <li><b>Glaciación global (hecho; nivel 2):</b> la «Tierra bola de nieve» de hace entre 720 y 635 millones de años. La energía se produce a ×0.6 mientras dura.</li>
@@ -86,14 +87,14 @@ const TEACHERS_HTML = `
     </ol>
     <p><b>Durante (20 min): cuatro batallas</b></p>
     <ol>
-        <li>Juegan los niveles 1 a 4 en orden (botón «Jugar»; al ganar aparece «Siguiente»). Si pierden, «Reintentar». Quien no juega, registra.</li>
+        <li>Juegan los niveles 1 a 4 en orden (tarjeta «Batalla»; al ganar aparece «Siguiente»). Si pierden, «Reintentar». Quien no juega, registra.</li>
         <li>En cada nivel usan «Pregunta» al menos tres veces y anotan el marcador final («Acertaste X de Y preguntas») y las estrellas. Al terminar, «Ver informe» muestra los temas a reforzar de cada pareja. Meta de clase: tres estrellas en al menos un nivel; la tercera solo se obtiene acertando dos de cada tres preguntas.</li>
         <li>Anotan una observación por nivel:
             <br>Nivel 1: el factor «su reloj ×…» de la unidad que llegó más cerca del agujero negro, y qué pasó con la energía al llegar al hierro.
             <br>Nivel 2: el orden en que se desbloquearon los seres vivos y qué cambió con el asteroide.
             <br>Nivel 3: qué viajeros desaparecieron antes de llegar y cuál duró más.
             <br>Nivel 4: qué unidades tenían borde liso y cuáles punteado.
-            <br>Fenómenos: qué marcó «energía ×…» al pasar el agujero negro errante (niveles 1 y 3) y quién aprovechó mejor el agujero de gusano (niveles 3 y 4). También: cuándo convino desplegar frente al magnetar (nivel 1) o al chorro de cuásar (nivel 3), y a quién ayudó la invasión del multiverso (nivel 4).</li>
+            <br>Fenómenos: qué marcó «energía ×…» al pasar el agujero negro errante (niveles 1 y 3) y quién aprovechó mejor el agujero de gusano (niveles 3 y 4). También: cuándo convino desplegar frente al magnetar (nivel 1) o al chorro de cuásar (nivel 3), qué unidad convino mandar por delante durante la antimateria (nivel 1), y a quién ayudó la invasión del multiverso (nivel 4).</li>
         <li>Si falta tiempo, prioriza los niveles 1 y 3 (dilatación del tiempo). Quien termine antes repite en dificultad reto el nivel que ganó o abre la «Guía científica» y prepara la explicación de un concepto.</li>
     </ol>
     <p><b>Después (20 min): contrastar y explicar</b></p>

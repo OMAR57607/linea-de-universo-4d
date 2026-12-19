@@ -1,6 +1,6 @@
 // Service worker de Línea de Universo 4D: permite jugar sin conexión después de la primera visita.
 // Sube el número de versión al cambiar la lista de recursos.
-const CACHE = 'lu4d-v19'; // v19: portada con los modos de juego arriba y antimateria en la batalla del nivel 1; al cambiar el nombre se descarta la caché anterior
+const CACHE = 'lu4d-v20'; // v20: las actualizaciones llegan sin esperar a la caché de 10 minutos del servidor; al cambiar el nombre se descarta la caché anterior
 // Recursos propios: se guardan todos al instalar. Three.js y el CSS de Tailwind ya no vienen de un CDN.
 const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
     'css/tailwind.css',
@@ -40,8 +40,10 @@ const EXTERNAL = [
 ];
 
 self.addEventListener('install', event => {
-    // La instalación solo espera a los recursos propios: así una red lenta o un dominio externo caído no la bloquean
-    event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(LOCAL)).then(() => self.skipWaiting()));
+    // La instalación solo espera a los recursos propios: así una red lenta o un dominio externo caído no la bloquean.
+    // cache: 'reload' se salta la caché HTTP del navegador (el servidor da 10 minutos de vigencia): sin eso,
+    // una versión nueva podía guardar archivos de la anterior si se había jugado hacía poco.
+    event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(LOCAL.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
     // Las fuentes (otro dominio) se intentan guardar aparte, sin esperar; si fallan, se guardarán al vuelo la próxima vez que carguen
     caches.open(CACHE).then(cache => Promise.all(EXTERNAL.map(url =>
         fetch(new Request(url, { mode: 'no-cors' })).then(res => cache.put(url, res)).catch(() => {})
@@ -58,8 +60,10 @@ self.addEventListener('fetch', event => {
     const req = event.request;
     if (req.method !== 'GET') return;
     if (req.mode === 'navigate') {
-        // La página: primero la red (para recibir actualizaciones) y, sin conexión, la copia guardada
-        event.respondWith(fetch(req).then(res => {
+        // La página: primero la red (para recibir actualizaciones) y, sin conexión, la copia guardada.
+        // 'no-cache' obliga a preguntar al servidor si hay una versión nueva en vez de fiarse de la caché HTTP de 10 minutos
+        const fresh = () => { try { return fetch(req, { cache: 'no-cache' }); } catch (e) { return fetch(req); } };
+        event.respondWith(fresh().then(res => {
             const copy = res.clone();
             caches.open(CACHE).then(c => c.put('./', copy));
             return res;

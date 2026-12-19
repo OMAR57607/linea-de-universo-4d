@@ -129,7 +129,7 @@ function renderLevelList() {
     if (!box) return;
     const nextUp = nextBattleLevel(), fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
     const label = document.getElementById('battle-next-label');
-    if (label) label.textContent = `batalla · nivel ${nextUp}`;
+    if (label) label.textContent = `Nivel ${nextUp} ▸`;
     box.innerHTML = [1, 2, 3, 4].map(n => {
         const L = LEVELS[n], B = BATTLE_LEVELS[BATTLE_KINDS[n - 1]], times = battleTimes(n), won = battleWon(n), hot = n === nextUp && !won;
         const stars = Math.max(won ? 1 : 0, battleExtra(n, 'stars'));
@@ -146,7 +146,7 @@ function renderLevelList() {
     }).join('');
     document.getElementById('daily-slot').innerHTML = dailyRowHtml(fmt);
     const voyage = document.getElementById('voyage-status');
-    if (voyage) { const v = voyageLoad(); voyage.textContent = v.ch > 0 ? `capítulo ${v.ch + 1} de ${VOYAGE_CHAPTERS.length}` : v.done ? 'completada ✓' : 'pilota una nave · 8 capítulos'; }
+    if (voyage) { const v = voyageLoad(); voyage.textContent = v.ch > 0 ? `capítulo ${v.ch + 1} de ${VOYAGE_CHAPTERS.length}` : v.done ? 'completada ✓' : `${VOYAGE_CHAPTERS.length} capítulos`; }
     box.querySelectorAll('[data-battle]').forEach(b => b.addEventListener('click', () => startBattle(Number(b.dataset.battle))));
     document.getElementById('btn-daily').addEventListener('click', startDaily);
     box.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => startLevel(Number(b.dataset.level))));
@@ -155,10 +155,13 @@ function renderLevelList() {
 function dailyRowHtml(fmt) {
     const spec = dailySpec(), rec = lu4dStore.get(PROGRESS.DAILY, {}), done = rec.last === spec.key;
     const status = done ? `hecho en ${fmt(rec.T)}${rec.streak > 1 ? ` · racha de ${rec.streak} días` : ''}` : 'pendiente';
-    // Botón secundario bajo «Recorrido 3D completo»: así «Jugar» sigue a la vista en un teléfono
-    return `<button id="btn-daily" class="w-full mt-2 min-h-[48px] px-5 rounded-[14px] border border-[#1c2233] hover:border-[#ffd166] text-[#eef1f6] font-semibold text-[15px] flex items-center justify-between gap-3 active:scale-[0.98] transition" aria-label="Reto del día: nivel ${spec.level}, ${spec.mod.n}, ${status}">
-            <span><span class="${done ? 'text-emerald-300' : 'text-[#ffd166]'}" aria-hidden="true">${done ? '✓' : '★'}</span> Reto del día</span>
-            <span class="font-mono text-xs text-slate-400 text-right">nivel ${spec.level} · ${spec.mod.n}${done ? ` · ${fmt(rec.T)}` : ''}${done && rec.streak > 1 ? ` · racha ${rec.streak}` : ''}</span>
+    // Tarjeta de modo, junto a «Recorrido 3D»: comparte estilo con los demás modos de la portada
+    return `<button id="btn-daily" class="mode-card mode-half" aria-label="Reto del día: nivel ${spec.level}, ${spec.mod.n}, ${status}">
+            <span class="mode-ico text-[21px] leading-none ${done ? 'text-emerald-300' : 'text-[#ffd166]'}" aria-hidden="true">${done ? '✓' : '★'}</span>
+            <span class="min-w-0">
+                <span class="mode-name block text-[15px]">Reto del día</span>
+                <span class="mode-sub font-mono">nivel ${spec.level} · ${spec.mod.n}${done ? ` · ${fmt(rec.T)}` : ''}${done && rec.streak > 1 ? ` · racha ${rec.streak}` : ''}</span>
+            </span>
         </button>`;
 }
 

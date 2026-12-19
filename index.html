@@ -143,6 +143,25 @@
         .cover-row { min-height: 54px; border-bottom: 1px solid #1c2233; }
         .cover-row:hover .cover-row-title, .cover-row:active .cover-row-title { color: #ffffff; }
         .cover-row-title { font-family: 'Syne', 'IBM Plex Sans', sans-serif; letter-spacing: -0.015em; }
+        /* Tarjetas de los modos de juego de la portada: la principal en ámbar, la campaña con borde ámbar, las demás neutras */
+        .mode-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 11px 14px; text-align: left; border-radius: 16px; border: 1px solid #1c2233; background: #0b0e17; color: #eef1f6; transition: transform .12s, border-color .15s, background-color .15s; }
+        .mode-card:hover { border-color: #8fd8ff; }
+        .mode-card:active { transform: scale(.98); }
+        .mode-card:disabled { opacity: .5; }
+        .mode-card .mode-ico { flex: none; }
+        .mode-card .mode-name { font-family: 'Syne', 'IBM Plex Sans', sans-serif; font-weight: 800; letter-spacing: -0.015em; line-height: 1.05; }
+        .mode-card .mode-sub { display: block; margin-top: 4px; font-size: 12px; line-height: 1.3; color: #94a3b8; }
+        .mode-card .mode-go { flex: none; white-space: nowrap; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; background: #05060c; color: #ffd166; border: 1px solid #1c2233; }
+        .mode-card.mode-main { min-height: 76px; background: #ffd166; border-color: #ffd166; color: #05060c; }
+        .mode-card.mode-main:hover { background: #ffdc85; border-color: #ffdc85; }
+        .mode-card.mode-main .mode-sub { color: #3d3210; }
+        .mode-card.mode-second { min-height: 70px; border-color: rgba(255, 209, 102, .6); }
+        .mode-card.mode-second:hover { border-color: #ffd166; }
+        /* Media fila: el icono va arriba para que el nombre quepa en una línea en un teléfono estrecho */
+        .mode-card.mode-half { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 11px 12px; }
+        .hc .mode-card:not(.mode-main) { border-color: #8b98b5 !important; }
+        .hc .mode-card .mode-sub { color: #cbd5e1; }
+        .hc .mode-card.mode-main .mode-sub { color: #05060c; }
         /* Sombra oscura en lugar del resplandor azul y rojo: mantiene el título legible sobre la escena 3D */
         #stage-card-title, #stage-card-kicker { text-shadow: 0 1px 2px rgba(5, 6, 12, .9), 0 0 28px rgba(5, 6, 12, .95), 0 0 60px rgba(5, 6, 12, .8); }
         input[type="range"]::-webkit-slider-thumb { background: #eef1f6; border: 2px solid #05060c; border-radius: 3px; width: 16px; height: 22px; }
@@ -314,7 +333,7 @@
                 <article class="intro-slide text-left">
                     <h2 class="mt-3 text-[clamp(22px,6.4vw,30px)] font-extrabold text-[#eef1f6] leading-[1.05]">Cómo se juega</h2>
                     <ol class="mt-3 text-[13.5px] leading-snug text-slate-300 border-t border-[#1c2233]">
-                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">01</span><span>Pulsa <b class="text-white">Jugar</b>. Toca una unidad para enviarla; cada una cuesta energía.</span></li>
+                        <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">01</span><span>Pulsa <b class="text-white">Batalla</b>. Toca una unidad para enviarla; cada una cuesta energía.</span></li>
                         <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">02</span><span>El botón de <b class="text-white">mejora</b> (fusionar, avanzar, acelerar o explorar) te da más energía y desbloquea la siguiente unidad.</span></li>
                         <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">03</span><span><b class="text-white">Pregunta</b> pausa la batalla. Si aciertas, un destello golpea a todos los enemigos; si no, lees la explicación.</span></li>
                         <li class="flex gap-3.5 py-2.5 border-b border-[#1c2233]"><span class="shrink-0 w-5 font-mono text-xs text-[#ffd166] pt-0.5">04</span><span>Atiende los <b class="text-white">avisos</b> y usa tu <b class="text-white">movimiento especial</b>. Elige <b class="text-white">dificultad</b>: fácil, normal o reto.</span></li>
@@ -334,7 +353,7 @@
 
     <!-- PANTALLA DE INICIO -->
     <section id="screen-start" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-[#05060c]/70">
-        <!-- Portada rediseñada: alineada a la izquierda, diagrama de espacio-tiempo como imagen principal y un solo botón dominante -->
+        <!-- Portada: alineada a la izquierda; primero los modos de juego, luego el diagrama de espacio-tiempo y los niveles -->
         <div class="cover-panel max-w-md w-full max-h-[96vh] overflow-y-auto px-5 py-5 sm:px-7 sm:py-7 text-left">
             <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
                 <div id="easter-egg-badge" class="inline-flex items-center gap-2 py-1 px-1 -mx-1 rounded cursor-pointer active:scale-95 transition">
@@ -349,6 +368,39 @@
             <p class="text-[15px] text-slate-400 mt-2">
                 Del Big Bang a tus átomos
             </p>
+
+            <!-- Modos de juego: lo primero que se ve bajo el título. La batalla (modo principal) y la campaña ocupan la fila entera; los otros dos, media -->
+            <h2 id="modes-title" class="mt-4 font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400">Modos de juego</h2>
+            <div class="grid grid-cols-2 gap-2 mt-2" role="group" aria-labelledby="modes-title">
+                <!-- Modo principal: la batalla. El botón abre el siguiente nivel sin ganar (o el 1 si ya se ganaron todos) -->
+                <button id="btn-battle" class="mode-card mode-main col-span-2">
+                    <svg class="mode-ico" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
+                    <span class="min-w-0 flex-1">
+                        <span class="mode-name block text-[21px]">Batalla</span>
+                        <span class="mode-sub">Defiende tu base y gana con lo que sabes</span>
+                    </span>
+                    <span id="battle-next-label" class="mode-go font-mono">Nivel 1 ▸</span>
+                </button>
+                <!-- Campaña: juego vertical en el que se pilota una nave, con narración del primer vuelo al futuro lejano -->
+                <button id="btn-voyage" class="mode-card mode-second col-span-2">
+                    <svg class="mode-ico text-[#ffd166]" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l5.2 16.5L12 15.6 6.8 19z"/><path d="M10.6 20.2h2.8L12 23z" opacity=".7"/></svg>
+                    <span class="min-w-0 flex-1">
+                        <span class="mode-name block text-[19px]">Campaña</span>
+                        <span class="mode-sub">Del primer vuelo a las estrellas</span>
+                    </span>
+                    <span id="voyage-status" class="mode-go font-mono">8 capítulos</span>
+                </button>
+                <!-- Modo secundario: el recorrido 3D de 0 a 90 años (necesita WebGL) -->
+                <button id="btn-start-game" class="mode-card mode-half">
+                    <svg class="mode-ico text-[#8fd8ff]" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg>
+                    <span class="min-w-0">
+                        <span class="mode-name block text-[15px]">Recorrido 3D</span>
+                        <span class="mode-sub font-mono">de 0 a 90 años · 20 min</span>
+                    </span>
+                </button>
+                <!-- Reto del día: un nivel con una condición especial que cambia cada día (lo rellena renderLevelList) -->
+                <div id="daily-slot" class="flex"></div>
+            </div>
 
             <!-- Diagrama de espacio-tiempo: tu línea (ámbar) se curva junto al agujero negro; el reloj lejano (azul) sigue recto -->
             <svg role="img" aria-label="Diagrama de espacio-tiempo: tu línea de universo se curva junto a un agujero negro mientras el reloj lejano sigue recto" viewBox="0 4 342 140" class="block w-full h-auto mt-4">
@@ -371,30 +423,14 @@
             </svg>
 
             <!-- Se retiraron las tres fichas de fórmulas: la portada ahora muestra los niveles -->
-            <!-- El eje del diagrama hace de filete superior de la lista -->
+            <!-- Niveles: cada fila abre su batalla y el botón «3D» de la derecha, su recorrido -->
+            <h2 class="mt-3 font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400">Niveles · toca uno para jugar su batalla</h2>
             <div id="level-list"></div>
 
             <div id="past-lives-banner" class="hidden mt-3 font-mono text-[11px] text-[#ffd166]">
                 ✦ <span id="past-lives-count">0</span> partidas anteriores guardadas en este dispositivo
             </div>
 
-            <!-- Modo principal: la batalla. El botón abre el siguiente nivel sin ganar (o el 1 si ya se ganaron todos) -->
-            <button id="btn-battle" class="w-full mt-4 min-h-[54px] px-5 rounded-[14px] bg-[#ffd166] hover:bg-[#ffdc85] text-[#05060c] font-semibold text-base flex items-center justify-between gap-3 active:scale-[0.98] transition">
-                <span>Jugar</span>
-                <span id="battle-next-label" class="font-mono text-xs">batalla · nivel 1</span>
-            </button>
-            <!-- Campaña: juego vertical en el que se pilota una nave, con narración del primer vuelo al futuro lejano -->
-            <button id="btn-voyage" class="w-full mt-2 min-h-[48px] px-5 rounded-[14px] border border-[#1c2233] hover:border-[#ffd166] text-[#eef1f6] font-semibold text-[15px] flex items-center justify-between gap-3 active:scale-[0.98] transition">
-                <span>Campaña</span>
-                <span id="voyage-status" class="font-mono text-xs text-slate-400 text-right">pilota una nave · 8 capítulos</span>
-            </button>
-            <!-- Modo secundario: el recorrido 3D de 0 a 90 años (necesita WebGL) -->
-            <button id="btn-start-game" class="w-full mt-2 min-h-[48px] px-5 rounded-[14px] border border-[#1c2233] hover:border-[#8fd8ff] text-[#eef1f6] font-semibold text-[15px] flex items-center justify-between gap-3 active:scale-[0.98] transition">
-                <span>Recorrido 3D completo</span>
-                <span class="font-mono text-xs text-slate-400">unos 20 min</span>
-            </button>
-            <!-- Reto del día: un nivel con una condición especial que cambia cada día (lo rellena renderLevelList) -->
-            <div id="daily-slot"></div>
             <div class="grid grid-cols-2 gap-x-4 mt-2 text-[13.5px] text-[#8fd8ff]">
                 <button id="btn-open-intro" class="min-h-[44px] text-left hover:text-white transition">
                     Ver presentación

@@ -31,6 +31,12 @@ const BATTLE_QS = [
       why: 'Es lo que dejan algunas estrellas grandes al morir: una estrella de neutrones de unos 20 km con el campo magnético más intenso que se conoce.' },
     { q: 'En 2004 la llamarada de un magnetar alteró la alta atmósfera de la Tierra. ¿Desde dónde?', opts: ['Desde dentro del Sistema Solar', 'Desde decenas de miles de años luz, dentro de nuestra galaxia', 'Desde otra galaxia'], ok: 1, t: 'Vida y muerte de las estrellas', hz: 'magnetar',
       why: 'El magnetar SGR 1806−20 está al otro lado de la Vía Láctea y aun así su llamarada del 27 de diciembre de 2004 perturbó la ionosfera terrestre.' },
+    { q: '¿Qué pasa cuando una partícula de materia se encuentra con su antipartícula?', opts: ['Rebotan sin cambiar', 'Las dos desaparecen y su masa se convierte en energía', 'Se funden en una partícula más pesada'], ok: 1, t: 'Materia y antimateria', hz: 'anti',
+      why: 'Se aniquilan: toda la masa de las dos pasa a ser energía, como describe E = mc². Un electrón y un positrón, por ejemplo, dejan dos rayos gamma.' },
+    { q: 'El universo empezó con casi tanta antimateria como materia. ¿Por qué hoy casi todo es materia?', opts: ['Porque la antimateria cayó en los agujeros negros', 'Nadie lo sabe todavía: es una de las grandes preguntas abiertas de la física', 'Porque la antimateria pesa más y se hundió'], ok: 1, t: 'Materia y antimateria', hz: 'anti',
+      why: 'Las dos se aniquilaron casi por completo. Sobró aproximadamente una partícula de materia por cada mil millones de pares, y de ese resto está hecho todo lo que vemos. Por qué sobró, aún no se sabe.' },
+    { q: '¿Dónde se usa antimateria todos los días?', opts: ['En las pilas de los teléfonos', 'En los hospitales: la tomografía PET usa positrones', 'En los motores de los aviones'], ok: 1, t: 'Materia y antimateria', hz: 'anti',
+      why: 'En una PET se inyecta una sustancia que emite positrones. Cada positrón se aniquila con un electrón del cuerpo y salen dos rayos gamma que el aparato detecta.' },
     { q: 'Una llamarada solar libera energía que estaba acumulada en…', opts: ['El campo magnético del Sol', 'Un núcleo de hierro', 'Los planetas cercanos'], ok: 0, t: 'Vida y muerte de las estrellas', ev: 'special',
       why: 'Las llamaradas ocurren cuando las líneas del campo magnético de la superficie se reconectan de golpe. El Sol no tiene núcleo de hierro: fusiona hidrógeno.' },
     { q: '¿Qué queda después de una supernova?', opts: ['Nada en absoluto', 'Una estrella de neutrones o un agujero negro, y una nube de elementos nuevos', 'Una estrella idéntica, pero más joven'], ok: 1, t: 'Vida y muerte de las estrellas',
@@ -332,6 +338,8 @@ const BATTLE_HAZARDS = {
              info: 'HECHO · Glaciación global: hace entre 720 y 635 millones de años la Tierra se congeló casi por completo («Tierra bola de nieve»). Mientras dura, la vida produce menos energía (×0.6).' },
     magnetar: { n: 'magnetar', tag: 'hecho', dur: 7.2, c: '#7df9ff', every: 2.4, hit: 0.1, stun: 0.7,
              info: 'HECHO · Magnetar: algunas estrellas, al morir, dejan una estrella de neutrones con el campo magnético más intenso que se conoce. Cuando su corteza se quiebra lanza una llamarada de rayos gamma: la de 2004 alteró la atmósfera de la Tierra desde 50 000 años luz. Cada llamarada daña y aturde un instante a todo lo que hay en el carril, sea tuyo o del enemigo.' },
+    anti: { n: 'antimateria', tag: 'hecho', dur: 8.4, c: '#ff8ad8', every: 2.6, gain: 14,
+             info: 'HECHO · Antimateria: cada partícula tiene una gemela de carga opuesta. Paul Dirac la predijo en 1928 y Carl Anderson encontró la primera, el positrón, en 1932 entre los rayos cósmicos. Cuando materia y antimateria se tocan, las dos desaparecen y su masa se vuelve energía (E = mc²). Que caiga como lluvia sobre el carril es una LICENCIA DEL JUEGO. Mientras dura, cada pocos segundos se aniquilan tu unidad más adelantada y el enemigo más adelantado, sean grandes o pequeños, y esa energía es para ti: manda por delante lo más barato.' },
     quasar: { n: 'chorro de cuásar', tag: 'hecho', dur: 9, c: '#ffe27a', half: 0.045, burn: 0.3, cycle: 3, lit: 1.8,
              info: 'HECHO · Chorro de cuásar: el agujero negro gigante del centro de algunas galaxias lanza chorros de materia casi a la velocidad de la luz, de miles de años luz de largo. El chorro cruza el carril a pulsos: lo que esté dentro mientras brilla pierde vida muy rápido, sea tuyo o del enemigo. Cruza cuando se apague.' },
     multi: { n: 'invasión del multiverso', tag: 'hipótesis', dur: 10, c: '#c9a6ff', max: 8,
@@ -373,7 +381,7 @@ const BATTLE_LEVELS = {
         },
         ORDER: ['H', 'He', 'C', 'O', 'Si', 'Fe'], finalColor: '#ff5a3c',
         E: BATTLE_FOES(['calor', 'ruido', 'turbulencia', 'chispa'], ['flame', 'burst', 'vortex', 'bolt']),   // metáfora del desorden
-        bg: 'stars', hazards: ['rogue', 'magnetar'], // se alternan: agujero negro errante y llamaradas de un magnetar (lo que deja otra estrella al morir)
+        bg: 'stars', hazards: ['rogue', 'magnetar', 'anti'], // se alternan: agujero negro errante, llamaradas de un magnetar (lo que deja otra estrella al morir) y antimateria (lo que casi no quedó tras el Big Bang)
         QS: BATTLE_QS, bestKey: 'lu4d_battle_best',
         hole: true,                    // agujero negro: el tiempo corre más lento cerca de él
         pace: 1.7, hzGap: 1.8,         // nivel de iniciación: enemigos y fenómenos más espaciados (el agujero negro errante se lleva casi la mitad del carril en cada pasada)

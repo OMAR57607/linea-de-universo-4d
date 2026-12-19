@@ -20,7 +20,19 @@ test('carga sin errores y sin depender de otros dominios (salvo las fuentes)', (
     assert.equal(await page.evaluate(() => typeof THREE), 'object');
     assert.deepEqual(g.external.filter(u => !/fonts\.(googleapis|gstatic)\.com/.test(u)), []);
     // El CSS compilado de Tailwind está aplicado: una utilidad con valor arbitrario resuelve su color
-    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('btn-battle')).backgroundColor), 'rgb(255, 209, 102)');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#screen-start h1')).color), 'rgb(238, 241, 246)');
+    // Portada: los cuatro modos de juego van antes que la lista de niveles, y la batalla es la tarjeta destacada
+    const cover = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll('#screen-start .mode-card')], list = document.getElementById('level-list');
+        return {
+            ids: cards.map(c => c.id),
+            before: cards.every(c => c.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING),
+            main: getComputedStyle(document.getElementById('btn-battle')).backgroundColor,
+            label: document.getElementById('battle-next-label').textContent,
+            tall: cards.every(c => c.getBoundingClientRect().height >= 48)
+        };
+    });
+    assert.deepEqual(cover, { ids: ['btn-battle', 'btn-voyage', 'btn-start-game', 'btn-daily'], before: true, main: 'rgb(255, 209, 102)', label: 'Nivel 1 ▸', tall: true });
 }));
 
 test('bancos de preguntas: tres opciones, respuesta válida, tema y textos únicos', () => withGame({}, async page => {
@@ -80,6 +92,26 @@ test('fenómenos: cada uno avisa, actúa y termina sin dejar rastro', () => with
             assert.deepEqual(r, { warned: true, on: true, cue: hz, ended: true, echoes: 0, bad: false, seen: true }, `${kind} / ${hz}`);
         }
     }
+}));
+
+test('antimateria (nivel 1): se aniquila el par más adelantado, da energía y sin par no pasa nada', () => withGame({}, async page => {
+    await startBattle(page, 'battle', 'normal');
+    const r = await page.evaluate(() => {
+        const g = miniState.game, S = g.state, L = BATTLE_LEVELS.battle, A = BATTLE_HAZARDS.anti;
+        S.spawnT = 999; S.waveT = 999; S.hzT = 0; S.hzN = L.hazards.indexOf('anti'); S.energy = 0;
+        // Aturdidos para que no se muevan ni peleen: lo único que puede pasarles es la aniquilación
+        const unit = (k, x) => S.units.push({ k, x, hp: L.U[k].hp, at: 0, age: 0, oy: 0, ph: 0, stun: 99 });
+        const foe = (k, x) => S.foes.push({ k, x, hp: 9999, at: 0, oy: 0, ph: 0, stun: 99 });
+        unit('Si', 0.10); unit('H', 0.30); foe('turb', 0.80); foe('calor', 0.95);
+        let jump = 0;
+        for (let i = 0; i < 300 && S.units.length === 2; i++) { const e = S.energy; g.update(0.05); jump = S.energy - e; }
+        const first = { units: S.units.map(u => u.k), foes: S.foes.map(f => f.k), on: !!S.hz && S.hz.k === 'anti' && S.hz.phase === 'on', gained: jump >= A.gain && jump < A.gain + 2 };
+        g.draw(document.querySelector('#mini canvas').getContext('2d'));   // el trazo de la aniquilación se pinta sin errores
+        S.foes.length = 0;                                                  // sin enemigos no hay par: tu unidad sigue ahí
+        for (let i = 0; i < 300 && S.hz; i++) { S.units.forEach(u => { u.stun = 99; }); g.update(0.05); }
+        return { first, alone: S.units.map(u => u.k), ended: !S.hz, info: /Dirac/.test(A.info) && /1932/.test(A.info) && /LICENCIA DEL JUEGO/.test(A.info), tag: A.tag };
+    });
+    assert.deepEqual(r, { first: { units: ['Si'], foes: ['calor'], on: true, gained: true }, alone: ['Si'], ended: true, info: true, tag: 'hecho' });
 }));
 
 test('movimiento especial de la base y contraataque del foco', () => withGame({}, async page => {
@@ -492,7 +524,7 @@ test('sin conexión: tras la primera visita el juego vuelve a cargar desde la ca
         await page.reload({ waitUntil: 'load' });
         await page.waitForFunction(() => typeof BATTLE_LEVELS !== 'undefined' && document.querySelector('[data-battle="1"]'));
         assert.equal(await page.evaluate(() => typeof THREE), 'object');
-        assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('btn-battle')).backgroundColor), 'rgb(255, 209, 102)');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#screen-start h1')).color), 'rgb(238, 241, 246)');   // el CSS de Tailwind llega desde la caché
         assert.deepEqual(errors, []);
     } finally { await context.close(); }
 });

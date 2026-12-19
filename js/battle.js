@@ -428,6 +428,7 @@ function makeBattle(kind) {
                         S.hz = { k, id: S.hzN, phase: 'warn', t: 0, x: 0.55 };
                         if (k === 'quasar') S.hz.x = [0.32, 0.5, 0.68][Math.floor(Math.random() * 3)];   // por dónde cruzará el chorro: se ve desde el aviso
                         if (k === 'magnetar') S.hz.next = 0.8;                                             // segundos hasta la primera llamarada
+                        if (k === 'anti') S.hz.next = 1.2;                                                 // segundos hasta la primera aniquilación
                         if (!S.seen[k]) { S.seen[k] = true; api.msg(BATTLE_HAZARDS[k].info, k !== 'worm' && k !== 'multi'); }
                         sfx.fx('alarm');
                     }
@@ -496,6 +497,26 @@ function makeBattle(kind) {
             S.units.forEach(u => zap(u, U[u.k])); S.foes.forEach(f => zap(f, E[f.k]));
             sfx.fx('flare'); shake(3, 0.25);
             if (!S.seen.flare) { S.seen.flare = true; api.msg('Llamarada del magnetar: todo el carril pierde vida y queda aturdido un instante. Las unidades frágiles no la resisten: guarda energía y despliega justo después de cada llamarada.', true); }
+        }
+
+        /**
+         * Antimateria: cada cierto tiempo se aniquila un par, tu unidad más adelantada y el enemigo más adelantado,
+         * valgan lo que valgan, y la energía liberada va a tu reserva. Sin par (falta uno de los dos) no pasa nada.
+         */
+        function tickAnti(dt) {
+            const h = S.hz, A = BATTLE_HAZARDS.anti;
+            if (h.flash > 0) h.flash -= dt;
+            if ((h.next -= dt) > 0) return;
+            h.next = A.every;
+            const front = (list, dir) => list.filter(o => o.hp > 0).sort((a, b) => (b.x - a.x) * dir)[0];
+            const u = front(S.units, 1), f = front(S.foes, -1);
+            if (!u || !f) return;
+            u.hp = 0; f.hp = 0;                                    // las bajas las recoge el cierre del cuadro, como cualquier otra
+            h.flash = 0.4; h.pair = [u.x, u.oy, f.x, f.oy];
+            burst(u.x, u.oy, '#ffffff', 12, 120); burst(f.x, f.oy, A.c, 12, 120);
+            S.energy = Math.min(CAP[Math.min(S.tier, 4)], S.energy + A.gain);
+            sfx.fx('annih'); shake(2, 0.2);
+            if (!S.seen.annih) { S.seen.annih = true; api.msg(`Aniquilación: tu ${U[u.k].n} y un enemigo (${E[f.k].n}) desaparecen a la vez y ganas ${A.gain} de energía. Da igual lo fuertes que fueran: procura que vaya delante una unidad barata.`, true); }
         }
 
         /** Chorro de cuásar: brilla a pulsos; mientras brilla, lo que está dentro de la franja pierde vida (fracción de la máxima por segundo) */
@@ -654,6 +675,7 @@ function makeBattle(kind) {
                 if (on === 'rogue') tickRogue();
                 if (on === 'magnetar') tickMagnetar(dt);
                 if (on === 'quasar') tickQuasar(dt);
+                if (on === 'anti') tickAnti(dt);
                 // Golpe a la base: destello, y un aviso la primera vez que baja del 30 %
                 if (S.starHp < hpBefore) {
                     S.hurt = 0.35; sfx.fx('base', 0, 0); shake(3, 0.25);
@@ -768,6 +790,20 @@ function makeBattle(kind) {
                         for (let j = 1; j <= 3; j++) [-1, 1].forEach(sd => { ctx.beginPath(); ctx.ellipse(mx + sd * j * 7, my, j * 7, j * 5 + Math.sin(t * 5 + j) * 1, 0, 0, 7); ctx.stroke(); });
                         ctx.globalAlpha = blink; mDot(ctx, mx, my, 5, '#ffffff'); mDot(ctx, mx, my, 9, info.c, 0.35);
                         if (hzOn) { ctx.globalAlpha = 0.5; ctx.fillStyle = info.c; ctx.fillRect(mx - 24, my + 16, 48 * Math.max(0, 1 - hz.next / info.every), 2); }   // carga de la siguiente llamarada
+                    } else if (hz.k === 'anti') {
+                        // Antimateria: motas que caen sobre el carril y, en cada aniquilación, un trazo entre los dos que desaparecen
+                        ctx.fillStyle = info.c;
+                        for (let j = 0; j < 14; j++) {
+                            const ax = px(((j * 0.173 + 0.07) % 1)), ay = TOP + 48 + ((j * 53 + t * (REDUCED ? 0 : 46)) % Math.max(40, laneY - TOP - 40));
+                            ctx.globalAlpha = blink * (hzOn ? 0.75 : 0.4); ctx.fillRect(ax - 1, ay - 3, 2, 6); ctx.fillRect(ax - 3, ay - 1, 6, 2);
+                        }
+                        if (hzOn && hz.flash > 0 && hz.pair) {
+                            const [x1, y1, x2, y2] = hz.pair;
+                            ctx.globalAlpha = Math.min(1, hz.flash * 2.5); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+                            ctx.beginPath(); ctx.moveTo(px(x1), laneY + y1); ctx.lineTo(px(x2), laneY + y2); ctx.stroke();
+                            mMono(ctx, `+${info.gain} energía`, px((x1 + x2) / 2), laneY - 30, 10, '#ffffff');
+                        }
+                        if (hzOn) { ctx.globalAlpha = 0.5; ctx.fillStyle = info.c; ctx.fillRect(px(0.5) - 24, TOP + 46, 48 * Math.max(0, 1 - hz.next / info.every), 2); }   // carga de la siguiente aniquilación
                     } else if (hz.k === 'quasar') {
                         // Chorro de cuásar: franja vertical que brilla a pulsos; en el aviso se ve dónde caerá
                         const qx = px(hz.x), qw = (px(1) - px(0)) * info.half * 2, lit = hzOn && quasarLit(hz);

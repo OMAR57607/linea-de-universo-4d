@@ -1,6 +1,6 @@
 // Service worker de Línea de Universo 4D: permite jugar sin conexión después de la primera visita.
 // Sube el número de versión al cambiar la lista de recursos.
-const CACHE = 'lu4d-v18'; // v18: campaña táctil, con etapas, ideas de época, fondos, iconos y escoltas (assets/voyage/); al cambiar el nombre se descarta la caché anterior
+const CACHE = 'lu4d-v19'; // v19: portada con los modos de juego arriba y antimateria en la batalla del nivel 1; al cambiar el nombre se descarta la caché anterior
 // Recursos propios: se guardan todos al instalar. Three.js y el CSS de Tailwind ya no vienen de un CDN.
 const LOCAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
     'css/tailwind.css',

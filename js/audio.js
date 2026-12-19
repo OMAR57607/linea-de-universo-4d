@@ -157,6 +157,8 @@ class CosmicSynth {
             case 'special': this.sweep(220, 1320, 0.25, 'triangle', 0.09); this.noise(0.3, 0.06, 3000, 0.1); seq([659.25, 987.77], 0.08, 0.2, 'square', 0.045); break;
             case 'foesp':   this.sweep(320, 45, 0.6, 'sawtooth', 0.11); this.noise(0.6, 0.08, 500); break;
             case 'magnetar': this.sweep(60, 2200, 0.5, 'sawtooth', 0.07); this.noise(0.4, 0.05, 6000, 0.3); break;
+            case 'anti':    seq([1318.51, 987.77, 1318.51, 1567.98], 0.07, 0.18, 'triangle', 0.05); this.noise(0.35, 0.03, 7000, 0.2); break;   // empieza la antimateria
+            case 'annih':   this.noise(0.18, 0.08, 6500); this.sweep(1800, 3600, 0.12, 'sine', 0.06); this.sweep(240, 60, 0.2, 'triangle', 0.07); break;   // un par se aniquila
             case 'flare':   this.noise(0.22, 0.09, 5200); this.sweep(2400, 300, 0.2, 'square', 0.05); break;
             case 'quasar':  this.sweep(90, 720, 0.8, 'sawtooth', 0.08); this.noise(0.8, 0.04, 1200); break;
             case 'multi':   seq([392, 415.3, 523.25, 554.37, 783.99], 0.09, 0.3, 'triangle', 0.05); this.sweep(200, 1200, 0.5, 'sine', 0.04, 0.1); break;

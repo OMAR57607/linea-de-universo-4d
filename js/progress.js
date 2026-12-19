@@ -205,7 +205,7 @@ function renderProgress() {
         <table><thead><tr><th>Nivel</th><th>Mejor tiempo</th><th>Estrellas</th></tr></thead><tbody>
         ${d.levels.map(L => `<tr><td>${L.n}. ${escHtml(L.title)}</td><td>${times(L)}</td><td>${L.stars} de 3</td></tr>`).join('')}
         </tbody></table>
-        <p>Campaña «${escHtml(VOYAGE_FRAME.title)}»: ${d.voyage.done ? `completada${d.voyage.done > 1 ? ` ${d.voyage.done} veces` : ''}` : d.voyage.max ? `capítulo ${Math.min(VOYAGE_CHAPTERS.length, d.voyage.max + 1)} de ${VOYAGE_CHAPTERS.length} alcanzado` : 'sin empezar'}. Ideas de época adoptadas: ${d.voyage.ideas.length} de ${VOYAGE_IDEAS.length}.</p>
+        <p>Campaña «${escHtml(VOYAGE_FRAME.title)}»: ${d.voyage.done ? `completada${d.voyage.done > 1 ? ` ${d.voyage.done} veces` : ''}` : d.voyage.max ? `capítulo ${Math.min(VOYAGE_CHAPTERS.length, d.voyage.max + 1)} de ${VOYAGE_CHAPTERS.length} alcanzado` : 'sin empezar'}. Ideas de época adoptadas: ${d.voyage.ideas.length} de ${VOYAGE_IDEAS.length}. Complementos de armas: ${d.voyage.arms.length} de ${VOYAGE_WEAPONS.length}${d.voyage.arm ? ` (equipado: ${escHtml(VOYAGE_WEAPONS.find(w => w.id === d.voyage.arm).n)})` : ''}.</p>
         <h3>Temas</h3>
         ${d.topics.length ? `<table><thead><tr><th>Tema</th><th>Aciertos</th><th></th></tr></thead><tbody>
         ${d.topics.map(t => `<tr><td>${escHtml(t.t)}</td><td>${t.right} de ${t.total} (${d.pct(t.right, t.total)} %)</td><td>${isWeak(t) ? '<span class="weak">a reforzar</span>' : ''}</td></tr>`).join('')}
@@ -227,7 +227,7 @@ function progressText() {
     L.push(`Línea de Universo 4D · Informe${d.name ? ' de ' + d.name : ''} · ${new Date().toLocaleDateString('es-MX')}`);
     L.push(`Batallas: ${d.games} (ganadas ${d.wins}). Preguntas: ${d.answered}; aciertos: ${d.right}${d.answered ? ` (${d.pct(d.right, d.answered)} %)` : ''}.`);
     d.levels.forEach(v => L.push(`Nivel ${v.n} (${v.title}): ${v.stars} de 3 estrellas`));
-    L.push(`Campaña: ${d.voyage.done ? 'completada' : d.voyage.max ? `capítulo ${Math.min(VOYAGE_CHAPTERS.length, d.voyage.max + 1)} de ${VOYAGE_CHAPTERS.length}` : 'sin empezar'} · ideas adoptadas: ${d.voyage.ideas.length} de ${VOYAGE_IDEAS.length}`);
+    L.push(`Campaña: ${d.voyage.done ? 'completada' : d.voyage.max ? `capítulo ${Math.min(VOYAGE_CHAPTERS.length, d.voyage.max + 1)} de ${VOYAGE_CHAPTERS.length}` : 'sin empezar'} · ideas adoptadas: ${d.voyage.ideas.length} de ${VOYAGE_IDEAS.length} · armas: ${d.voyage.arms.length} de ${VOYAGE_WEAPONS.length}`);
     if (d.topics.length) { L.push('', 'TEMAS'); d.topics.forEach(t => L.push(`- ${t.t}: ${t.right} de ${t.total}${isWeak(t) ? ' (a reforzar)' : ''}`)); }
     if (d.missed.length) { L.push('', 'PREGUNTAS FALLADAS'); d.missed.forEach(m => L.push(`- ${m.Q.q} → ${m.Q.opts[m.Q.ok]}`)); }
     L.push('', `Logros: ${d.ach.length} de ${ACHIEVEMENTS.length}`);

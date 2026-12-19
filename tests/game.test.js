@@ -226,6 +226,13 @@ test('campaña: datos completos (ocho capítulos con narración, etiqueta, nave 
             if (!VOYAGE_TAGS[d.tag] || !d.n || d.n.length > 24 || !/\d{4}/.test(d.who) || d.text.length < 150 || d.fx.length < 30) out.push(`idea ${i + 1}: incompleta`);
             if (i ? d.cost <= VOYAGE_IDEAS[i - 1].cost : d.cost !== 0) out.push(`idea ${i + 1}: precio fuera de orden`);
         });
+        // Complementos de armas: uno por capítulo, con concepto real, etiqueta, efecto y precio creciente; cada uno tiene su efecto en el motor
+        if (VOYAGE_WEAPONS.length !== VOYAGE_CHAPTERS.length || new Set(VOYAGE_WEAPONS.map(d => d.id)).size !== VOYAGE_WEAPONS.length) out.push('armas: tiene que haber una por capítulo, sin repetir');
+        VOYAGE_WEAPONS.forEach((d, i) => {
+            if (!VOYAGE_TAGS[d.tag] || !d.n || d.n.length > 22 || !/\d{4}/.test(d.text) || d.text.length < 150 || d.fx.length < 30) out.push(`arma ${i + 1}: incompleta`);
+            if (i && d.cost <= VOYAGE_WEAPONS[i - 1].cost) out.push(`arma ${i + 1}: precio fuera de orden`);
+            if (d.tag !== 'hecho' && !/HIPÓTESIS|FICCIÓN/.test(d.text)) out.push(`arma ${i + 1}: no avisa de qué parte no está comprobada`);
+        });
         // Los cinco primeros capítulos son historia, el sexto hipótesis y los dos últimos ficción
         if (VOYAGE_CHAPTERS.map(c => c.tag).join() !== 'hecho,hecho,hecho,hecho,hecho,hipotesis,ficcion,ficcion') out.push('orden de etiquetas inesperado');
         return out;
@@ -323,12 +330,13 @@ test('campaña: al caer se reintenta con ayuda, las mejoras se compran con energ
     await page.click('#btn-voyage');
     assert.match(await page.textContent('#mini-btns button'), /Continuar · capítulo 3/);
     await page.click('#mini-btns button');
-    // Taller: con 100 de energía alcanza para Cadencia (50) y no para Escolta (90) después. El segundo botón es la idea de la época
-    const shop = await page.evaluate(() => { const b = [...document.querySelectorAll('#mini-btns button')]; b[2].click(); const a = [...document.querySelectorAll('#mini-btns button')]; return { labels: a.map(e => e.textContent), disabled: a.map(e => e.disabled), save: JSON.parse(localStorage.getItem('lu4d_voyage')) }; });
+    // Taller: con 100 de energía alcanza para Cadencia (50) y no para Escolta (90) después. El segundo botón es la idea de la época y el tercero, el arsenal
+    const shop = await page.evaluate(() => { const b = [...document.querySelectorAll('#mini-btns button')]; b[3].click(); const a = [...document.querySelectorAll('#mini-btns button')]; return { labels: a.map(e => e.textContent), disabled: a.map(e => e.disabled), save: JSON.parse(localStorage.getItem('lu4d_voyage')) }; });
     assert.equal(shop.save.up.rate, 1); assert.equal(shop.save.energy, 50);
     assert.match(shop.labels[1], /^Idea: La ecuación del cohete · 80/);
-    assert.match(shop.labels[2], /Cadencia 2 · 90/);
-    assert.deepEqual(shop.disabled, [false, false, true, true, true, true]);
+    assert.match(shop.labels[2], /^Arma: ninguna · 1 disponible$/);
+    assert.match(shop.labels[3], /Cadencia 2 · 90/);
+    assert.deepEqual(shop.disabled, [false, false, false, true, true, true, true]);
     await page.click('#mini-btns button');                               // Despegar
     const over = await page.evaluate(() => {
         const g = miniState.game, S = g.state, P = g.player;
@@ -425,6 +433,106 @@ test('campaña: cada idea adoptada cambia lo que promete (viento, onda, energía
     assert.equal(r.energy, 2, 'una ráfaga deja 1; con asistencia gravitatoria, 2');
     assert.ok(Math.abs(r.regen - 0.8) < 0.05, `en un segundo repara 0.8, no ${r.regen}`);
     assert.equal(r.inv, 1.6);
+}));
+
+test('campaña: el arsenal desbloquea un arma por capítulo, se compra con energía, se equipa una sola y se recuerda', () => withGame({ storage: { lu4d_voyage: JSON.stringify({ ch: 2, max: 2, up: { rate: 0, guns: 0, wing: 0, hull: 0 }, energy: 150, pulse: 1, done: 0 }) } }, async page => {
+    await page.click('#btn-voyage');
+    await page.click('#mini-btns button');                               // Continuar → ficha del capítulo 3
+    await page.click('#mini-btns button:nth-child(3)');                  // Arma: ninguna · nueva → arma de la época (capítulo 3)
+    assert.match(await page.textContent('#mini-kicker'), /Arsenal · 3 de 8 · 1957–1961 · HECHO/);
+    assert.match(await page.textContent('#mini-title'), /Satélite en órbita/);
+    assert.match(await page.textContent('#mini-goal'), /Newton/);
+    assert.match(await page.textContent('#mini-msg'), /En el juego \(metáfora\).*Cuesta 90 de energía; tienes 150.*capítulo 4/);
+    await page.click('#mini-btns button');                               // Comprar y equipar · 90
+    assert.deepEqual(await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lu4d_voyage')); return { arms: s.arms, arm: s.arm, energy: s.energy }; }), { arms: ['orbita'], arm: 'orbita', energy: 60 });
+    assert.match(await page.textContent('#mini-btns button'), /Quitar el arma/);
+    // Se repasan las anteriores: la de 1947 (70) no alcanza con 60; la de 1903 (40) sí, y al comprarla pasa a ser la equipada
+    await page.click('#mini-btns button:has-text("Anterior")');
+    assert.match(await page.textContent('#mini-title'), /Estampido sónico/);
+    assert.equal(await page.locator('#mini-btns button').first().isDisabled(), true);
+    await page.click('#mini-btns button:has-text("Anterior")');
+    await page.click('#mini-btns button:has-text("Comprar y equipar · 40")');
+    await page.click('#mini-btns button:has-text("Siguiente")');
+    await page.click('#mini-btns button:has-text("Siguiente")');      // vuelta al satélite, ya comprado: se equipa gratis
+    assert.match(await page.textContent('#mini-btns button'), /^Equipar$/);
+    await page.click('#mini-btns button');
+    assert.deepEqual(await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('lu4d_voyage')); return { arms: s.arms, arm: s.arm, energy: s.energy }; }), { arms: ['orbita', 'helice'], arm: 'orbita', energy: 20 });
+    // Solo se ven las de los capítulos alcanzados: después del tercero se vuelve al primero
+    await page.click('#mini-btns button:has-text("Siguiente")');
+    assert.match(await page.textContent('#mini-title'), /Hélices/);
+    await page.click('#mini-btns button:has-text("Volver a la ficha")');
+    assert.match(await page.textContent('#mini-btns button:nth-child(3)'), /^Arma: Satélite en órbita$/);
+    // En vuelo el satélite gira, para los disparos enemigos y su indicador aparece en el campo
+    await page.click('#mini-btns button');                               // Despegar
+    const r = await page.evaluate(() => {
+        const g = miniState.game, S = g.state, P = g.player;
+        S.acc = -99; S.bolts.length = 0;
+        g.update(0.05); const a0 = S.orbA;
+        const o = { x: P.x + Math.cos(S.orbA) * 8, y: P.y + Math.sin(S.orbA) * 6 };
+        S.bolts.push({ x: o.x, y: o.y, vx: 0, vy: 0, r: 1.15, d: 9 });
+        g.update(0.001);
+        const ctx = document.querySelector('#mini canvas').getContext('2d'), texts = [], real = ctx.fillText;
+        ctx.fillText = function (t, ...a) { texts.push(String(t)); return real.call(this, t, ...a); };
+        try { g.draw(ctx); } finally { ctx.fillText = real; }
+        return { arm: S.arm, turned: S.orbA > a0 && a0 > 0, bolts: S.bolts.length, label: texts.includes('SATÉLITE EN ÓRBITA') };
+    });
+    assert.deepEqual(r, { arm: 'orbita', turned: true, bolts: 0, label: true });
+    assert.match(await page.evaluate(() => { openProgress(); return document.getElementById('progress-body').innerText; }), /Complementos de armas: 2 de 8 \(equipado: Satélite en órbita\)/);
+    // Un avance antiguo o con datos raros se lee sin fallar: no se puede equipar un arma que no se compró
+    assert.deepEqual(await page.evaluate(() => { localStorage.setItem('lu4d_voyage', JSON.stringify({ ch: 1, arms: ['laser', 'inventada', 3], arm: 'agujero' })); const v = voyageLoad(); return { arms: v.arms, arm: v.arm }; }), { arms: ['laser'], arm: '' });
+    assert.deepEqual(await page.evaluate(() => { localStorage.setItem('lu4d_voyage', JSON.stringify({ ch: 1 })); const v = voyageLoad(); return { arms: v.arms, arm: v.arm }; }), { arms: [], arm: '' });
+}));
+
+test('campaña: cada arma hace lo que promete (abanico, cono, rayo, guiado, aniquilación, escudo y mota)', () => withGame({ storage: { lu4d_voyage: JSON.stringify({ ch: 0, max: 7, energy: 0, pulse: 1, arms: ['helice', 'sonico', 'orbita', 'laser', 'rumbo', 'antimateria', 'escudo', 'agujero'], arm: 'helice' }) } }, async page => {
+    await page.click('#btn-voyage');
+    const r = await page.evaluate(() => {
+        const g = miniState.game, S = g.state, P = g.player, B = () => [...document.querySelectorAll('#mini-btns button')];
+        const out = {}, ctx = document.querySelector('#mini canvas').getContext('2d');
+        const fly = arm => {   // equipa el arma y despega en el capítulo 1 con el campo vacío
+            closeMini(); const s = JSON.parse(localStorage.getItem('lu4d_voyage')); s.arm = arm; localStorage.setItem('lu4d_voyage', JSON.stringify(s)); startVoyage();
+            const G = miniState.game; B()[0].click(); B()[0].click();
+            G.state.acc = -99; G.state.wind = G.state.windTo = 0; G.state.windT = 99; G.player.x = 50; G.player.cool = 99; G.state.armCool = 0.01;   // sin esperar la recarga inicial
+            return G;
+        };
+        const foe = (G, x, y, hp = 500) => { const f = { k: 'drift', x, y, x0: x, hp, max: hp, age: 0, ph: 0, cool: 0, hitT: 0 }; G.state.foes.push(f); return f; };
+        const step = (G, n, dt = 0.033) => { for (let i = 0; i < n; i++) { G.player.cool = 99; G.player.hp = G.player.max; G.state.acc = -99; G.update(dt); G.draw(ctx); } };
+        // Hélices: dos disparos en diagonal, uno a cada lado
+        let G = fly('helice'); foe(G, 50, 10); step(G, 1);
+        out.helice = G.state.shots.map(b => Math.sign(b.vx)).sort();
+        // Estampido sónico: daña una vez al que tiene delante y no al que queda a un lado
+        G = fly('sonico'); const front = foe(G, 50, G.player.y - 30), side = foe(G, 95, G.player.y - 3); step(G, 20);
+        out.sonico = [500 - front.hp, 500 - side.hp];
+        // Rayo láser: daña todo lo que hay en su columna, a cualquier altura, y nada fuera de ella
+        G = fly('laser'); const l1 = foe(G, 50, 10), l2 = foe(G, 50.5, 30), l3 = foe(G, 70, 30); step(G, 1);
+        out.laser = [l1, l2, l3].map(f => 500 - f.hp);
+        // Corrección de rumbo: el disparo sale recto y acaba alcanzando a un obstáculo que está a un lado
+        G = fly('rumbo'); const aside = foe(G, 72, G.player.y - 40); step(G, 60);
+        out.rumbo = 500 - aside.hp;
+        // Antimateria: al tocar uno, daña también al vecino, pero no al lejano
+        G = fly('antimateria'); const hitA = foe(G, 50, G.player.y - 20), nextA = foe(G, 57, G.player.y - 22), farA = foe(G, 90, 10); step(G, 20);
+        out.anti = [500 - hitA.hp, 500 - nextA.hp, 500 - farA.hp];
+        // Escudo: acumula tres cargas como mucho y cada una devuelve un disparo como propio
+        G = fly('escudo'); step(G, 200, 0.05); out.shield = G.state.shield;
+        G.state.shots.length = 0; G.state.bolts.push({ x: G.player.x, y: G.player.y - 6, vx: 0, vy: 30, r: 1.15, d: 9 }); step(G, 1);
+        out.reflect = { shield: G.state.shield, bolts: G.state.bolts.length, back: G.state.shots.filter(b => b.vy < 0).length, hp: G.player.hp === G.player.max };
+        // Microagujero negro: sube, se para, atrae al que pasa cerca y lo deshace; se come los disparos enemigos
+        G = fly('agujero'); const nearM = foe(G, 60, G.player.y - 34, 60); step(G, 1);
+        const m = G.state.motes[0]; step(G, 40);
+        G.state.bolts.push({ x: m.x + 2, y: m.y, vx: 0, vy: 0, r: 1.15, d: 9 }); const pulled = Math.abs(nearM.x - 60) > 1 || nearM.hp <= 0; step(G, 40);
+        out.agujero = { pulled, gone: nearM.hp <= 0, bolts: G.state.bolts.length, fades: (step(G, 100), G.state.motes.length) };
+        // Sin nada delante, las armas ofensivas esperan y no gastan su disparo
+        G = fly('laser'); step(G, 40); out.waits = { beam: G.state.beam, cool: G.state.armCool };
+        return out;
+    });
+    assert.deepEqual(r.helice, [-1, 1]);
+    assert.deepEqual(r.sonico, [16, 0], 'el cono daña una vez al de delante y no al de un lado');
+    assert.deepEqual(r.laser, [22, 22, 0]);
+    assert.ok(r.rumbo >= 14, 'el disparo guiado debe alcanzar al obstáculo apartado');
+    assert.ok(r.anti[0] >= 40 && r.anti[1] >= 30 && r.anti[2] === 0, `aniquilación: ${r.anti}`);
+    assert.equal(r.shield, 3);
+    assert.deepEqual(r.reflect, { shield: 2, bolts: 0, back: 1, hp: true });
+    assert.deepEqual(r.agujero, { pulled: true, gone: true, bolts: 0, fades: 0 });
+    assert.deepEqual(r.waits, { beam: null, cool: 0 });
 }));
 
 /** Vuela unos segundos en el capítulo abierto y cuenta cuántas imágenes pinta un cuadro (sprites de nave, obstáculos y jefe) */

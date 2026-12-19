@@ -197,6 +197,23 @@ test('contraste alto: se activa desde la portada y se recuerda', () => withGame(
     await page.evaluate(() => { const g = miniState.game; for (let i = 0; i < 200; i++) g.update(0.05); g.draw(document.querySelector('#mini canvas').getContext('2d')); });
 }));
 
+test('batalla en un teléfono pequeño: con el pie crecido y un aviso largo, el carril sigue a la vista', () => withGame({ viewport: { width: 360, height: 640 } }, async page => {
+    await page.click('#btn-battle');
+    await page.click('#mini-btns button');                               // Empezar batalla
+    const r = await page.evaluate(() => {
+        const g = miniState.game;
+        for (let i = 0; i < 20; i++) g.update(0.05);
+        miniState.api.msg('LICENCIA DEL JUEGO · El agujero negro cambió de bando a una unidad. En la realidad no ocurre: un agujero negro traga, desvía o despedaza la materia, pero no la convierte en su contrario. '.repeat(2), true);
+        g.draw(document.querySelector('#mini canvas').getContext('2d'));
+        const stage = document.querySelector('#mini .mini-stage').clientHeight, msg = document.getElementById('mini-msg');
+        return { mode: g.state.mode, lane: g.laneY, stage, canvas: miniState.api.H, msgH: msg.clientHeight, line: parseFloat(getComputedStyle(msg).lineHeight) };
+    });
+    assert.equal(r.mode, 'play');
+    assert.ok(r.stage < r.canvas, 'el pie crecido recorta el lienzo (es el caso que se prueba)');
+    assert.ok(r.lane < r.stage - 40, `el carril (${Math.round(r.lane)} px) queda tapado: solo se ven ${r.stage} px del campo`);
+    assert.ok(r.msgH <= r.line * 4 + 1, 'un aviso largo ocupa como mucho cuatro líneas');
+}));
+
 test('campaña: datos completos (ocho capítulos con narración, etiqueta, nave y dos preguntas válidas)', () => withGame({}, async page => {
     const bad = await page.evaluate(() => {
         const out = [], seen = new Set(BATTLE_QS.concat(BATTLE_QS2, BATTLE_QS3, BATTLE_QS4).map(q => q.q));

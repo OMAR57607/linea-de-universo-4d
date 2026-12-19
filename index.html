@@ -208,6 +208,8 @@
         #mini[data-layout~="flying"] #mini-msg { min-height: 2.8em; }
         #mini[data-layout~="flying"] #mini-btns { margin-top: 0; }
         #mini[data-layout~="flying"] #mini-canvas { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+        /* Batalla: el aviso ocupa como mucho cuatro líneas (si es más largo, se desplaza dentro de su caja) para no comerse el campo */
+        #mini[data-layout~="battle"] #mini-msg { max-height: 5.6em; overflow-y: auto; }
         /* Iconos en pixel art dentro de los botones de mejoras de la campaña */
         .mini-btn img.px-icon { display: inline-block; width: 18px; height: 18px; margin-right: 5px; vertical-align: -3px; image-rendering: pixelated; }
         /* Tutorial: el botón que toca usar late */

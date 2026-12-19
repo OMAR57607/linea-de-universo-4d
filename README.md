@@ -81,7 +81,7 @@ python3 tools/sprites.py carpeta  # limpia las imágenes generadas y escribe ass
 
 Al cambiar cualquier archivo que el juego carga hay que subir la versión de `CACHE` en `sw.js` y, si es un archivo nuevo, añadirlo a su lista `LOCAL`. Las pruebas y la comprobación del CSS se ejecutan en cada *pull request* (`.github/workflows/ci.yml`).
 
-En GitHub Pages funciona además como aplicación instalable: después de la primera visita se puede jugar sin conexión (`sw.js` y `manifest.webmanifest`). `social.png` es la imagen de vista previa al compartir el enlace.
+En GitHub Pages funciona además como aplicación instalable: después de la primera visita se puede jugar sin conexión (`sw.js` y `manifest.webmanifest`). Las versiones nuevas llegan solas: la aplicación pregunta por ellas al abrirse o al volver a primer plano y, si está en la portada, se recarga una vez para mostrarlas (nunca a media partida). `social.png` es la imagen de vista previa al compartir el enlace.
 
 ## Limitaciones conocidas
 

@@ -518,8 +518,16 @@ test('sin conexión: tras la primera visita el juego vuelve a cargar desde la ca
     try {
         await page.goto(url, { waitUntil: 'load' });
         // El juego solo registra el service worker en su sitio público; aquí se registra a mano para probarlo
-        await page.evaluate(() => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => true));
+        await page.evaluate(() => { setupOffline(); return navigator.serviceWorker.ready.then(() => true); });
         await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 15000 });
+        // Versión nueva al mando: a media partida no se recarga; en la portada, sí (una vez)
+        const stale = () => page.evaluate(() => { navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); });
+        await page.evaluate(() => { window.__sameLoad = true; startVoyage(); });
+        await stale(); await page.waitForTimeout(400);
+        assert.equal(await page.evaluate(() => window.__sameLoad === true), true, 'con un juego abierto la página no se recarga');
+        await page.evaluate(() => closeMini());
+        await stale();
+        await page.waitForFunction(() => window.__sameLoad !== true && typeof BATTLE_LEVELS !== 'undefined', null, { timeout: 15000 });
         await context.setOffline(true);
         await page.reload({ waitUntil: 'load' });
         await page.waitForFunction(() => typeof BATTLE_LEVELS !== 'undefined' && document.querySelector('[data-battle="1"]'));

@@ -228,6 +228,30 @@ function stepFrame(k) {
  * Con límite de reintentos y mensaje visible si Three.js o WebGL no están disponibles.
  */
 let bootAttempts = 0;
+/**
+ * Registra el service worker (juego sin conexión) y hace que las versiones nuevas lleguen solas:
+ *  - al volver a la aplicación (por ejemplo, instalada en el teléfono y abierta desde «recientes») pregunta si hay versión nueva;
+ *  - cuando la versión nueva toma el control, la página abierta todavía mezcla archivos de la anterior: se recarga una vez,
+ *    solo si se está en la portada. Nunca a media partida ni con una ventana abierta: ahí se actualizará en la siguiente visita.
+ */
+function setupOffline() {
+    if (!('serviceWorker' in navigator)) return;
+    const sw = navigator.serviceWorker;
+    let had = !!sw.controller, reloading = false;   // had: ya había una versión al mando (la primera instalación no recarga)
+    const busy = () => {
+        const cover = document.getElementById('screen-start');
+        return !cover || cover.classList.contains('hidden')
+            || [...document.querySelectorAll('#mini, #screen-intro, [id^="modal-"]')].some(el => !el.classList.contains('hidden'));
+    };
+    sw.addEventListener('controllerchange', () => {
+        if (!had) { had = true; return; }
+        if (reloading || busy()) return;
+        reloading = true; location.reload();
+    });
+    sw.register('sw.js').then(reg => {
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+}
 function showBootError(msg) {
     const el = document.getElementById('boot-error');
     if (el) { el.textContent = msg; el.classList.remove('hidden'); }
@@ -246,7 +270,7 @@ function bootApp() {
             const link = document.createElement('link');
             link.rel = 'manifest'; link.href = 'manifest.webmanifest';
             document.head.appendChild(link);
-            if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+            setupOffline();
         } catch (e) { /* sin soporte: el juego sigue funcionando en línea */ }
     }
     try {
